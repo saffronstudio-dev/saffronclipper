@@ -78,6 +78,23 @@ def library():
   except (ValueError,OSError):pass
  return sorted(records,key=lambda j:j['created'],reverse=True)
 
+@app.post('/library/delete')
+def delete_clip(b:dict):
+ cid=str(b.get('id','')).strip()
+ if not cid.isalnum():raise HTTPException(400,'Invalid clip ID.')
+ deleted=False
+ for ext in ('.mp4','.json','.srt','.words.json','.state.json','.request.json','.vtt'):
+  f=DATA/(cid+ext)
+  if f.exists():
+   try:f.unlink(missing_ok=True);deleted=True
+   except OSError:pass
+ if not deleted:raise HTTPException(404,'Clip not found or already deleted.')
+ return {'ok':True,'id':cid}
+
+@app.delete('/library/{id}')
+def delete_clip_by_id(id:str):
+ return delete_clip({'id':id})
+
 def source_range(b):
  id=str(b.get('id',''))
  if not id.isalnum() or not (DATA/(id+'.mp4')).exists():raise HTTPException(400,'Wait for source download, or upload a video.')
@@ -153,15 +170,15 @@ def export(b:dict):
    if words:
     (DATA/(job+'.vtt')).write_text(subtitles.write_track(subtitles.parse_track((DATA/srt).read_text(encoding='utf-8'),allow_overlap=True),'vtt',allow_overlap=True),encoding='utf-8')
    if plan:styling.append_ass(DATA/ass,plan,dur)
-   fc=g2+f';[base]ass={ass}[v]'
+   fc=g2+f';[base]setpts=PTS-STARTPTS,ass={ass}[v]'
    af,amap=plan.audio(dur) if plan else (None,None)
    if af:fc+=';'+af
-   vmap='[v]';fade_af=None
+   vmap='[v]';fade_af='asetpts=PTS-STARTPTS'
    if hooks.fade_on(b) and dur>1.2:
     fc+=f';[v]fade=t=in:st=0:d=0.25,fade=t=out:st={max(0,dur-0.3):.2f}:d=0.3[vfade]';vmap='[vfade]'
-    if not af:fade_af=f'afade=t=in:st=0:d=0.25,afade=t=out:st={max(0,dur-0.3):.2f}:d=0.3'
+    if not af:fade_af=f'asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.25,afade=t=out:st={max(0,dur-0.3):.2f}:d=0.3'
    state[job].update(message='Rendering vertical clip with '+style+' captions' if words else 'Rendering vertical clip')
-   base=['ffmpeg','-y','-v','error','-ss',str(start),'-t',str(end-start),'-i',str(src),*(plan.inputs if plan else []),'-filter_complex',fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',fade_af] if fade_af else []),'-t',str(dur),'-c:a','aac','-b:a','160k','-movflags','+faststart']
+   base=['ffmpeg','-y','-v','error','-ss',str(start),'-i',str(src),'-t',str(dur),*(plan.inputs if plan else []),'-filter_complex',fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',fade_af] if fade_af else []),'-t',str(dur),'-c:a','aac','-b:a','160k','-movflags','+faststart']
    if fps:base+=['-r',str(fps),'-fps_mode','cfr']
    for encoder in encoders.h264(cq=20,x264_preset='fast',nv_preset='p5'):
     # NVIDIA: also decode the source on the GPU (4K VP9/AV1 on the CPU is what pinned it at 100%); retry on the CPU if that fails.
@@ -225,15 +242,15 @@ def make(b:dict):
  audio + transcript, then fetch just those video sections. Clips stream into state[job]['clips']."""
  url,src0=app.neon['new_source'](b);save=app.neon['save']
  try:
-  count=max(1,min(12,int(b.get('count',4))));raw_max=float(b.get('max_len',b.get('length',60)));raw_min=float(b.get('min_len',30))
+  count=max(1,min(50,int(b.get('count',5))));raw_max=float(b.get('max_len',b.get('length',60)));raw_min=float(b.get('min_len',30))
   if not (math.isfinite(raw_max) and math.isfinite(raw_min)):raise ValueError()
   max_len=max(10,min(180,raw_max));min_len=max(5,min(max_len,raw_min))
  except (TypeError,ValueError,OverflowError):raise HTTPException(400,'Choose a valid clip count and length range.')
  if raw_min>raw_max:raise HTTPException(400,'Minimum clip length is longer than the maximum. Make the minimum smaller or the maximum bigger.')
  moments=b.get('moments')
  if moments is not None:
-  if not isinstance(moments,list) or not 1<=len(moments)<=40 or not all(isinstance(m,dict) for m in moments):raise HTTPException(400,'Moments must be a list of 1 to 40 items with start and end.')
-  count=min(24,len(moments))
+  if not isinstance(moments,list) or not 1<=len(moments)<=50 or not all(isinstance(m,dict) for m in moments):raise HTTPException(400,'Moments must be a list of 1 to 50 items with start and end.')
+  count=min(50,len(moments))
  mode='deep' if b.get('mode')=='deep' else 'fast'
  src_h=source_height(b.get('source_height'))     # how sharp the downloaded source is: 1080p by default, 4K or 720p on request
  profile=b.get('moment_profile','balanced')

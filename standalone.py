@@ -94,8 +94,9 @@ def attach(app,DATA,state,probe):
                 state[job].update(message=msg,stage=msg,progress=min(.3,got/total*.3) if total else .1)
             elif event.get('status')=='finished':state[job].update(message='Merging source video',stage='Merging source video')
         options={'noplaylist':True,'format':source_format(height),
-                 'outtmpl':str(directory/'source.%(ext)s'),'merge_output_format':'mp4','socket_timeout':15,'retries':2,'fragment_retries':2,
-                 'extractor_retries':1,'progress_hooks':[progress],'quiet':True,'no_warnings':True}
+                 'outtmpl':str(directory/'source.%(ext)s'),'merge_output_format':'mp4','socket_timeout':15,'retries':3,'fragment_retries':3,
+                 'http_chunk_size':10485760,'buffersize':1024*64,'concurrent_fragment_downloads':2,
+                 'extractor_retries':2,'progress_hooks':[progress],'quiet':True,'no_warnings':True}
         if window:
             from yt_dlp.utils import download_range_func
             options['download_ranges']=download_range_func(None,[tuple(window)])
@@ -174,7 +175,7 @@ def attach(app,DATA,state,probe):
     @app.post('/analyze')
     def analyze(body:dict):
         url,src=new_source(body);b_lang=body.get('language') or None
-        try:count=max(1,min(12,int(body.get('count',4))));length=max(5,min(120,float(body.get('length',30))))
+        try:count=max(1,min(50,int(body.get('count',5))));length=max(5,min(120,float(body.get('length',30))))
         except (TypeError,ValueError):raise HTTPException(400,'Choose a valid clip count and length.')
         if not (5<=length<=120):raise HTTPException(400,'Choose a valid clip length.')
         job=uuid.uuid4().hex;save(job,{'id':job,'status':'running','stage':'Starting local analysis','progress':0,'source':{'url':url}})

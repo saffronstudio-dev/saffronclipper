@@ -21,6 +21,7 @@ __pycache__/
 !docs/*.txt
 !live/
 !donate.json
+!supporters.json
 !live/*
 
 !tests/
@@ -29,7 +30,7 @@ __pycache__/
 !docs/*.md
 !install.ps1
 !install.sh
-!NeonClipping-Setup.bat
+!SaffronClipper-Setup.bat
 !docs/.nojekyll
 !docs/*.mp4
 

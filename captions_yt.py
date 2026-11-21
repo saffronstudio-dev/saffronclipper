@@ -24,23 +24,57 @@ def from_info(info):
         segs = [x for x in ev.get('segs') or [] if (x.get('utf8') or '').strip()]
         if not segs: continue
         t0, dur = float(ev.get('tStartMs') or 0), float(ev.get('dDurationMs') or 0)
-        timed = len(segs) > 1 or 'tOffsetMs' in segs[0]
-        for x in segs:
+        has_offsets = any('tOffsetMs' in x for x in segs)
+
+        ev_words = []
+        for s_idx, x in enumerate(segs):
             parts = x['utf8'].split()
-            for n, w in enumerate(parts):
-                if skipping:                                   # inside a multi-word [Music ...] span
+            seg_offset = float(x.get('tOffsetMs', 0)) if has_offsets else None
+            for p_idx, w in enumerate(parts):
+                if skipping:
                     if w.endswith((']', ')')): skipping = False
                     continue
                 if w[:1] in '[(' and not re.fullmatch(r'[\[(].*[\])]', w): skipping = True; continue
-                if re.fullmatch(r'[\[(].*[\])]', w) or w in ('[', ']', '__', '>>', '-'): continue   # [Music], [Applause]
-                at = t0 + float(x.get('tOffsetMs') or 0) if timed else t0 + dur * n / max(1, len(parts))
-                out.append({'start': round(at / 1000, 2), 'text': w})
+                if re.fullmatch(r'[\[(].*[\])]', w) or w in ('[', ']', '__', '>>', '-'): continue
+                ev_words.append((w, s_idx, p_idx, len(parts), seg_offset))
+
+        if not ev_words: continue
+
+        tot_chars = sum(len(w) + 1 for w, _, _, _, _ in ev_words)
+        cur_pos = t0
+        for idx, (w, s_idx, p_idx, num_parts, seg_off) in enumerate(ev_words):
+            if seg_off is not None:
+                part_shift = (dur / max(1, len(segs))) * (p_idx / max(1, num_parts)) if num_parts > 1 else 0
+                at = t0 + seg_off + part_shift
+            else:
+                span = (dur * (len(w) + 1) / max(1, tot_chars)) if dur > 0 else 300
+                at = cur_pos
+                cur_pos += span
+            out.append({'start': round(max(0.0, at / 1000.0), 2), 'text': w})
+
     out.sort(key=lambda w: w['start'])
     for n, w in enumerate(out):
-        nxt = out[n + 1]['start'] if n + 1 < len(out) else w['start'] + .4
-        w['end'] = round(max(w['start'] + .08, min(nxt, w['start'] + .6)), 2)
+        min_dur = max(0.12, min(0.45, len(w['text']) * 0.05))
+        if n + 1 < len(out):
+            nxt = out[n + 1]['start']
+            if nxt > w['start']:
+                w['end'] = round(min(nxt, max(w['start'] + min_dur, min(nxt, w['start'] + 0.6))), 2)
+            else:
+                out[n + 1]['start'] = round(w['start'] + min_dur, 2)
+                w['end'] = out[n + 1]['start']
+        else:
+            w['end'] = round(w['start'] + max(0.25, min_dur), 2)
     return out or None
 
 def window(words, a, b):
     """Words inside [a,b) with times relative to a."""
-    return [{'start': round(w['start'] - a, 3), 'end': round(min(w['end'], b) - a, 3), 'text': w['text']} for w in words if a <= w['start'] < b]
+    out = []
+    for w in words or []:
+        w_start = w['start']
+        w_end = w.get('end', w_start + 0.3)
+        if w_end > a + 0.05 and w_start < b - 0.05:
+            ws = max(0.0, round(w_start - a, 3))
+            we = round(min(w_end, b) - a, 3)
+            if we > ws:
+                out.append({'start': ws, 'end': we, 'text': w['text']})
+    return out

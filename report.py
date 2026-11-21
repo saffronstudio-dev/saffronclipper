@@ -146,8 +146,8 @@ def diagnostics(note='', errors=8):
 def issue_url(note='', title=''):
     last = (recent_errors(1) or [{}])[0]
     head = title or ('Problem: ' + (last.get('kind') or 'something went wrong'))
-    body = ('**What happened / क्या हुआ**\n' + (redact(note)[:600] or '(write here)') + '\n\n'
-            '**What you were doing / आप क्या कर रहे थे**\n(paste link type only, e.g. YouTube, Twitch, MP4)\n\n'
+    body = ('**What happened**\n' + (redact(note)[:600] or '(write here)') + '\n\n'
+            '**What you were doing**\n(paste link type only, e.g. YouTube, Twitch, MP4)\n\n'
             '**Diagnostics (checked, nothing private)**\n```\n' + diagnostics(errors=4)[:ISSUE_BODY_MAX - 700] + '\n```\n')
     return f'https://github.com/{REPO}/issues/new?' + urllib.parse.urlencode({'title': head[:120], 'body': body[:ISSUE_BODY_MAX]}, quote_via=urllib.parse.quote)
 

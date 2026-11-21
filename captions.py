@@ -98,18 +98,23 @@ def transcribe(source,start,end,data,report=lambda message:None,language=None,mo
         if MODEL is None:
             MODEL=MODELS[spec]=_load(WhisperModel,spec,data)
         audio=data/(key+'.wav')
-        subprocess.run(['ffmpeg','-y','-v','error','-ss',str(start),'-t',str(end-start),'-i',str(source),'-vn','-ac','1','-ar','16000',str(audio)],capture_output=True,check=True,timeout=300)
+        subprocess.run(['ffmpeg','-y','-v','error','-ss',str(start),'-i',str(source),'-t',str(end-start),'-vn','-ac','1','-ar','16000',str(audio)],capture_output=True,check=True,timeout=300)
         try:
             report('Transcribing selected clip locally')
             # 'hinglish' = Hindi speech written in Roman letters (a Roman-script prompt steers Whisper to it)
             prompt=DEVA_PROMPT if language in ('hi','hinglish') else None
             segments,info=MODEL.transcribe(str(audio),beam_size=5,language=('hi' if language=='hinglish' else language) or None,initial_prompt=prompt,word_timestamps=True,vad_filter=True,condition_on_previous_text=False)
             words=[]
+            last_t=0.0
             for segment in segments:
                 for w in segment.words or []:
                     text=w.word.strip()
                     if language=='hinglish':text=ascii_fold(to_hinglish(text)).strip()
-                    if text and w.end>w.start:words.append({'start':round(max(0,w.start),3),'end':round(min(end-start,w.end),3),'text':text})
+                    if text and w.end>w.start:
+                        s_t=max(last_t,round(max(0.0,w.start),3))
+                        e_t=max(s_t+0.08,round(min(end-start,w.end),3))
+                        words.append({'start':s_t,'end':e_t,'text':text})
+                        last_t=s_t
             words=collapse_repeats(words)
             result={'words':words,'language':info.language,'duration':end-start,'model':model_tag}
             cached.write_text(json.dumps(result,ensure_ascii=False),encoding='utf-8');return result

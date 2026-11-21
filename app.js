@@ -18,9 +18,20 @@ $('range-go').onclick=()=>{const a=hms($('range-start').value),b=hms($('range-en
 $('link').onclick=async(_e,range)=>{
  const url=$('url').value.trim();if(!url){status('Paste a video link first.');return;}$('range-pick').hidden=true;
  const token=++importToken;id=null;still=null;clearWords();$('frames').replaceChildren();$('link').disabled=true;$('progress-wrap').hidden=false;$('progress').style.width='2%';$('link-status').textContent='Getting early source frames…';
+ const importStartTime=performance.now();
  const operation=(async()=>{const {job}=await request('/link',{url,source_height:Number(($('srcq')||{}).value)||1080,...(range||{})});let completed=false;
   for(;;){const s=await request('/status/'+job);if(token!==importToken)return;if(s.preview_frames)addFrames(s.preview_frames,s.preview_meta);
-   $('link-status').textContent=s.status==='done'?'Source ready. Your selected areas are preserved.':(s.message||s.stage||'Importing source');$('progress').style.width=(s.status==='done'?100:Math.min(95,(s.progress||.05)*300))+'%';
+   const pctVal=s.status==='done'?100:Math.min(99,Math.round((s.progress||.02)*100));
+   $('progress').style.width=pctVal+'%';
+   if($('import-pct'))$('import-pct').textContent=pctVal+'%';
+   const elapsed=(performance.now()-importStartTime)/1000;
+   if($('import-eta')){
+     if(s.status==='done'){$('import-eta').textContent='✅ Completed';}
+     else if(pctVal>3){const estTotal=elapsed/(pctVal/100);const rem=Math.max(1,Math.round(estTotal-elapsed));$('import-eta').textContent=rem<60?`⏱️ ~${rem}s left`:`⏱️ ~${Math.floor(rem/60)}m ${rem%60}s left`;}
+     else{$('import-eta').textContent='⏱️ Calculating…';}
+   }
+   if($('import-speed')){const spMatch=(s.message||'').match(/([\d.]+\s*MB\/s)/);$('import-speed').textContent=spMatch?`⚡ ${spMatch[1]}`:'';}
+   $('link-status').textContent=s.status==='done'?'Source ready. Your selected areas are preserved.':(s.message||s.stage||'Importing source');
    if(s.status==='error')throw Error(s.error);
    if(s.status==='needs_range'){$('range-pick').hidden=false;$('range-title').textContent='This video is '+fmt(s.duration_total)+' long';$('range-text').textContent='Downloading all of it would be huge. Choose the part you need (up to '+fmt(s.max_range)+'); only that part is downloaded. Preview frames above still show the whole video.';$('range-end').value=fmt(Math.min(s.duration_total,1800));$('link-status').textContent='Pick the part of this long video to import.';status('Long video: pick the part to import.');$('progress-wrap').hidden=true;return;}
    if(s.status==='done'&&!completed){completed=true;setSource(s,selectedTime);if(!Number($('end').value)||Number($('end').value)>s.duration)$('end').value=Math.min(30,s.duration);$('link-status').textContent='Source ready. Your selected areas are preserved.';status('Source ready. Find highlights or export your selected range.');}
@@ -28,7 +39,14 @@ $('link').onclick=async(_e,range)=>{
    await sleep(700);
   }
  })();pendingImport=operation;
- try{await operation;}catch(e){$('link-status').textContent=e.message;status(e.message);}finally{if(token===importToken){pendingImport=null;$('link').disabled=false;}}
+ try{await operation;}catch(e){
+  if(e.message&&e.message.includes('This stream is live right now')){
+   $('link-status').innerHTML=e.message+'<br><button type="button" id="switch-live-btn" class="primary" style="margin-top:10px;padding:7px 16px;font-size:12px;border-radius:20px;cursor:pointer">⚡ Switch to Live clipping panel with this stream ↗</button>';
+   const btn=document.getElementById('switch-live-btn');
+   if(btn)btn.onclick=()=>{if($('live-url'))$('live-url').value=url;const p=document.querySelector('.live-panel')||$('live-url');if(p){p.scrollIntoView({behavior:'smooth',block:'center'});highlightPanel(p);status('Switched to Live clipping panel. Click "Start live clipping" to begin.');}};
+  }else{$('link-status').textContent=e.message;}
+  status(e.message);
+ }finally{if(token===importToken){pendingImport=null;$('link').disabled=false;}}
  if(token===importToken&&id&&$('auto-analyze').checked&&!$('analyze').disabled)await $('analyze').onclick();
 };
 $('file').onchange=async()=>{try{if(!$('file').files[0])return;++importToken;pendingImport=null;id=null;still=null;$('link').disabled=false;$('frames').replaceChildren();status('Uploading source…');const form=new FormData();form.append('file',$('file').files[0]);const response=await fetch('/upload',{method:'POST',body:form});const j=await response.json();if(!response.ok)throw Error(j.detail);$('url').value='';setSource(j);setRange(0,Math.min(30,j.duration));$('link-status').textContent='File ready';status('Draw the facecam and gameplay areas.');}catch(e){status(e.message);}};
@@ -62,22 +80,41 @@ const lazyObserver=('IntersectionObserver' in window)?new IntersectionObserver(e
 function ratingMessage(result){return 'Saved · '+result.ratings+' different moment'+(result.ratings===1?'':'s')+' · '+(result.message||(result.fitted?'Preferences updated.':'Rate at least eight different moments.'));}
 function appendVisualReview(parent,review){if(!review?.frames?.length)return;const details=document.createElement('details'),title=document.createElement('summary');title.textContent='AI frame observations';details.append(title);const grid=document.createElement('div');grid.className='vision-grid';review.frames.forEach((frame,index)=>{const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');image.loading='lazy';if(/^\/vision\/frame\/[a-f0-9]{64}\/[012]$/.test(frame.image||''))image.src=frame.image;image.alt='Scene sample '+(index+1);caption.textContent=frame.description;figure.append(image,caption);grid.append(figure);});details.append(grid);parent.append(details);}
 function lazyVideo(v){if(lazyObserver){v.preload='none';lazyObserver.observe(v);}else v.preload='metadata';}
-async function refreshLibrary(){const clips=await request('/library');$('library-count').textContent=clips.length;const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src='/media/'+clip.id;video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.href='/media/'+clip.id;download.download='saffronclipper-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.href='/text/'+clip.id+'/srt';sub.textContent='↓ SRT';links.append(sub);}const edit=document.createElement('button');edit.textContent='Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);card.append(video,title,meta,links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}}
+async function refreshLibrary(){const clips=await request('/library');$('library-count').textContent=clips.length;const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src='/media/'+clip.id;video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.href='/media/'+clip.id;download.download='saffronclipper-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.href='/text/'+clip.id+'/srt';sub.textContent='↓ SRT';links.append(sub);}const edit=document.createElement('button');edit.textContent='Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);const del=document.createElement('button');del.className='delete-clip-btn';del.textContent='🗑 Delete';del.title='Delete this clip from disk';del.onclick=async()=>{if(!confirm('Are you sure you want to delete this clip?'))return;try{await request('/library/delete',{id:clip.id});await refreshLibrary();status('Clip deleted.');}catch(e){status('Delete failed: '+e.message);}};links.append(del);card.append(video,title,meta,links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));$('editor-view').hidden=b.dataset.view!=='editor';$('library-view').hidden=b.dataset.view!=='library';if(b.dataset.view==='library')refreshLibrary().catch(e=>status(e.message));});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
 request('/highlights').then(showHighlights).catch(e=>status(e.message));refreshLibrary().catch(e=>status(e.message));
 
 $('make').onclick=async()=>{const url=$('url').value.trim();if(!url&&!id){status('Paste a video link or upload a file first.');return;}
  const b=$('make');b.disabled=true;$('make-results').hidden=false;$('make-results').querySelector('.star-ask')?.remove();$('make-grid').replaceChildren();$('make-progress').style.width='2%';
+ const makeStartTime=performance.now();
+ if($('make-pct'))$('make-pct').textContent='2%';
+ if($('make-eta'))$('make-eta').textContent='⏱️ Starting AI pipeline…';
  try{const {job}=await request('/make',{...(url?{url}:{id}),count:Number($('count').value),mode:$('mode').value,source_height:Number(($('srcq')||{}).value)||1080,accurate:$('accurate').value,min_len:Number($('minlen').value),max_len:Number($('length').value),layout:makeLayout(),aspect:$('aspect').value,resolution:Number($('resolution').value),fps:Number($('fps').value),cam:rect.cam,game:rect.game,top:Number($('top').value)/100,caption_style:style,language:$('language').value==='auto'?'':$('language').value});
   const shown=new Set();
-  for(;;){const s=await request('/make/'+job);$('make-status').textContent=(s.stage||s.status)+' · '+Math.round((s.progress||0)*100)+'%';$('make-progress').style.width=Math.max(2,(s.progress||0)*100)+'%';
+  for(;;){const s=await request('/make/'+job);
+   const pctVal=s.status==='done'?100:Math.min(99,Math.round((s.progress||.02)*100));
+   $('make-progress').style.width=pctVal+'%';
+   if($('make-pct'))$('make-pct').textContent=pctVal+'%';
+   const elapsed=(performance.now()-makeStartTime)/1000;
+   if($('make-eta')){
+     if(s.status==='done'){$('make-eta').textContent='✅ Finished!';}
+     else if(pctVal>3){const estTotal=elapsed/(pctVal/100);const rem=Math.max(1,Math.round(estTotal-elapsed));$('make-eta').textContent=rem<60?`⏱️ ~${rem}s left`:`⏱️ ~${Math.floor(rem/60)}m ${rem%60}s left`;}
+     else{$('make-eta').textContent='⏱️ Estimating render…';}
+   }
+   $('make-status').textContent=(s.stage||s.status)+' · '+pctVal+'%';
    (s.clips||[]).forEach(c=>{if(shown.has(c.file))return;shown.add(c.file);const d=document.createElement('div');d.className='mk';d.dataset.file=c.file;
     if(c.error){d.textContent='Failed: '+c.error.slice(0,120);}else{const vid=document.createElement('video');vid.src='/media/'+c.file;vid.controls=true;vid.preload='metadata';const t=document.createElement('b');t.textContent=c.title;const m=document.createElement('small');m.textContent=Math.round(c.start)+'–'+Math.round(c.end)+'s · score '+c.score+(c.hook?' · "'+c.hook+'"':'');const a=document.createElement('a');a.href='/media/'+c.file;a.download='saffronclipper-'+c.file+'.mp4';a.textContent='Download MP4';const rs=document.createElement('small');rs.textContent=c.reason||'';const vb=document.createElement('div');vb.className='viral';const ax=c.axes||{};const fmt=v=>v==null?'–':v;vb.title='Viral score is a heuristic: loudness, shouting, what is said, on-screen action and a local AI read. Your star ratings tune it.';vb.innerHTML='<b>🔥 Viral '+(c.viral??'–')+'</b><span>Energy '+fmt(ax.energy)+'</span><span>Action '+fmt(ax.action)+'</span><span>Words '+fmt(ax.words)+'</span><span>AI '+fmt(ax.ai)+'</span>';const stars=document.createElement('div');stars.className='stars';stars.title='Rate this clip: it teaches SaffronClipper what a good clip is';
     for(let n=1;n<=5;n++){const sb=document.createElement('button');sb.textContent='★';sb.setAttribute('aria-label','Rate '+n+' star'+(n===1?'':'s'));sb.onclick=async()=>{try{const r=await request('/feedback',{file:c.file,rating:n});[...stars.children].forEach((x,i)=>x.classList.toggle('on',i<n));fb.textContent=ratingMessage(r);}catch(e){fb.textContent=e.message;}};stars.append(sb);}
     const fb=document.createElement('small');fb.className='fb';fb.textContent='Rate this clip ↑';const edit=document.createElement('button');edit.textContent='Edit clip';edit.onclick=()=>openSavedClip(d.dataset.file).catch(e=>status(e.message));d.append(vid,t,vb,m,rs,a,edit,stars,fb);}
     appendVisualReview(d,c.visual_review);$('make-grid').append(d);});
    if(s.status==='error')throw Error(s.error);if(s.status==='done'){if(!(s.clips||[]).length){$('make-status').textContent=s.stage||'No moments matched. Broaden your filters and try again.';break;}$('make-status').textContent='Done · '+(s.clips||[]).length+' clips in '+s.elapsed_seconds+'s · also in My clips ('+(s.engine||'')+')';if(!$('make-results').querySelector('.star-ask')){const q=document.createElement('div');q.className='star-ask';q.innerHTML='Free and open-source. If these clips saved you time, <a href="#" target="_blank" rel="noopener">★ star Saffron Clipper</a>. Built by <strong>Krish</strong>.';$('make-results').append(q);}break;}
-   await sleep(1000);}}catch(e){$('make-status').textContent=e.message;}finally{b.disabled=false;}};
+   await sleep(1000);}}catch(e){
+    if(e.message&&e.message.includes('This stream is live right now')){
+      $('make-status').innerHTML=e.message+'<br><button type="button" class="primary switch-live-make-btn" style="margin-top:10px;padding:7px 16px;font-size:12px;border-radius:20px;cursor:pointer">⚡ Switch to Live clipping panel with this stream ↗</button>';
+      const btn=document.querySelector('.switch-live-make-btn');
+      if(btn)btn.onclick=()=>{if($('live-url'))$('live-url').value=url;const p=document.querySelector('.live-panel')||$('live-url');if(p){p.scrollIntoView({behavior:'smooth',block:'center'});highlightPanel(p);status('Switched to Live clipping panel. Click "Start live clipping" to begin.');}};
+    }else{$('make-status').textContent=e.message;}
+  }finally{b.disabled=false;}};
 
 const PRESETS={tl:{cam:{x:0,y:0,w:.24,h:.32},game:{x:.24,y:0,w:.76,h:1}},tr:{cam:{x:.76,y:0,w:.24,h:.32},game:{x:0,y:0,w:.76,h:1}},
  bl:{cam:{x:0,y:.68,w:.24,h:.32},game:{x:.24,y:0,w:.76,h:1}},br:{cam:{x:.76,y:.68,w:.24,h:.32},game:{x:0,y:0,w:.76,h:1}},bc:{cam:{x:.37,y:.68,w:.26,h:.32},game:{x:0,y:0,w:1,h:.68}}};
@@ -406,5 +443,35 @@ document.querySelectorAll('#brand-tagline .badge-step').forEach(step => {
     }
   });
 });
+
+// Synchronize clip count preset selector with exact count input & language selectors
+(()=>{
+  const countEl = $('count'), presetEl = $('count-preset');
+  if (countEl && presetEl) {
+    presetEl.onchange = () => {
+      if (presetEl.value !== 'custom') {
+        countEl.value = presetEl.value;
+      } else {
+        countEl.focus();
+        countEl.select();
+      }
+    };
+    countEl.oninput = () => {
+      const v = String(countEl.value);
+      if (['5', '10', '15', '20'].includes(v)) {
+        presetEl.value = v;
+      } else {
+        presetEl.value = 'custom';
+      }
+    };
+  }
+
+  const langMain = $('language'), langManual = $('language-manual');
+  if (langMain && langManual) {
+    langMain.onchange = () => { langManual.value = langMain.value; };
+    langManual.onchange = () => { langMain.value = langManual.value; };
+  }
+})();
+
 
 

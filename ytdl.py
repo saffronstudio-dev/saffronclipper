@@ -79,6 +79,16 @@ def variants(base):
     runtimes = js_runtimes()
     if runtimes and 'js_runtimes' not in base:
         base = {**base, 'js_runtimes': runtimes}
+    # Anti-throttling options for YouTube googlevideo CDN
+    anti_throttle = {
+        'http_chunk_size': 10485760,  # 10MB chunks bypass connection throttling
+        'buffersize': 1024 * 64,
+        'concurrent_fragment_downloads': 2,
+    }
+    for k, v in anti_throttle.items():
+        if k not in base:
+            base[k] = v
+
     browser, cookie_file = _config()
     out = []
     if Path(cookie_file).is_file():

@@ -32,7 +32,7 @@
   <div class="nav-label">SYSTEM &amp; SUPPORT</div>
   <button class="side-report" id="report-side" type="button">
     <span class="report-title">⚑ Report a Problem</span>
-    <small class="report-sub">समस्या बताएँ · Private Diagnostic</small>
+    <small class="report-sub">Private Diagnostic Report</small>
   </button>
 
   <div class="side-supporters" id="supporters" hidden>
@@ -139,8 +139,14 @@
         <span class="muted">Make clips = one click: download → AI picks best moments → captioned 9:16 clips. Uses the Clips / length / layout / caption style below.</span>
       </div>
       <div id="make-results" hidden>
-        <div class="progress-track"><div id="make-progress"></div></div>
-        <b id="make-status"></b>
+        <div class="progress-wrap-box">
+          <div class="progress-track"><div id="make-progress"></div></div>
+          <div class="progress-hud">
+            <span class="hud-pct" id="make-pct">0%</span>
+            <span class="hud-eta" id="make-eta">Estimating time…</span>
+            <b id="make-status"></b>
+          </div>
+        </div>
         <div id="make-grid" class="make-grid"></div>
       </div>
       <div class="import-note" id="link-status" role="status">Frames arrive first. Select your areas while the full source downloads.</div>
@@ -153,7 +159,14 @@
           <button class="primary" id="range-go">Import this part ↗</button>
         </div>
       </div>
-      <div class="progress-track" hidden id="progress-wrap"><div id="progress"></div></div>
+      <div class="progress-wrap-box" hidden id="progress-wrap">
+        <div class="progress-track"><div id="progress"></div></div>
+        <div class="progress-hud">
+          <span class="hud-pct" id="import-pct">0%</span>
+          <span class="hud-eta" id="import-eta">Estimating time…</span>
+          <span class="hud-speed" id="import-speed"></span>
+        </div>
+      </div>
       <div id="frames" class="frames"></div>
       <label class="toggle" style="margin-top:12px"><input id="auto-analyze" type="checkbox" checked> Find highlights automatically when the source is ready</label>
     </section>
@@ -238,6 +251,66 @@
         <span class="muted">9:16 Vertical · High Density Canvas</span>
       </div>
       <div class="controls">
+        <label>Subtitle language (50+ languages)
+          <select id="language">
+            <option value="">Auto (Whisper Auto-Detect / Hinglish)</option>
+            <option value="hinglish">Hinglish (Hindi in English letters)</option>
+            <option value="en">English</option>
+            <option value="hi">Hindi (Devanagari)</option>
+            <optgroup label="More languages (50+ Whisper Supported)">
+              <option value="ur">Urdu · اردو</option>
+              <option value="bn">Bengali · বাংলা</option>
+              <option value="ta">Tamil · தமிழ்</option>
+              <option value="te">Telugu · తెలుగు</option>
+              <option value="mr">Marathi</option>
+              <option value="gu">Gujarati · ગુજરાતી</option>
+              <option value="kn">Kannada · ಕನ್ನಡ</option>
+              <option value="ml">Malayalam · മലയാളം</option>
+              <option value="pa">Punjabi · ਪੰਜਾਬੀ</option>
+              <option value="ne">Nepali</option>
+              <option value="si">Sinhala · සිංහල</option>
+              <option value="ar">Arabic · العربية</option>
+              <option value="fa">Persian · فارسی</option>
+              <option value="he">Hebrew · עברית</option>
+              <option value="tr">Turkish · Türkçe</option>
+              <option value="ru">Russian · Русский</option>
+              <option value="uk">Ukrainian · Українська</option>
+              <option value="pl">Polish · Polski</option>
+              <option value="cs">Czech · Čeština</option>
+              <option value="sk">Slovak · Slovenčina</option>
+              <option value="hu">Hungarian · Magyar</option>
+              <option value="ro">Romanian · Română</option>
+              <option value="bg">Bulgarian · Български</option>
+              <option value="sr">Serbian · Српски</option>
+              <option value="hr">Croatian · Hrvatski</option>
+              <option value="el">Greek · Ελληνικά</option>
+              <option value="de">German · Deutsch</option>
+              <option value="fr">French · Français</option>
+              <option value="es">Spanish · Español</option>
+              <option value="pt">Portuguese · Português</option>
+              <option value="it">Italian · Italiano</option>
+              <option value="nl">Dutch · Nederlands</option>
+              <option value="ca">Catalan · Català</option>
+              <option value="sv">Swedish · Svenska</option>
+              <option value="da">Danish · Dansk</option>
+              <option value="no">Norwegian · Norsk</option>
+              <option value="fi">Finnish · Suomi</option>
+              <option value="is">Icelandic · Íslenska</option>
+              <option value="id">Indonesian · Bahasa Indonesia</option>
+              <option value="ms">Malay · Bahasa Melayu</option>
+              <option value="tl">Filipino · Tagalog</option>
+              <option value="vi">Vietnamese · Tiếng Việt</option>
+              <option value="th">Thai · ไทย</option>
+              <option value="zh">Chinese · 中文</option>
+              <option value="ja">Japanese · 日本語</option>
+              <option value="ko">Korean · 한국어</option>
+              <option value="sw">Swahili · Kiswahili</option>
+              <option value="af">Afrikaans · Afrikaans</option>
+              <option value="am">Amharic · አማርኛ</option>
+              <option value="az">Azerbaijani · Azərbaycan</option>
+            </optgroup>
+          </select>
+        </label>
         <label>Caption accuracy
           <select id="accurate">
             <option value="fast" selected>YouTube captions (default)</option>
@@ -250,7 +323,18 @@
             <option value="deep">🔬 Deep (slower, smarter)</option>
           </select>
         </label>
-        <label>Clips<input id="count" type="number" min="1" max="12" value="4"></label>
+        <label>Clips
+          <div class="count-selector-wrap">
+            <select id="count-preset" title="Choose how many highlight clips to generate">
+              <option value="5" selected>5 clips</option>
+              <option value="10">10 clips</option>
+              <option value="15">15 clips</option>
+              <option value="20">20 clips</option>
+              <option value="custom">Custom...</option>
+            </select>
+            <input id="count" type="number" min="1" max="50" value="5" class="count-input" title="Exact number of highlight clips">
+          </div>
+        </label>
         <label>Min length (s)<input id="minlen" type="number" min="5" max="120" value="30"></label>
         <label>Max length (s)<input id="length" type="number" min="10" max="180" value="60"></label>
         <button class="secondary" id="analyze">✦ Find highlights</button>
@@ -387,22 +471,22 @@
 
       <div class="controls">
         <label>Spoken language
-          <select id="language">
-            <option value="">Auto (Hindi → Hinglish)</option>
+          <select id="language-manual">
+            <option value="">Auto (Whisper Auto-Detect / Hinglish)</option>
             <option value="hinglish">Hinglish (Hindi in English letters)</option>
-            <option value="hi">हिंदी (Devanagari)</option>
             <option value="en">English</option>
-            <optgroup label="More languages (captions use installed fonts)">
+            <option value="hi">Hindi (Devanagari)</option>
+            <optgroup label="More languages (50+ Whisper Supported)">
               <option value="ur">Urdu · اردو</option>
               <option value="bn">Bengali · বাংলা</option>
               <option value="ta">Tamil · தமிழ்</option>
               <option value="te">Telugu · తెలుగు</option>
-              <option value="mr">Marathi · मराठी</option>
+              <option value="mr">Marathi</option>
               <option value="gu">Gujarati · ગુજરાતી</option>
               <option value="kn">Kannada · ಕನ್ನಡ</option>
               <option value="ml">Malayalam · മലയാളം</option>
               <option value="pa">Punjabi · ਪੰਜਾਬੀ</option>
-              <option value="ne">Nepali · नेपाली</option>
+              <option value="ne">Nepali</option>
               <option value="si">Sinhala · සිංහල</option>
               <option value="ar">Arabic · العربية</option>
               <option value="fa">Persian · فارسی</option>
