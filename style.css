@@ -2105,4 +2105,159 @@ dialog p {
   font-size: 14px;
 }
 
+/* ==========================================================================
+   SAAS MULTI-VIEW SPA WORKSPACE ARCHITECTURE
+   ========================================================================== */
+
+/* Wizard Stepper Navigation Deck */
+.wizard-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  background: rgba(11, 19, 43, 0.85);
+  border: 1px solid var(--blue-border);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  margin-bottom: 20px;
+  backdrop-filter: blur(14px);
+  overflow-x: auto;
+}
+
+.wizard-stepper.power-tool-mode {
+  background: rgba(255, 111, 0, 0.08);
+  border-color: rgba(255, 111, 0, 0.35);
+}
+
+.stepper-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+}
+
+.stepper-tab:hover {
+  background: rgba(30, 96, 255, 0.15);
+  color: var(--white);
+  border-color: rgba(30, 96, 255, 0.3);
+}
+
+.stepper-tab.active {
+  background: linear-gradient(90deg, rgba(255, 111, 0, 0.2) 0%, rgba(30, 96, 255, 0.15) 100%);
+  color: var(--white);
+  border: 1px solid var(--saffron);
+  box-shadow: 0 0 14px var(--saffron-glow);
+}
+
+.stepper-tab .step-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(30, 96, 255, 0.2);
+  color: #60a5fa;
+  transition: all 0.2s ease;
+}
+
+.stepper-tab:hover .step-num {
+  background: var(--saffron);
+  color: #060a16;
+}
+
+.stepper-tab.active .step-num {
+  background: var(--saffron);
+  color: #060a16;
+}
+
+.stepper-arrow {
+  color: var(--text-subtle);
+  font-size: 14px;
+  user-select: none;
+}
+
+/* Wizard Flow Actions (Bottom Next/Back Buttons) */
+.wizard-flow-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--blue-border);
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.wizard-next-btn, .wizard-prev-btn, .tool-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.wizard-next-btn:hover {
+  transform: translateX(3px);
+}
+
+.wizard-prev-btn:hover, .tool-back-btn:hover {
+  transform: translateX(-3px);
+}
+
+.tool-back-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--blue-border);
+}
+
+.tool-back-btn {
+  background: rgba(30, 96, 255, 0.12);
+  border: 1px solid var(--blue-border);
+  color: #60a5fa;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+}
+
+.tool-back-btn:hover {
+  background: rgba(255, 111, 0, 0.15);
+  border-color: var(--saffron);
+  color: var(--white);
+}
+
+/* SaaS View Switching: Only the active panel is shown */
+#editor-view > .panel {
+  display: none !important;
+}
+
+#editor-view > .panel.active-spa-view {
+  display: block !important;
+  animation: spa-fade-in 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes spa-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 

@@ -172,8 +172,36 @@
   </div>
 
   <section id="editor-view">
+    <!-- SAAS WORKFLOW STEPPER -->
+    <nav class="wizard-stepper" id="wizard-stepper" aria-label="Studio Workflow Stages">
+      <button type="button" class="stepper-tab active" data-step="step-import" title="Step 01: Video Import">
+        <span class="step-num">01</span>
+        <span class="step-label">Import</span>
+      </button>
+      <span class="stepper-arrow">›</span>
+      <button type="button" class="stepper-tab" data-step="step-format" title="Step 02: 9:16 Formats &amp; Layouts">
+        <span class="step-num">02</span>
+        <span class="step-label">Formats</span>
+      </button>
+      <span class="stepper-arrow">›</span>
+      <button type="button" class="stepper-tab" data-step="step-crop" title="Step 03: Framing &amp; AI Facecam">
+        <span class="step-num">03</span>
+        <span class="step-label">Framing</span>
+      </button>
+      <span class="stepper-arrow">›</span>
+      <button type="button" class="stepper-tab" data-step="step-captions" title="Step 04: Kinetic Subtitles &amp; Hook">
+        <span class="step-num">04</span>
+        <span class="step-label">Subtitles</span>
+      </button>
+      <span class="stepper-arrow">›</span>
+      <button type="button" class="stepper-tab" data-step="style-panel" title="Step 05: Brand Style &amp; Outro">
+        <span class="step-num">05</span>
+        <span class="step-label">Style</span>
+      </button>
+    </nav>
+
     <!-- STEP 01: IMPORT -->
-    <section class="panel import-panel" id="step-import">
+    <section class="panel import-panel active-spa-view" id="step-import">
       <div class="section-head">
         <h2><span class="step">01</span> Bring your video</h2>
         <label class="upload">↑ Upload video<input id="file" type="file" accept="video/*" hidden></label>
@@ -228,11 +256,18 @@
       </div>
       <div id="frames" class="frames"></div>
       <label class="toggle" style="margin-top:12px"><input id="auto-analyze" type="checkbox" checked> Find highlights automatically when the source is ready</label>
+      <div class="wizard-flow-actions">
+        <span class="muted">Workflow Step 1 of 5</span>
+        <button type="button" class="primary wizard-next-btn" data-next="step-format">Next: Formats &amp; 9:16 Layouts →</button>
+      </div>
     </section>
 
     <!-- PROCESSING QUEUE -->
     <details class="panel" id="queue-panel">
       <summary><b>Processing queue</b> · save batches for later</summary>
+      <div class="tool-back-bar">
+        <button type="button" class="tool-back-btn" data-back="step-import">← Return to Studio Workflow</button>
+      </div>
       <p class="muted">Queue video links, pause waiting work, or retry an interrupted job. Running work is kept safe.</p>
       <label>Video links, one per line<textarea id="queue-urls" rows="3" placeholder="https://www.youtube.com/watch?v=..."></textarea></label>
       <div class="controls">
@@ -247,6 +282,9 @@
     <!-- AI CHATBOT TRANSCRIPTS -->
     <details class="panel" id="ai-panel">
       <summary><b>🤖 Long stream? Let a free chatbot pick the moments</b> <span class="pill">NEW</span></summary>
+      <div class="tool-back-bar">
+        <button type="button" class="tool-back-btn" data-back="step-import">← Return to Studio Workflow</button>
+      </div>
       <p class="muted">Split transcript into small parts, paste into ChatGPT, Gemini, or Claude, and SaffronClipper downloads only those sections. Pure local privacy.</p>
       <div class="url-row">
         <input id="ai-url" type="text" placeholder="YouTube video link (a finished stream or video)" aria-label="YouTube video link for chatbot transcript splitting">
@@ -277,6 +315,9 @@
         </div>
         <span class="pill">AUTOMATED</span>
       </summary>
+      <div class="tool-back-bar">
+        <button type="button" class="tool-back-btn" data-back="step-import">← Return to Studio Workflow</button>
+      </div>
       <div class="url-row" style="margin-top:12px">
         <input id="creator-url" type="text" placeholder="Twitch name (kaicenat) or Twitch / YouTube channel link (youtube.com/@name)" aria-label="Streamer or channel to track">
         <button class="primary" id="creator-add">+ Add creator</button>
@@ -296,6 +337,9 @@
         </div>
         <span class="pill">ACTIVE</span>
       </summary>
+      <div class="tool-back-bar">
+        <button type="button" class="tool-back-btn" data-back="step-import">← Return to Studio Workflow</button>
+      </div>
       <div class="url-row" style="margin-top:12px">
         <input id="live-url" type="text" placeholder="Twitch channel link or YouTube Live link" aria-label="Twitch or YouTube Live stream link">
         <button class="primary" id="live-start">● Start live clipping</button>
@@ -454,6 +498,10 @@
         <button class="chip" data-preset="none">No facecam</button>
         <span class="muted" id="preset-note">Pick a preset, or draw the boxes yourself in step 03.</span>
       </div>
+      <div class="wizard-flow-actions">
+        <button type="button" class="secondary wizard-prev-btn" data-prev="step-import">← Back to Import</button>
+        <button type="button" class="primary wizard-next-btn" data-next="step-crop">Next: Framing &amp; Facecam Crop →</button>
+      </div>
     </section>
 
     <!-- STEP 03: FRAME YOUR MOMENT -->
@@ -515,6 +563,10 @@
           <small>Layout + caption style live preview</small>
           <label class="toggle"><input id="safe-zones" type="checkbox"> Show platform safe zones</label>
         </aside>
+      </div>
+      <div class="wizard-flow-actions">
+        <button type="button" class="secondary wizard-prev-btn" data-prev="step-format">← Back to Formats</button>
+        <button type="button" class="primary wizard-next-btn" data-next="step-captions">Next: Kinetic Subtitles &amp; Hook →</button>
       </div>
     </section>
 
@@ -617,6 +669,10 @@
         <label>Clip title<input id="clip-title" placeholder="Give this clip a name"></label>
       </div>
       <label>Post caption<textarea id="post-caption" rows="2" placeholder="Generate subtitles to draft a caption, then edit it in your voice."></textarea></label>
+      <div class="wizard-flow-actions">
+        <button type="button" class="secondary wizard-prev-btn" data-prev="step-crop">← Back to Framing</button>
+        <button type="button" class="primary wizard-next-btn" data-next="style-panel">Next: Style &amp; Extras →</button>
+      </div>
     </section>
 
     <!-- STEP 05: STYLE & EXTRAS -->
@@ -692,10 +748,17 @@
 
       <div class="import-note">Music sits low under voice, then rises to peak volume in the last seconds. Local audio processing only.</div>
       <div class="controls"><button class="secondary" id="st-reset">Reset all style options</button></div>
+      <div class="wizard-flow-actions">
+        <button type="button" class="secondary wizard-prev-btn" data-prev="step-captions">← Back to Subtitles</button>
+        <button type="button" class="primary wizard-next-btn" data-next="export-bar">Ready: Review &amp; Export Below ↓</button>
+      </div>
     </section>
 
     <!-- SAVED EDIT PANEL -->
     <section class="panel" id="saved-edit" hidden>
+      <div class="tool-back-bar">
+        <button type="button" class="tool-back-btn" data-back="library">← Return to My Clips</button>
+      </div>
       <h2>Edit saved clips</h2>
       <h3 style="margin-top:18px">Speaker position &amp; shape · 11 layouts</h3>
       <div id="edit-layouts" class="layout-grid"></div>

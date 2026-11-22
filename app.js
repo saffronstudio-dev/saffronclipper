@@ -43,7 +43,7 @@ $('link').onclick=async(_e,range)=>{
   if(e.message&&e.message.includes('This stream is live right now')){
    $('link-status').innerHTML=e.message+'<br><button type="button" id="switch-live-btn" class="primary" style="margin-top:10px;padding:7px 16px;font-size:12px;border-radius:20px;cursor:pointer">⚡ Switch to Live clipping panel with this stream ↗</button>';
    const btn=document.getElementById('switch-live-btn');
-   if(btn)btn.onclick=()=>{if($('live-url'))$('live-url').value=url;const p=document.querySelector('.live-panel')||$('live-url');if(p){if(p.tagName==='DETAILS')p.open=true;p.scrollIntoView({behavior:'smooth',block:'center'});highlightPanel(p);status('Switched to Live clipping panel. Click "Start live clipping" to begin.');}};
+   if(btn)btn.onclick=()=>{if($('live-url'))$('live-url').value=url;switchSpaView('live-panel');status('Switched to Live clipping panel. Click "Start live clipping" to begin.');};
   }else{$('link-status').textContent=e.message;}
   status(e.message);
  }finally{if(token===importToken){pendingImport=null;$('link').disabled=false;}}
@@ -81,7 +81,7 @@ function ratingMessage(result){return 'Saved · '+result.ratings+' different mom
 function appendVisualReview(parent,review){if(!review?.frames?.length)return;const details=document.createElement('details'),title=document.createElement('summary');title.textContent='AI frame observations';details.append(title);const grid=document.createElement('div');grid.className='vision-grid';review.frames.forEach((frame,index)=>{const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');image.loading='lazy';if(/^\/vision\/frame\/[a-f0-9]{64}\/[012]$/.test(frame.image||''))image.src=frame.image;image.alt='Scene sample '+(index+1);caption.textContent=frame.description;figure.append(image,caption);grid.append(figure);});details.append(grid);parent.append(details);}
 function lazyVideo(v){if(lazyObserver){v.preload='none';lazyObserver.observe(v);}else v.preload='metadata';}
 async function refreshLibrary(){const clips=await request('/library');$('library-count').textContent=clips.length;const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src='/media/'+clip.id;video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.className='card-btn btn-mp4';download.href='/media/'+clip.id;download.download='saffronclipper-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.className='card-btn btn-srt';sub.href='/text/'+clip.id+'/srt';sub.textContent='↓ SRT';links.append(sub);}const edit=document.createElement('button');edit.className='card-btn btn-edit';edit.type='button';edit.textContent='✏ Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);const del=document.createElement('button');del.className='card-btn btn-del delete-clip-btn';del.type='button';del.textContent='🗑 Delete';del.title='Delete this clip from disk';del.onclick=async()=>{if(!confirm('Are you sure you want to delete this clip?'))return;try{await request('/library/delete',{id:clip.id});await refreshLibrary();status('Clip deleted.');}catch(e){status('Delete failed: '+e.message);}};links.append(del);card.append(video,title,meta,links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));$('editor-view').hidden=b.dataset.view!=='editor';$('library-view').hidden=b.dataset.view!=='library';if(b.dataset.view==='library')refreshLibrary().catch(e=>status(e.message));});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{switchSpaView(b.dataset.view === 'library' ? 'library' : (typeof activeSpaWizardStep !== 'undefined' ? activeSpaWizardStep : 'step-import'));});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
 request('/highlights').then(showHighlights).catch(e=>status(e.message));refreshLibrary().catch(e=>status(e.message));
 
 $('make').onclick=async()=>{const url=$('url').value.trim();if(!url&&!id){status('Paste a video link or upload a file first.');return;}
@@ -112,7 +112,7 @@ $('make').onclick=async()=>{const url=$('url').value.trim();if(!url&&!id){status
     if(e.message&&e.message.includes('This stream is live right now')){
       $('make-status').innerHTML=e.message+'<br><button type="button" class="primary switch-live-make-btn" style="margin-top:10px;padding:7px 16px;font-size:12px;border-radius:20px;cursor:pointer">⚡ Switch to Live clipping panel with this stream ↗</button>';
       const btn=document.querySelector('.switch-live-make-btn');
-      if(btn)btn.onclick=()=>{if($('live-url'))$('live-url').value=url;const p=document.querySelector('.live-panel')||$('live-url');if(p){if(p.tagName==='DETAILS')p.open=true;p.scrollIntoView({behavior:'smooth',block:'center'});highlightPanel(p);status('Switched to Live clipping panel. Click "Start live clipping" to begin.');}};
+      if(btn)btn.onclick=()=>{if($('live-url'))$('live-url').value=url;switchSpaView('live-panel');status('Switched to Live clipping panel. Click "Start live clipping" to begin.');};
     }else{$('make-status').textContent=e.message;}
   }finally{b.disabled=false;}};
 
@@ -153,7 +153,7 @@ loadNativeLayouts().catch(e=>status(e.message));
 async function openSavedClip(file){
  const saved=await request('/clips/'+file+'/edit'),s=saved.settings;
  if(saved.file&&saved.file!==file){swapEditedCards([{previous:file,file:saved.file}]);file=saved.file;}
- document.querySelector('[data-view=editor]').click();
+ switchSpaView('saved-edit');
  setSource(saved.source,Number(s.start));setRange(s.start,s.end);savedRange={start:Number(s.start),end:Number(s.end)};rect={cam:{...s.cam},game:{...s.game}};rectEdited=true;layoutClicked=true;
  $('aspect').value=s.aspect||'vertical';$('resolution').value=s.resolution||1080;$('fps').value=s.fps||0;$('top').value=Math.round((s.top||.32)*100);$('edit-top').value=$('top').value;await loadNativeLayouts();setLayout(s.layout||'stack');
  style=s.caption_style||'gta';document.querySelectorAll('[data-style]').forEach(b=>b.classList.toggle('active',b.dataset.style===style));
@@ -266,7 +266,7 @@ async function loadCreators(force){
   const mk=(txt,fn)=>{const b=document.createElement('button');b.className='secondary';b.textContent=txt;b.onclick=()=>fn(b).catch(e=>{$('creator-note').textContent='⚠ '+e.message;});acts.append(b);return b;};
   mk('Check now',async b=>{b.disabled=true;$('creator-note').textContent='Checking '+c.name+'…';const x=await request('/creators/'+c.id+'/check',{});$('creator-note').textContent=c.name+(x.live?' is live right now.':' is not live right now.');await loadCreators(true);});
   mk('Use my current layout',async()=>{await request('/creators/'+c.id+'/layout',creatorOpts());$('creator-note').textContent='Saved your current layout, facecam boxes and caption style for '+c.name+'.';});
-  if(c.session)mk('Open live view',async()=>{attachLive(c.session);$('live-box').scrollIntoView({behavior:'smooth'});});
+  if(c.session)mk('Open live view',async()=>{attachLive(c.session);switchSpaView('live-panel');});
   mk('Remove',async()=>{if(!confirm('Remove '+c.name+' from your list? Their clips stay in My clips.'))return;await request('/creators/'+c.id+'/remove',{});await loadCreators(true);});
   const det=document.createElement('details');det.className='creator-feed';const sm=document.createElement('summary');sm.textContent='Clips from '+c.name+' ('+c.clips+')';const grid=document.createElement('div');grid.className='make-grid';
   det.append(sm,grid);det.open=creatorFeedOpen.has(c.id);if(det.open)fillCreatorFeed(c.id,grid).catch(()=>{});
@@ -421,25 +421,17 @@ document.querySelectorAll('#brand-tagline .badge-step').forEach(step => {
     e.stopPropagation();
     const target = step.dataset.target;
     if (target === 'url') {
-      const el = $(target);
+      switchSpaView('step-import');
+      status('Step 1: Paste video link or choose upload.');
+    } else if (target === 'layouts') {
+      switchSpaView('step-format');
+      status('Step 2: Choose layout & frame your viral moment.');
+    } else if (target === 'make') {
+      switchSpaView('step-import');
+      const el = $('make');
       if (el) {
         el.focus();
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        highlightPanel(el);
-        status('Step 1: Paste video link or choose upload.');
-      }
-    } else if (target === 'layouts') {
-      const el = $(target);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        highlightPanel(el);
-        status('Step 2: Choose layout & frame your viral moment.');
-      }
-    } else if (target === 'make') {
-      const el = $(target);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        highlightPanel(el);
+        if (typeof highlightPanel === 'function') highlightPanel(el);
         status('Step 3: Click Make Clips to render viral captioned shorts!');
       }
     }
@@ -475,79 +467,189 @@ document.querySelectorAll('#brand-tagline .badge-step').forEach(step => {
   }
 })();
 
-// Sidebar Quick-Jump navigation & active section tracking
-(()=>{
-  const jumpButtons = document.querySelectorAll('[data-jump]');
-  if (!jumpButtons.length) return;
+// ==========================================================================
+// SAAS MULTI-VIEW SPA CONTROLLER
+// ==========================================================================
 
-  function handleJump(targetId) {
-    const targetEl = document.getElementById(targetId);
-    if (!targetEl) return;
+const SPA_WIZARD_STEPS = ['step-import', 'step-format', 'step-crop', 'step-captions', 'style-panel'];
+const SPA_ALL_PANELS = ['step-import', 'queue-panel', 'ai-panel', 'creators-panel', 'live-panel', 'step-format', 'step-crop', 'step-captions', 'style-panel', 'saved-edit'];
 
-    // Switch to editor view if currently in library
-    const editorNav = document.querySelector('[data-view="editor"]');
-    const editorView = document.getElementById('editor-view');
-    if (editorView && editorView.hidden && editorNav) {
-      editorNav.click();
+// Canvas redraw helpers (aliased to paint() RAF engine)
+const drawSource = () => { if (typeof paint === 'function') paint(); };
+const drawPreview = () => { if (typeof paint === 'function') paint(); };
+
+let activeSpaViewId = 'step-import';
+let activeSpaWizardStep = 'step-import';
+
+function switchSpaView(targetId) {
+  if (!targetId) return;
+
+  const editorView = document.getElementById('editor-view');
+  const libraryView = document.getElementById('library-view');
+  const editorNav = document.querySelector('[data-view="editor"]');
+  const libraryNav = document.querySelector('[data-view="library"]');
+
+  // Handle action triggers
+  if (targetId === 'make') {
+    switchSpaView('step-import');
+    const makeBtn = document.getElementById('make');
+    if (makeBtn) {
+      makeBtn.focus();
+      if (typeof highlightPanel === 'function') highlightPanel(makeBtn);
     }
-
-    // If target is inside or is a <details>, ensure it opens
-    const details = targetEl.tagName === 'DETAILS' ? targetEl : targetEl.closest('details');
-    if (details) {
-      details.open = true;
+    return;
+  }
+  if (targetId === 'export-timeline') {
+    if (editorView && editorView.hidden) {
+      editorView.hidden = false;
+      if (libraryView) libraryView.hidden = true;
+      if (editorNav) editorNav.classList.add('active');
+      if (libraryNav) libraryNav.classList.remove('active');
     }
-
-    // Scroll smoothly to target
-    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (typeof highlightPanel === 'function') {
-      highlightPanel(targetEl);
+    const tlBtn = document.getElementById('export-timeline');
+    if (tlBtn) {
+      tlBtn.focus();
+      if (typeof highlightPanel === 'function') highlightPanel(tlBtn);
     }
-
-    // Action-specific focus
-    if (targetId === 'make' || targetId === 'export-timeline') {
-      targetEl.focus();
-    } else if (targetId === 'step-import') {
-      const urlInput = document.getElementById('url');
-      if (urlInput) urlInput.focus();
+    return;
+  }
+  if (targetId === 'export-bar') {
+    if (editorView && editorView.hidden) {
+      editorView.hidden = false;
+      if (libraryView) libraryView.hidden = true;
+      if (editorNav) editorNav.classList.add('active');
+      if (libraryNav) libraryNav.classList.remove('active');
     }
-
-    // Update active jump button
-    jumpButtons.forEach(b => b.classList.toggle('active', b.dataset.jump === targetId));
+    const expBar = document.getElementById('export-bar');
+    if (expBar && typeof highlightPanel === 'function') highlightPanel(expBar);
+    return;
   }
 
-  jumpButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      handleJump(btn.dataset.jump);
-    });
+  // Handle Library View
+  if (targetId === 'library' || targetId === 'library-view') {
+    if (editorView) editorView.hidden = true;
+    if (libraryView) libraryView.hidden = false;
+    if (editorNav) editorNav.classList.remove('active');
+    if (libraryNav) libraryNav.classList.add('active');
+    document.querySelectorAll('[data-jump]').forEach(b => b.classList.remove('active'));
+    if (typeof refreshLibrary === 'function') refreshLibrary().catch(e => { if (typeof status === 'function') status(e.message); });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    return;
+  }
+
+  // Handle Editor View
+  if (editorView) editorView.hidden = false;
+  if (libraryView) libraryView.hidden = true;
+  if (editorNav) editorNav.classList.add('active');
+  if (libraryNav) libraryNav.classList.remove('active');
+
+  const targetEl = document.getElementById(targetId);
+  if (!targetEl) return;
+
+  activeSpaViewId = targetId;
+  if (SPA_WIZARD_STEPS.includes(targetId)) {
+    activeSpaWizardStep = targetId;
+  }
+
+  // Toggle active-spa-view on panels
+  SPA_ALL_PANELS.forEach(pid => {
+    const p = document.getElementById(pid);
+    if (p) {
+      p.classList.toggle('active-spa-view', pid === targetId);
+    }
   });
 
-  // ScrollSpy: highlight active step during scrolling
-  const stepIds = ['step-import', 'step-format', 'step-crop', 'step-captions', 'style-panel'];
-  let ticking = false;
+  // Handle companion panels from plugins
+  const visionPanel = document.getElementById('vision-results') ? document.getElementById('vision-results').closest('.panel') : null;
+  if (visionPanel) {
+    visionPanel.classList.toggle('active-spa-view', targetId === 'step-crop');
+  }
+  const trHost = document.getElementById('tr-results') ? document.getElementById('tr-results').closest('.panel') : null;
+  if (trHost) {
+    trHost.classList.toggle('active-spa-view', targetId === 'step-captions');
+  }
 
-  window.addEventListener('scroll', () => {
-    const editorView = document.getElementById('editor-view');
-    if (ticking || !editorView || editorView.hidden) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      const scrollPos = window.scrollY + 200;
-      let currentStep = null;
-      for (const id of stepIds) {
-        const el = document.getElementById(id);
-        if (el && el.offsetTop <= scrollPos) {
-          currentStep = id;
-        }
-      }
-      if (currentStep) {
-        jumpButtons.forEach(b => {
-          if (stepIds.includes(b.dataset.jump)) {
-            b.classList.toggle('active', b.dataset.jump === currentStep);
-          }
-        });
-      }
-      ticking = false;
+  // If target is <details>, open it
+  const details = targetEl.tagName === 'DETAILS' ? targetEl : targetEl.closest('details');
+  if (details) {
+    details.open = true;
+  }
+
+  // Update Stepper Bar tabs
+  const stepper = document.getElementById('wizard-stepper');
+  if (stepper) {
+    const isWizardStep = SPA_WIZARD_STEPS.includes(targetId);
+    stepper.classList.toggle('power-tool-mode', !isWizardStep);
+    document.querySelectorAll('.stepper-tab').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.step === targetId);
     });
-  }, { passive: true });
-})();
+  }
+
+  // Update Sidebar buttons
+  document.querySelectorAll('[data-jump]').forEach(b => {
+    b.classList.toggle('active', b.dataset.jump === targetId);
+  });
+
+  // Pulse highlight on target panel
+  if (typeof highlightPanel === 'function') {
+    highlightPanel(targetEl);
+  }
+
+  // Action-specific focus and canvas refresh
+  if (targetId === 'step-crop') {
+    requestAnimationFrame(() => {
+      drawSource();
+      drawPreview();
+    });
+  } else if (targetId === 'step-import') {
+    const urlInput = document.getElementById('url');
+    if (urlInput) urlInput.focus();
+  }
+
+  // Scroll to top of viewport instantly for clean view presentation
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function handleJump(targetId) {
+  // Direct proxy preserving scrollIntoView and highlightPanel contract
+  const targetEl = document.getElementById(targetId);
+  if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  switchSpaView(targetId);
+}
+
+// Global click event dispatcher for SaaS navigation
+document.addEventListener('click', (e) => {
+  const jumpBtn = e.target.closest('[data-jump]');
+  if (jumpBtn) {
+    e.preventDefault();
+    switchSpaView(jumpBtn.dataset.jump);
+    return;
+  }
+  const nextBtn = e.target.closest('.wizard-next-btn');
+  if (nextBtn && nextBtn.dataset.next) {
+    e.preventDefault();
+    switchSpaView(nextBtn.dataset.next);
+    return;
+  }
+  const prevBtn = e.target.closest('.wizard-prev-btn');
+  if (prevBtn && prevBtn.dataset.prev) {
+    e.preventDefault();
+    switchSpaView(prevBtn.dataset.prev);
+    return;
+  }
+  const backBtn = e.target.closest('.tool-back-btn');
+  if (backBtn && backBtn.dataset.back) {
+    e.preventDefault();
+    switchSpaView(backBtn.dataset.back);
+    return;
+  }
+  const stepTab = e.target.closest('.stepper-tab');
+  if (stepTab && stepTab.dataset.step) {
+    e.preventDefault();
+    switchSpaView(stepTab.dataset.step);
+    return;
+  }
+});
 
