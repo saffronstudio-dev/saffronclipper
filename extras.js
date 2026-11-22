@@ -143,7 +143,7 @@
     const none = row.querySelector('[data-preset=none]');
     row.insertBefore(b, none || null);
     const lab = document.createElement('label');
-    lab.className = 'check'; lab.innerHTML = '<input id="cam-auto" type="checkbox"> Find it automatically when I press Make clips';
+    lab.className = 'check'; lab.innerHTML = '<input id="cam-auto" type="checkbox" checked> Find it automatically when I press Make clips';
     row.appendChild(lab);
     b.onclick = async () => {
       if (!id) { $('preset-note').textContent = 'Add a video first (wait for it to finish loading).'; return; }
@@ -153,21 +153,67 @@
         if (r.found) {
           rectEdited = true; rect = { cam: { ...r.cam }, game: { ...r.game } };
           document.querySelectorAll('[data-preset]').forEach(x => x.classList.remove('on'));
+          if (r.corner) {
+            const cornerPreset = document.querySelector(`[data-preset="${r.corner === 'edge' ? 'tl' : r.corner}"]`);
+            if (cornerPreset) cornerPreset.classList.add('on');
+          }
           $('preset-note').textContent = 'Facecam found (' + Math.round(r.confidence * 100) + '% sure, ' + r.method + '). Boxes set; fine-tune in step 03 if needed.';
           const stack = document.querySelector('[data-layout=stack]'); if (stack) stack.click();
+          if (typeof renderPreview === 'function') renderPreview();
         } else {
-          $('preset-note').textContent = 'No facecam found: ' + (r.reason || 'nothing convincing') + '. Pick a position or draw the boxes yourself.';
+          document.querySelectorAll('[data-preset]').forEach(x => x.classList.remove('on'));
+          const noneChip = document.querySelector('[data-preset=none]');
+          if (noneChip) noneChip.classList.add('on');
+          $('preset-note').textContent = 'No facecam found in video (cinematic/gameplay). Automatically switched to Blurred fill to keep 16:9 view clean.';
+          const blurLayout = document.querySelector('[data-layout=blur]');
+          if (blurLayout) blurLayout.click();
+          if (typeof renderPreview === 'function') renderPreview();
         }
       } catch (e) { $('preset-note').textContent = e.message; } finally { b.disabled = false; }
     };
   }
+
+  // Hook into onSourceReady to auto-detect facecam when video is imported
+  window.onSourceReady = function (sourceObj) {
+    if (!sourceObj || !sourceObj.id || window.__editingSavedClip) return;
+    if ($('cam-auto') && $('cam-auto').checked) {
+      if ($('preset-note')) $('preset-note').textContent = 'Analyzing video for facecam…';
+      baseRequest('/facecam/detect', { id: sourceObj.id }).then(r => {
+        if (id !== sourceObj.id) return;
+        if (r && r.found) {
+          rectEdited = true; rect = { cam: { ...r.cam }, game: { ...r.game } };
+          document.querySelectorAll('[data-preset]').forEach(x => x.classList.remove('on'));
+          if (r.corner) {
+            const cornerPreset = document.querySelector(`[data-preset="${r.corner === 'edge' ? 'tl' : r.corner}"]`);
+            if (cornerPreset) cornerPreset.classList.add('on');
+          }
+          if ($('preset-note')) $('preset-note').textContent = 'Facecam detected (' + Math.round(r.confidence * 100) + '% match, ' + r.method + '). Camera box snapped automatically.';
+          const stack = document.querySelector('[data-layout=stack]'); if (stack) stack.click();
+          if (typeof renderPreview === 'function') renderPreview();
+        } else if (r && !r.found) {
+          document.querySelectorAll('[data-preset]').forEach(x => x.classList.remove('on'));
+          const noneChip = document.querySelector('[data-preset=none]');
+          if (noneChip) noneChip.classList.add('on');
+          if ($('preset-note')) $('preset-note').textContent = 'No facecam detected in video. Auto-selected Blurred fill to keep 16:9 view clean.';
+          const blurLayout = document.querySelector('[data-layout=blur]');
+          if (blurLayout) blurLayout.click();
+          if (typeof renderPreview === 'function') renderPreview();
+        }
+      }).catch(() => {
+        if (id === sourceObj.id && $('preset-note') && $('preset-note').textContent.includes('Analyzing')) {
+          $('preset-note').textContent = '';
+        }
+      });
+    }
+  };
 
   // ---- wrap the app.js helpers
   const baseRequest = window.request;
   window.request = function (path, body) {
     if(body&&(path==='/live/start'||path==='/creators'||/^\/creators\/[^/]+\/layout$/.test(path)))body={...styleFields(),...body};
     if (path === '/make' && body) {
-      const extra = { ...styleFields(), cam_auto: !!($('cam-auto') && $('cam-auto').checked), credit_auto: !!$('st-credit-auto').checked };
+      const camAutoChecked = $('cam-auto') ? !!$('cam-auto').checked : true;
+      const extra = { ...styleFields(), cam_auto: camAutoChecked, credit_auto: !!$('st-credit-auto')?.checked };
       body = { ...extra, ...body, moment_profile:$('moment-profile')?.value||'balanced',focus_brief:$('focus-brief')?.value||'',include_phrases:$('focus-include')?.value||'',exclude_phrases:$('focus-exclude')?.value||'' };
       if (window.__aiMoments) { body.moments = window.__aiMoments; window.__aiMoments = null; }
     }
@@ -178,8 +224,11 @@
     if (typeof path === 'string' && path.startsWith('/make/')) {
       return p.then(r => {
         if (r && r.facecam && $('preset-note')) {
-          $('preset-note').textContent = r.facecam.found ? 'Facecam found automatically (' + Math.round((r.facecam.confidence || 0) * 100) + '% sure) and used for every clip.'
-            : 'No facecam found automatically; your selected boxes were used.';
+          if (r.facecam.found) {
+            $('preset-note').textContent = 'Facecam found automatically (' + Math.round((r.facecam.confidence || 0) * 100) + '% sure) and used for every clip.';
+          } else {
+            $('preset-note').textContent = 'No facecam detected in video; clips automatically rendered with Blurred fill.';
+          }
         }
         return r;
       });
@@ -190,8 +239,16 @@
   window.exportSettings = function (...a) { return Object.assign(baseExport.apply(this, a), styleFields()); };
   const baseOpen = window.openSavedClip;
   window.openSavedClip = async function (file) {
-    await baseOpen(file);
-    try { const saved = await baseRequest('/clips/' + file + '/edit'); loadStyleFields(saved.settings); } catch (e) { /* the clip loaded; style fields keep their values */ }
+    window.__editingSavedClip = true;
+    try {
+      await baseOpen(file);
+      const saved = await baseRequest('/clips/' + file + '/edit');
+      loadStyleFields(saved.settings);
+    } catch (e) {
+      /* the clip loaded; style fields keep their values */
+    } finally {
+      setTimeout(() => { window.__editingSavedClip = false; }, 800);
+    }
   };
 
 

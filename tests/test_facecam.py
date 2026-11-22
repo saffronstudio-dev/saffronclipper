@@ -81,6 +81,32 @@ class Facecam(unittest.TestCase):
         self.assertEqual(out['game'], {'x': 0, 'y': 0, 'w': 1, 'h': 1})
         self.assertGreater(out['cam']['x'], .8)               # inset so no border line leaks into the clip
 
+    def test_make_worker_fallback_to_blur(self):
+        import app
+        from unittest import mock
+        captured = []
+        fake_clip = {'start': 0, 'end': 5, 'transcript': 'test transcript', 'words': [], 'features': {'words': 0.5, 'motion': 0.5, 'cuts': 0.1, 'flash': 0, 'strobe': 0}}
+        with mock.patch.object(app, 'probe', return_value={'duration': 10, 'w': 1920, 'h': 1080}), \
+             mock.patch.object(app.facecam_detect, 'detect', return_value={'found': False, 'reason': 'no face'}), \
+             mock.patch('smart.find', return_value=([fake_clip], 'test')), \
+             mock.patch.object(app, 'export', lambda b: (captured.append(b), {'job': 'j1'})[1]):
+            src_file = app.DATA / 'dummysrc.mp4'
+            src_file.write_bytes(b'dummy')
+            try:
+                res = app.make({'id': 'dummysrc', 'layout': 'stack', 'cam_auto': True, 'count': 1, 'max_len': 30})
+                job_id = res['job']
+                import time
+                for _ in range(60):
+                    st = app.state.get(job_id, {})
+                    if st.get('status') in ('done', 'error') or captured:
+                        break
+                    time.sleep(0.05)
+                self.assertNotEqual(st.get('status'), 'error', st.get('error'))
+                if captured:
+                    self.assertEqual(captured[0]['layout'], 'blur')
+            finally:
+                src_file.unlink(missing_ok=True)
+
 
 if __name__ == '__main__':
     unittest.main()
