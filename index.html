@@ -5,7 +5,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Saffron Clipper - AI 9:16 Video Engine · by Krish</title>
-  <link rel="stylesheet" href="/assets/style.css?v=20261122-v4">
+  <link rel="stylesheet" href="/assets/style.css?v=20261122-v5">
 </head>
 <body>
 <aside class="sidebar">
@@ -28,6 +28,65 @@
   <div class="nav-label">WORKSPACE</div>
   <button class="nav active" data-view="editor">◫ &nbsp; Studio Editor</button>
   <button class="nav" data-view="library">▦ &nbsp; My Clips <span id="library-count">0</span></button>
+
+  <div class="nav-label">STUDIO WORKFLOW</div>
+  <button type="button" class="nav-jump active" data-jump="step-import" title="Step 01: Video Import, Upload &amp; Highlights">
+    <span class="jump-num">01</span>
+    <span class="jump-title">Import &amp; Highlights</span>
+    <span class="jump-badge">SRC</span>
+  </button>
+  <button type="button" class="nav-jump" data-jump="step-format" title="Step 02: 9:16 Vertical Layouts &amp; Resolutions">
+    <span class="jump-num">02</span>
+    <span class="jump-title">Formats &amp; Layouts</span>
+    <span class="jump-badge">9:16</span>
+  </button>
+  <button type="button" class="nav-jump" data-jump="step-crop" title="Step 03: Facecam, Gameplay Crop &amp; Smart Tracking">
+    <span class="jump-num">03</span>
+    <span class="jump-title">Crop &amp; AI Tracking</span>
+    <span class="jump-badge">YuNet</span>
+  </button>
+  <button type="button" class="nav-jump" data-jump="step-captions" title="Step 04: Kinetic Subtitles &amp; Hook Retention">
+    <span class="jump-num">04</span>
+    <span class="jump-title">Subtitles &amp; Hook</span>
+    <span class="jump-badge">50+</span>
+  </button>
+  <button type="button" class="nav-jump" data-jump="style-panel" title="Step 05: Social Cards, Watermark &amp; Music Bed">
+    <span class="jump-num">05</span>
+    <span class="jump-title">Style &amp; Extras</span>
+    <span class="jump-badge">FX</span>
+  </button>
+
+  <div class="nav-label">AI &amp; AUTOMATION</div>
+  <button type="button" class="nav-jump nav-sub" data-jump="queue-panel" title="Batch processing queue for offline rendering">
+    <span class="jump-icon">⚡</span>
+    <span class="jump-title">Batch Queue</span>
+  </button>
+  <button type="button" class="nav-jump nav-sub" data-jump="ai-panel" title="Chatbot transcript splitter for 3hr+ streams">
+    <span class="jump-icon">🤖</span>
+    <span class="jump-title">AI Long Video (3hr+)</span>
+    <span class="jump-badge jump-ai">AI</span>
+  </button>
+  <button type="button" class="nav-jump nav-sub" data-jump="creators-panel" title="Auto-track creators &amp; clip when they go live">
+    <span class="jump-icon">👥</span>
+    <span class="jump-title">Streamer Monitor</span>
+    <span class="jump-badge">AUTO</span>
+  </button>
+  <button type="button" class="nav-jump nav-sub" data-jump="live-panel" title="Real-time Twitch &amp; YouTube Live highlight clipping">
+    <span class="jump-icon">🔴</span>
+    <span class="jump-title">Live Stream Clipper</span>
+    <span class="jump-badge jump-live">LIVE</span>
+  </button>
+
+  <div class="nav-label">PRO EXPORT</div>
+  <button type="button" class="nav-jump nav-action" data-jump="make" title="One-click download, detect moments &amp; render captioned shorts">
+    <span class="jump-icon">⚡</span>
+    <span class="jump-title">1-Click Make Clips</span>
+    <span class="jump-badge jump-hot">FAST</span>
+  </button>
+  <button type="button" class="nav-jump nav-action" data-jump="export-timeline" title="Export multi-track timeline into DaVinci Resolve or Adobe Premiere">
+    <span class="jump-icon">🎬</span>
+    <span class="jump-title">DaVinci / Premiere XML</span>
+  </button>
 
   <div class="nav-label">SYSTEM &amp; SUPPORT</div>
   <button class="side-report" id="report-side" type="button">
@@ -114,7 +173,7 @@
 
   <section id="editor-view">
     <!-- STEP 01: IMPORT -->
-    <section class="panel import-panel">
+    <section class="panel import-panel" id="step-import">
       <div class="section-head">
         <h2><span class="step">01</span> Bring your video</h2>
         <label class="upload">↑ Upload video<input id="file" type="file" accept="video/*" hidden></label>
@@ -209,27 +268,35 @@
     </details>
 
     <!-- CREATORS PANEL -->
-    <section class="panel creators-panel">
-      <div class="section-head">
-        <h2>👥 Creators <span class="pill">AUTOMATED</span></h2>
-        <span class="muted">Add a streamer once; clips start automatically when they go live</span>
-      </div>
-      <div class="url-row">
+    <details class="panel creators-panel" id="creators-panel">
+      <summary>
+        <div class="summary-left">
+          <span class="summary-icon">👥</span>
+          <b>Streamer Monitor</b>
+          <span class="muted summary-desc">Auto-clip when creators go live</span>
+        </div>
+        <span class="pill">AUTOMATED</span>
+      </summary>
+      <div class="url-row" style="margin-top:12px">
         <input id="creator-url" type="text" placeholder="Twitch name (kaicenat) or Twitch / YouTube channel link (youtube.com/@name)" aria-label="Streamer or channel to track">
         <button class="primary" id="creator-add">+ Add creator</button>
       </div>
       <div class="import-note">SaffronClipper checks every minute. When a creator on your list goes live, it records the stream and clips the chat spikes with your chosen layout and subtitles.</div>
       <div id="creator-note" class="muted"></div>
       <div id="creator-list"></div>
-    </section>
+    </details>
 
     <!-- LIVE CLIPPING PANEL -->
-    <section class="panel live-panel">
-      <div class="section-head">
-        <h2>⚡ Live clipping <span class="pill">ACTIVE</span></h2>
-        <span class="muted">Clips while the stream is live</span>
-      </div>
-      <div class="url-row">
+    <details class="panel live-panel" id="live-panel">
+      <summary>
+        <div class="summary-left">
+          <span class="summary-icon">⚡</span>
+          <b>Live Stream Clipper</b>
+          <span class="muted summary-desc">Real-time Twitch &amp; YouTube highlight recording</span>
+        </div>
+        <span class="pill">ACTIVE</span>
+      </summary>
+      <div class="url-row" style="margin-top:12px">
         <input id="live-url" type="text" placeholder="Twitch channel link or YouTube Live link" aria-label="Twitch or YouTube Live stream link">
         <button class="primary" id="live-start">● Start live clipping</button>
       </div>
@@ -242,10 +309,10 @@
         </div>
         <div id="live-grid" class="make-grid"></div>
       </div>
-    </section>
+    </details>
 
     <!-- STEP 02: FORMAT & 11 LAYOUTS -->
-    <section class="panel">
+    <section class="panel" id="step-format">
       <div class="section-head">
         <h2><span class="step">02</span> Make it your format</h2>
         <span class="muted">9:16 Vertical · High Density Canvas</span>
@@ -390,7 +457,7 @@
     </section>
 
     <!-- STEP 03: FRAME YOUR MOMENT -->
-    <section class="panel">
+    <section class="panel" id="step-crop">
       <div class="section-head">
         <h2><span class="step">03</span> Frame your moment</h2>
         <span class="pill" id="source-mode">NO SOURCE YET</span>
@@ -452,7 +519,7 @@
     </section>
 
     <!-- STEP 04: SUBTITLES & HOOK ENGINE -->
-    <section class="panel">
+    <section class="panel" id="step-captions">
       <div class="section-head">
         <h2><span class="step">04</span> Give it a voice</h2>
         <label class="toggle"><input id="captions" type="checkbox" checked> Burn in subtitles</label>
@@ -643,7 +710,7 @@
     </section>
 
     <!-- EXPORT BAR -->
-    <section class="export-bar">
+    <section class="export-bar" id="export-bar">
       <div class="status-col">
         <b id="status" role="status">Add a video to begin.</b>
         <p id="detail">Your exports stay on this computer and appear in My clips.</p>
@@ -675,10 +742,10 @@
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261122-v4"></script>
-<script src="/assets/extras.js?v=20261122-v4"></script>
-<script src="/assets/transcripts.js?v=20261122-v4"></script>
-<script src="/assets/vision.js?v=20261122-v4"></script>
-<script src="/assets/report.js?v=20261122-v4"></script>
+<script src="/assets/app.js?v=20261122-v5"></script>
+<script src="/assets/extras.js?v=20261122-v5"></script>
+<script src="/assets/transcripts.js?v=20261122-v5"></script>
+<script src="/assets/vision.js?v=20261122-v5"></script>
+<script src="/assets/report.js?v=20261122-v5"></script>
 </body>
 </html>

@@ -43,7 +43,7 @@ $('link').onclick=async(_e,range)=>{
   if(e.message&&e.message.includes('This stream is live right now')){
    $('link-status').innerHTML=e.message+'<br><button type="button" id="switch-live-btn" class="primary" style="margin-top:10px;padding:7px 16px;font-size:12px;border-radius:20px;cursor:pointer">⚡ Switch to Live clipping panel with this stream ↗</button>';
    const btn=document.getElementById('switch-live-btn');
-   if(btn)btn.onclick=()=>{if($('live-url'))$('live-url').value=url;const p=document.querySelector('.live-panel')||$('live-url');if(p){p.scrollIntoView({behavior:'smooth',block:'center'});highlightPanel(p);status('Switched to Live clipping panel. Click "Start live clipping" to begin.');}};
+   if(btn)btn.onclick=()=>{if($('live-url'))$('live-url').value=url;const p=document.querySelector('.live-panel')||$('live-url');if(p){if(p.tagName==='DETAILS')p.open=true;p.scrollIntoView({behavior:'smooth',block:'center'});highlightPanel(p);status('Switched to Live clipping panel. Click "Start live clipping" to begin.');}};
   }else{$('link-status').textContent=e.message;}
   status(e.message);
  }finally{if(token===importToken){pendingImport=null;$('link').disabled=false;}}
@@ -112,7 +112,7 @@ $('make').onclick=async()=>{const url=$('url').value.trim();if(!url&&!id){status
     if(e.message&&e.message.includes('This stream is live right now')){
       $('make-status').innerHTML=e.message+'<br><button type="button" class="primary switch-live-make-btn" style="margin-top:10px;padding:7px 16px;font-size:12px;border-radius:20px;cursor:pointer">⚡ Switch to Live clipping panel with this stream ↗</button>';
       const btn=document.querySelector('.switch-live-make-btn');
-      if(btn)btn.onclick=()=>{if($('live-url'))$('live-url').value=url;const p=document.querySelector('.live-panel')||$('live-url');if(p){p.scrollIntoView({behavior:'smooth',block:'center'});highlightPanel(p);status('Switched to Live clipping panel. Click "Start live clipping" to begin.');}};
+      if(btn)btn.onclick=()=>{if($('live-url'))$('live-url').value=url;const p=document.querySelector('.live-panel')||$('live-url');if(p){if(p.tagName==='DETAILS')p.open=true;p.scrollIntoView({behavior:'smooth',block:'center'});highlightPanel(p);status('Switched to Live clipping panel. Click "Start live clipping" to begin.');}};
     }else{$('make-status').textContent=e.message;}
   }finally{b.disabled=false;}};
 
@@ -475,5 +475,79 @@ document.querySelectorAll('#brand-tagline .badge-step').forEach(step => {
   }
 })();
 
+// Sidebar Quick-Jump navigation & active section tracking
+(()=>{
+  const jumpButtons = document.querySelectorAll('[data-jump]');
+  if (!jumpButtons.length) return;
 
+  function handleJump(targetId) {
+    const targetEl = document.getElementById(targetId);
+    if (!targetEl) return;
+
+    // Switch to editor view if currently in library
+    const editorNav = document.querySelector('[data-view="editor"]');
+    const editorView = document.getElementById('editor-view');
+    if (editorView && editorView.hidden && editorNav) {
+      editorNav.click();
+    }
+
+    // If target is inside or is a <details>, ensure it opens
+    const details = targetEl.tagName === 'DETAILS' ? targetEl : targetEl.closest('details');
+    if (details) {
+      details.open = true;
+    }
+
+    // Scroll smoothly to target
+    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (typeof highlightPanel === 'function') {
+      highlightPanel(targetEl);
+    }
+
+    // Action-specific focus
+    if (targetId === 'make' || targetId === 'export-timeline') {
+      targetEl.focus();
+    } else if (targetId === 'step-import') {
+      const urlInput = document.getElementById('url');
+      if (urlInput) urlInput.focus();
+    }
+
+    // Update active jump button
+    jumpButtons.forEach(b => b.classList.toggle('active', b.dataset.jump === targetId));
+  }
+
+  jumpButtons.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      handleJump(btn.dataset.jump);
+    });
+  });
+
+  // ScrollSpy: highlight active step during scrolling
+  const stepIds = ['step-import', 'step-format', 'step-crop', 'step-captions', 'style-panel'];
+  let ticking = false;
+
+  window.addEventListener('scroll', () => {
+    const editorView = document.getElementById('editor-view');
+    if (ticking || !editorView || editorView.hidden) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const scrollPos = window.scrollY + 200;
+      let currentStep = null;
+      for (const id of stepIds) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollPos) {
+          currentStep = id;
+        }
+      }
+      if (currentStep) {
+        jumpButtons.forEach(b => {
+          if (stepIds.includes(b.dataset.jump)) {
+            b.classList.toggle('active', b.dataset.jump === currentStep);
+          }
+        });
+      }
+      ticking = false;
+    });
+  }, { passive: true });
+})();
 
