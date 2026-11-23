@@ -7,7 +7,7 @@
     'music', 'music_volume', 'music_peak', 'music_riser', 'caption_anim',
     'caption_font','caption_size','caption_color','caption_active','caption_outline','caption_max_words','hook_duration','hook_background','hook_enabled','fade_inout','cam_contrast','cam_brightness','cam_saturation','cam_clarity'];
   const BRAND_KEYS=['caption_font','caption_size','caption_color','caption_active','caption_outline','caption_max_words'];
-  const assets = { bg_image: '', watermark_image: '', music: '' };
+  const assets = { bg_image: '', watermark_image: '', music: '', voiceover: '' };
 
   // ---- reading / writing the style fields
   function raw() {
@@ -68,8 +68,9 @@
     if ($('vo-clear-btn')) $('vo-clear-btn').style.display = assets.voiceover ? 'inline-block' : 'none';
     if ($('vo-audio-player')) {
       if (assets.voiceover) {
-        $('vo-audio-player').src = '/media/assets/' + assets.voiceover + (assets.voiceover.endsWith('.mp3') || assets.voiceover.endsWith('.webm') ? '' : '.mp3');
+        $('vo-audio-player').src = '/media/assets/' + assets.voiceover + (assets.voiceover.endsWith('.mp3') || assets.voiceover.endsWith('.webm') ? '' : '.mp3') + '?t=' + Date.now();
         $('vo-audio-player').style.display = 'inline-block';
+        $('vo-audio-player').load();
       } else {
         $('vo-audio-player').style.display = 'none';
       }
@@ -98,8 +99,10 @@
       if (key === 'voiceover') {
         if ($('vo-clear-btn')) $('vo-clear-btn').style.display = 'inline-block';
         if ($('vo-audio-player')) {
-          $('vo-audio-player').src = '/media/assets/' + j.id;
+          $('vo-audio-player').src = '/media/assets/' + j.id + '?t=' + Date.now();
           $('vo-audio-player').style.display = 'inline-block';
+          $('vo-audio-player').load();
+          $('vo-audio-player').play().catch(() => {});
         }
       }
     } catch (e) {
@@ -124,7 +127,7 @@
       let script = '';
       if (p.startsWith('indian_female')) {
         script = 'Yeh gaming moment dekh kar aap dang reh jaoge! Dhyan se dekho aage kya hota hai aur last tak bane rehna!';
-      } else if (p.startsWith('indian') || p === 'sample_indian') {
+      } else if ((p.startsWith('indian') && !p.includes('english')) || p === 'sample_indian') {
         script = 'Bhai ye mission itna khatarnak tha ki meri saans atak gayi thi! Dekho aage kya hota hai aur end tak zaroor dekhna, maza aa jayega!';
       } else if (p.includes('deep')) {
         script = 'Every single decision now is life or death. One wrong move and everything is lost. Watch closely.';
@@ -142,26 +145,59 @@
     };
   }
 
+  function playVoiceSample(presetVal) {
+    const isAm = presetVal.includes('american') || presetVal.includes('deep') || presetVal.includes('expressive');
+    const assetId = isAm ? 'sample_american_narrator' : 'sample_indian_storyteller';
+    const label = isAm ? 'Cartesia American Storyteller Sample active' : 'Cartesia Indian Storyteller Sample active';
+    assets.voiceover = assetId;
+    if ($('vo-name')) $('vo-name').textContent = label;
+    if ($('vo-clear-btn')) $('vo-clear-btn').style.display = 'inline-block';
+    const player = $('vo-audio-player');
+    if (player) {
+      player.src = '/media/assets/' + assetId + '.mp3?t=' + Date.now();
+      player.style.display = 'inline-block';
+      player.load();
+      player.play().catch(() => {});
+    }
+  }
+
   if ($('vo-preset')) {
     $('vo-preset').onchange = () => {
       const val = $('vo-preset').value;
-      if (val === 'sample_indian') {
-        assets.voiceover = 'sample_indian_storyteller';
-        if ($('vo-name')) $('vo-name').textContent = 'Cartesia Indian Storyteller Sample active';
-        if ($('vo-audio-player')) {
-          $('vo-audio-player').src = '/media/assets/sample_indian_storyteller.mp3';
-          $('vo-audio-player').style.display = 'inline-block';
-        }
-        if ($('vo-clear-btn')) $('vo-clear-btn').style.display = 'inline-block';
-      } else if (val === 'sample_american') {
-        assets.voiceover = 'sample_american_narrator';
-        if ($('vo-name')) $('vo-name').textContent = 'Cartesia American Storyteller Sample active';
-        if ($('vo-audio-player')) {
-          $('vo-audio-player').src = '/media/assets/sample_american_narrator.mp3';
-          $('vo-audio-player').style.display = 'inline-block';
-        }
-        if ($('vo-clear-btn')) $('vo-clear-btn').style.display = 'inline-block';
+      const isAmOrEng = val.includes('american') || val.includes('deep') || val.includes('expressive') || val.includes('english');
+      const curText = $('vo-text') ? $('vo-text').value.trim() : '';
+      const isHindi = curText.includes('Bhai') || curText.includes('Yeh gaming') || curText.includes('khatarnak');
+      const isEng = curText.includes('insane mission') || curText.includes('Every single decision') || curText.includes('Watch closely');
+
+      if (!curText || (isAmOrEng && isHindi) || (!isAmOrEng && isEng)) {
+        if ($('vo-auto-script')) $('vo-auto-script').click();
       }
+
+      if (val === 'sample_indian' || val === 'sample_american') {
+        playVoiceSample(val);
+      }
+    };
+  }
+
+  if ($('vo-test-american')) {
+    $('vo-test-american').onclick = () => {
+      if ($('vo-preset')) $('vo-preset').value = 'sample_american';
+      const cur = $('vo-text') ? $('vo-text').value.trim() : '';
+      if (!cur || cur.includes('Bhai') || cur.includes('Yeh gaming')) {
+        if ($('vo-auto-script')) $('vo-auto-script').click();
+      }
+      playVoiceSample('sample_american');
+    };
+  }
+
+  if ($('vo-test-indian')) {
+    $('vo-test-indian').onclick = () => {
+      if ($('vo-preset')) $('vo-preset').value = 'sample_indian';
+      const cur = $('vo-text') ? $('vo-text').value.trim() : '';
+      if (!cur || cur.includes('insane mission') || cur.includes('Every single decision')) {
+        if ($('vo-auto-script')) $('vo-auto-script').click();
+      }
+      playVoiceSample('sample_indian');
     };
   }
 
@@ -187,8 +223,11 @@
         assets.voiceover = j.id;
         if ($('vo-name')) $('vo-name').textContent = (j.name || 'Voiceover') + ' (' + (j.duration || 0) + 's)';
         if ($('vo-audio-player')) {
-          $('vo-audio-player').src = j.url || ('/media/assets/' + j.id);
+          const mediaUrl = (j.url || ('/media/assets/' + j.id)) + '?t=' + Date.now();
+          $('vo-audio-player').src = mediaUrl;
           $('vo-audio-player').style.display = 'inline-block';
+          $('vo-audio-player').load();
+          $('vo-audio-player').play().catch(() => {});
         }
         if ($('vo-clear-btn')) $('vo-clear-btn').style.display = 'inline-block';
       } catch (err) {

@@ -89,21 +89,30 @@ async def voiceover_generate(b:dict):
   'indian_storyteller':'7e8cb11d-37af-476b-ab8f-25da99b18644',
   'indian_female':'ce45ddca-5f4b-4047-ada3-3fce2bc78acd',
   'indian_english':'39d518b7-fd0b-4676-9b8b-29d64ff31e12',
+  'sample_indian':'7e8cb11d-37af-476b-ab8f-25da99b18644',
   'american_narrator':'fbf7d2ec-ebea-49f2-8889-a482b9b0a7ed',
   'american_deep':'dbfa416f-d5c3-4006-854b-235ef6bdf4fd',
   'american_expressive':'a33f7a4c-100f-41cf-a1fd-5822e8fc253f',
+  'sample_american':'fbf7d2ec-ebea-49f2-8889-a482b9b0a7ed',
  }
  edge_voice_map={
   'indian_storyteller':'hi-IN-MadhurNeural',
   'indian_female':'hi-IN-SwaraNeural',
   'indian_english':'en-IN-PrabhatNeural',
-  'american_narrator':'en-US-AndrewNeural',
+  'sample_indian':'hi-IN-MadhurNeural',
+  'american_narrator':'en-US-GuyNeural',
+  'american_deep':'en-US-ChristopherNeural',
   'american_expressive':'en-US-EmmaNeural',
-  'american_deep':'en-US-BrianNeural',
+  'sample_american':'en-US-GuyNeural',
  }
 
+ is_american=('american' in preset.lower() or preset.lower().startswith('us_') or preset.lower().endswith('_us')) and 'indian' not in preset.lower()
+ is_indian_eng='indian' in preset.lower() and 'english' in preset.lower()
+ default_cartesia=cartesia_voice_map['american_narrator'] if is_american else (cartesia_voice_map['indian_english'] if is_indian_eng else cartesia_voice_map['indian_storyteller'])
+ default_edge='en-US-GuyNeural' if is_american else ('en-IN-PrabhatNeural' if is_indian_eng else 'hi-IN-MadhurNeural')
+
  if cartesia_key:
-  voice_id=custom_voice if custom_voice and '-' in custom_voice else cartesia_voice_map.get(preset,cartesia_voice_map['indian_storyteller'])
+  voice_id=custom_voice if custom_voice and '-' in custom_voice else cartesia_voice_map.get(preset,default_cartesia)
   try:
    import httpx
    headers={'Cartesia-Version':'2024-06-10','X-API-Key':cartesia_key,'Content-Type':'application/json'}
@@ -122,27 +131,42 @@ async def voiceover_generate(b:dict):
       r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(out_file)],capture_output=True,text=True)
       dur=round(float(r.stdout.strip() or 0),2)
      except Exception:pass
-     label='Indian Storyteller' if 'indian' in preset else ('American Narrator' if 'american' in preset else 'Narrator')
+     label='American Narrator' if is_american else ('Indian English Narrator' if is_indian_eng else 'Indian Storyteller')
      return {'id':aid,'name':f'{label} (Cartesia Sonic)','duration':dur,'url':f'/media/assets/{aid}.mp3','preset':preset,'voice':voice_id,'engine':'cartesia'}
   except Exception:
    pass
 
- voice=custom_voice if custom_voice else edge_voice_map.get(preset,'hi-IN-MadhurNeural')
+ voice=custom_voice if custom_voice else edge_voice_map.get(preset,default_edge)
  rate=str(b.get('rate','+0%'))
  pitch=str(b.get('pitch','+0Hz'))
- try:
-  import edge_tts
-  comm=edge_tts.Communicate(text,voice,rate=rate,pitch=pitch)
-  await comm.save(str(out_file))
-  dur=0.0
+ voices_to_try=[voice]
+ if is_american:
+  fallbacks=['en-US-ChristopherNeural','en-US-BrianNeural','en-US-GuyNeural']
+ elif is_indian_eng:
+  fallbacks=['en-IN-PrabhatNeural','en-IN-NeerjaNeural']
+ else:
+  fallbacks=['hi-IN-SwaraNeural','hi-IN-MadhurNeural']
+ for fb in fallbacks:
+  if fb not in voices_to_try:
+   voices_to_try.append(fb)
+ import edge_tts
+ last_err=None
+ for v in voices_to_try:
   try:
-   r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(out_file)],capture_output=True,text=True)
-   dur=round(float(r.stdout.strip() or 0),2)
-  except Exception:pass
-  return {'id':aid,'name':f'Voiceover ({voice.split("-")[0]})','duration':dur,'url':f'/media/assets/{aid}.mp3','preset':preset,'voice':voice,'engine':'edge-tts'}
- except Exception as e:
-  out_file.unlink(missing_ok=True)
-  raise HTTPException(500,'Could not generate voiceover: '+str(e)[:150])
+   comm=edge_tts.Communicate(text,v,rate=rate,pitch=pitch)
+   await comm.save(str(out_file))
+   dur=0.0
+   try:
+    r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(out_file)],capture_output=True,text=True)
+    dur=round(float(r.stdout.strip() or 0),2)
+   except Exception:pass
+   label='American Narrator' if is_american else ('Indian English Narrator' if is_indian_eng else 'Indian Storyteller')
+   return {'id':aid,'name':f'{label} (Edge-TTS {v.split("-")[0]})','duration':dur,'url':f'/media/assets/{aid}.mp3','preset':preset,'voice':v,'engine':'edge-tts'}
+  except Exception as e:
+   last_err=e
+   out_file.unlink(missing_ok=True)
+   continue
+ raise HTTPException(500,'Could not generate voiceover: '+str(last_err)[:150])
 
 @app.post('/youtube/package')
 def youtube_package(b:dict):

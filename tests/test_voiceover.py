@@ -131,6 +131,24 @@ class TestVoiceover(unittest.TestCase):
         self.assertIn('duration', res)
         self.assertIn(res.get('engine'), ('cartesia', 'edge-tts'))
 
+    def test_voiceover_preset_american_mapping(self):
+        res = asyncio.run(voiceover_generate({'text': 'Watch this insane play', 'preset': 'sample_american'}))
+        self.assertIn('id', res)
+        self.assertIn('American Narrator', res['name'])
+        if res.get('engine') == 'cartesia':
+            self.assertEqual(res['voice'], 'fbf7d2ec-ebea-49f2-8889-a482b9b0a7ed')
+        else:
+            self.assertIn('en-US', res['voice'])
+
+    def test_voiceover_preset_indian_english_mapping(self):
+        res = asyncio.run(voiceover_generate({'text': 'Watch this gameplay', 'preset': 'indian_english'}))
+        self.assertIn('id', res)
+        self.assertIn('Indian English Narrator', res['name'])
+        if res.get('engine') == 'cartesia':
+            self.assertEqual(res['voice'], '39d518b7-fd0b-4676-9b8b-29d64ff31e12')
+        else:
+            self.assertIn('en-IN', res['voice'])
+
     def test_cartesia_samples_exist(self):
         p_hi = Path('data/assets/sample_indian_storyteller.mp3')
         p_us = Path('data/assets/sample_american_narrator.mp3')
