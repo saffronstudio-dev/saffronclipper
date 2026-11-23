@@ -160,6 +160,24 @@ class TestVoiceover(unittest.TestCase):
         else:
             self.assertIn('en-IN', res['voice'])
 
+    def test_make_clip_narration(self):
+        from app import make_clip_narration
+        n_hi_m = make_clip_narration('Epic Headshot', 'GTA 6', 'transcript', 'indian_storyteller')
+        self.assertIn('Bhai ye mission itna khatarnak', n_hi_m)
+        self.assertIn('Epic Headshot', n_hi_m)
+
+        n_hi_f = make_clip_narration('Unbelievable Escape', 'GTA 6', 'transcript', 'indian_female')
+        self.assertIn('Yeh gaming moment', n_hi_f)
+        self.assertIn('Unbelievable Escape', n_hi_f)
+
+        n_us_m = make_clip_narration('Final Circle Clutch', 'Warzone', 'transcript', 'american_narrator')
+        self.assertIn('insane mission ever', n_us_m)
+        self.assertIn('Final Circle Clutch', n_us_m)
+
+        n_us_f = make_clip_narration('Stealth Infiltration', 'Hitman', 'transcript', 'american_female')
+        self.assertIn('You will not believe', n_us_f)
+        self.assertIn('Stealth Infiltration', n_us_f)
+
     def test_cartesia_samples_exist(self):
         p_hi_m = Path('data/assets/sample_indian_storyteller.mp3')
         p_hi_f = Path('data/assets/sample_indian_female.mp3')

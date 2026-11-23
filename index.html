@@ -222,8 +222,11 @@
         <button class="primary" id="link">Get preview ↗</button>
         <button class="primary make" id="make">⚡ Make clips</button>
       </div>
-      <div class="make-row">
+      <div class="make-row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
         <span class="muted">Make clips = one click: download → AI picks best moments → captioned 9:16 clips. Uses the Clips / length / layout / caption style below.</span>
+        <label class="check" style="font-weight:600;color:var(--brand);margin:0;cursor:pointer;" title="Auto-generate storytelling voiceover commentary for each clip during Make clips">
+          <input id="make-vo-sync" type="checkbox"> 🎙️ Auto Voiceover Sync
+        </label>
       </div>
       <div id="make-results" hidden>
         <div class="progress-wrap-box">
@@ -745,15 +748,18 @@
       <div class="controls" id="vo-controls-box">
         <label>Voice Persona
           <select id="vo-preset">
-            <option value="indian_storyteller">🇮🇳 Indian Storyteller Male (Cartesia Sonic · Anuj)</option>
-            <option value="indian_female">🇮🇳 Indian Storyteller Female (Cartesia Sonic · Kavya)</option>
-            <option value="american_narrator">🇺🇸 American Cinematic Male (Cartesia Sonic · Wade 2.0)</option>
-            <option value="american_female">🇺🇸 American Storyteller Female (Cartesia Sonic · Jolene)</option>
-            <option value="sample_indian">⚡ Load Cartesia Hindi Male Sample (Instant)</option>
-            <option value="sample_indian_female">⚡ Load Cartesia Hindi Female Sample (Instant)</option>
-            <option value="sample_american">⚡ Load Cartesia US Male Sample (Instant)</option>
-            <option value="sample_american_female">⚡ Load Cartesia US Female Sample (Instant)</option>
+            <option value="indian_storyteller">🇮🇳 Indian Storyteller Male (Anuj)</option>
+            <option value="indian_female">🇮🇳 Indian Storyteller Female (Kavya)</option>
+            <option value="american_narrator">🇺🇸 American Cinematic Male (Wade 2.0)</option>
+            <option value="american_female">🇺🇸 American Storyteller Female (Jolene)</option>
+            <option value="sample_indian">⚡ Instant Sample - Hindi Male (Anuj)</option>
+            <option value="sample_indian_female">⚡ Instant Sample - Hindi Female (Kavya)</option>
+            <option value="sample_american">⚡ Instant Sample - US Male (Wade 2.0)</option>
+            <option value="sample_american_female">⚡ Instant Sample - US Female (Jolene)</option>
           </select>
+        </label>
+        <label class="check" style="font-weight:600;color:var(--brand);display:flex;align-items:center;gap:6px;cursor:pointer;" title="Auto-generate storytelling voiceover commentary for each clip during Make clips">
+          <input id="vo-auto-sync" type="checkbox"> 🎙️ Auto Voiceover Sync
         </label>
         <label><span>Game Audio Ducking <output id="vo-duck-o">15</output>%</span><input id="vo-duck" type="range" min="0" max="100" value="15" title="Game audio volume while voiceover speaks"></label>
         <label><span>Voiceover Volume <output id="vo-vol-o">100</output>%</span><input id="vo-vol" type="range" min="0" max="200" value="100"></label>

@@ -115,8 +115,15 @@ async def voiceover_generate(b:dict):
  is_american=('american' in preset.lower() or preset.lower().startswith('us_') or preset.lower().endswith('_us')) and 'indian' not in preset.lower()
  is_female='female' in preset.lower() or 'woman' in preset.lower()
  is_indian_eng='indian' in preset.lower() and 'english' in preset.lower()
- default_cartesia=cartesia_voice_map['american_narrator'] if is_american else (cartesia_voice_map['indian_english'] if is_indian_eng else cartesia_voice_map['indian_storyteller'])
- default_edge='en-US-GuyNeural' if is_american else ('en-IN-PrabhatNeural' if is_indian_eng else 'hi-IN-MadhurNeural')
+ if is_american:
+  default_cartesia=cartesia_voice_map['american_female'] if is_female else cartesia_voice_map['american_narrator']
+  default_edge='en-US-EmmaNeural' if is_female else 'en-US-GuyNeural'
+ elif is_indian_eng:
+  default_cartesia=cartesia_voice_map['indian_english']
+  default_edge='en-IN-PrabhatNeural'
+ else:
+  default_cartesia=cartesia_voice_map['indian_female'] if is_female else cartesia_voice_map['indian_storyteller']
+  default_edge='hi-IN-SwaraNeural' if is_female else 'hi-IN-MadhurNeural'
 
  if is_american:
   label='American Storyteller Female' if is_female else 'American Cinematic Male'
@@ -145,7 +152,7 @@ async def voiceover_generate(b:dict):
       r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(out_file)],capture_output=True,text=True)
       dur=round(float(r.stdout.strip() or 0),2)
      except Exception:pass
-     return {'id':aid,'name':f'{label} (Cartesia Sonic)','duration':dur,'url':f'/media/assets/{aid}.mp3','preset':preset,'voice':voice_id,'engine':'cartesia'}
+     return {'id':aid,'name':f'{label} (Studio Voice)','duration':dur,'url':f'/media/assets/{aid}.mp3','preset':preset,'voice':voice_id,'engine':'cartesia'}
   except Exception:
    pass
 
@@ -154,7 +161,7 @@ async def voiceover_generate(b:dict):
  pitch=str(b.get('pitch','+0Hz'))
  voices_to_try=[voice]
  if is_american:
-  fallbacks=['en-US-ChristopherNeural','en-US-BrianNeural','en-US-GuyNeural']
+  fallbacks=['en-US-AvaNeural','en-US-JennyNeural','en-US-EmmaNeural'] if is_female else ['en-US-ChristopherNeural','en-US-BrianNeural','en-US-GuyNeural']
  elif is_indian_eng:
   fallbacks=['en-IN-PrabhatNeural','en-IN-NeerjaNeural']
  else:
@@ -379,6 +386,22 @@ def ai_found(moments,yt_words,duration):
  if not out:raise RuntimeError('None of the pasted moments fit inside this video.')
  return out,'AI answer'
 
+def make_clip_narration(hook: str, title: str, transcript: str, preset: str) -> str:
+ preset = str(preset or 'indian_storyteller')
+ clean_hook = (hook or title or 'Gaming Moment').strip().rstrip('.!?')
+ is_am = ('american' in preset.lower() or preset.lower().startswith('us_')) and 'indian' not in preset.lower()
+ is_fem = 'female' in preset.lower() or 'woman' in preset.lower()
+ if is_am:
+  if is_fem:
+   return f"You will not believe what just happened here! {clean_hook}. Watch this play closely until the final second!"
+  else:
+   return f"This was hands down the most insane mission ever! {clean_hook}. Watch until the very end, nobody saw this coming!"
+ else:
+  if is_fem:
+   return f"Yeh gaming moment dekh kar aap dang reh jaoge! {clean_hook}. Dhyan se dekho aage kya twist aata hai, last tak bane rehna!"
+  else:
+   return f"Bhai ye mission itna khatarnak tha ki meri saans atak gayi thi! {clean_hook}. Dekho aage kya twist aata hai, end tak zaroor dekhna!"
+
 @app.post('/make')
 def make(b:dict):
  """One click. Short video: download, smart highlights, export. Long video (PeakCut-style): download AUDIO only, pick moments from
@@ -558,6 +581,20 @@ def make(b:dict):
     for k in styling.KEYS+brands.KEYS+hooks.KEYS:
      if b.get(k) not in (None,''):body[k]=b[k]
     if b.get('credit_auto') and uploader and not body.get('credit'):body['credit']='Clip: '+uploader[:40]
+    body.pop('voiceover',None)
+    vo_sync=bool(b.get('vo_auto_sync') or b.get('voiceover_auto_sync'))
+    vo_preset=str(b.get('vo_preset') or b.get('preset') or 'indian_storyteller')
+    if vo_sync:
+     try:
+      save(job,{'stage':f'Writing voiceover commentary {i+1}/{len(found)}'})
+      narration=make_clip_narration(c.get('hook',''),c.get('title',''),c.get('transcript',''),vo_preset)
+      import asyncio
+      vo_res=asyncio.run(voiceover_generate({'text':narration,'preset':vo_preset}))
+      if vo_res and vo_res.get('id'):
+       body['voiceover']=vo_res['id']
+       body['voiceover_duck']=float(b.get('voiceover_duck') or .15)
+       body['voiceover_vol']=float(b.get('voiceover_vol') or 1.0)
+     except Exception:pass
     if acc!='fast' or not c.get('words'):
      # local speech model: only when you ask for Accurate / Best, or the video has no YouTube captions (local files, Twitch)
      save(job,{'stage':f'Accurate captions {i+1}/{len(found)}'})

@@ -36,6 +36,9 @@
     if (v.outro_text) { o.outro_text = v.outro_text; o.outro_seconds = v.outro_seconds; }
     if (v.music) { o.music = v.music; o.music_volume = v.music_volume; o.music_peak = v.music_peak; o.music_riser = v.music_riser; }
     if (v.voiceover) { o.voiceover = v.voiceover; o.voiceover_duck = v.voiceover_duck; o.voiceover_vol = v.voiceover_vol; }
+    const autoVoSync = ($('vo-auto-sync') && $('vo-auto-sync').checked) || ($('make-vo-sync') && $('make-vo-sync').checked);
+    o.vo_auto_sync = !!autoVoSync;
+    o.vo_preset = $('vo-preset') ? $('vo-preset').value : 'indian_storyteller';
     if (v.caption_anim && v.caption_anim !== 'highlight') o.caption_anim = v.caption_anim;
     for(const key of BRAND_KEYS){const value=$('brand-'+key)?.value;if(value)o[key]=['caption_size','caption_max_words'].includes(key)?Number(value):value;}
     o.hook_duration=Number($('hook-duration')?.value||8);o.hook_background=$('hook-background')?.checked!==false;o.hook_enabled=$('hook-enabled')?.checked!==false;o.fade_inout=!!$('fade-inout')?.checked;['contrast','brightness','saturation','clarity'].forEach(k=>{const el=$('cam-'+k);if(el)o['cam_'+k]=Number(el.value);});
@@ -149,16 +152,16 @@
 
   function playVoiceSample(presetVal) {
     let assetId = 'sample_indian_storyteller';
-    let label = 'Cartesia Indian Storyteller (Anuj) active';
+    let label = 'Indian Storyteller Male (Anuj) active';
     if (presetVal === 'sample_indian_female' || presetVal === 'indian_female') {
       assetId = 'sample_indian_female';
-      label = 'Cartesia Indian Female (Kavya) active';
+      label = 'Indian Storyteller Female (Kavya) active';
     } else if (presetVal === 'sample_american_female' || presetVal === 'american_female') {
       assetId = 'sample_american_female';
-      label = 'Cartesia American Female (Jolene) active';
+      label = 'American Storyteller Female (Jolene) active';
     } else if (presetVal.includes('american') || presetVal.includes('us')) {
       assetId = 'sample_american_narrator';
-      label = 'Cartesia American Cinematic (Wade 2.0) active';
+      label = 'American Cinematic Male (Wade 2.0) active';
     }
     assets.voiceover = assetId;
     if ($('vo-name')) $('vo-name').textContent = label;
@@ -184,9 +187,7 @@
         if ($('vo-auto-script')) $('vo-auto-script').click();
       }
 
-      if (val.startsWith('sample_')) {
-        playVoiceSample(val);
-      }
+      playVoiceSample(val);
     };
   }
 
@@ -205,10 +206,15 @@
     }
   }
 
-  setupVoiceChip('vo-test-indian', 'sample_indian', 'hi');
-  setupVoiceChip('vo-test-indian-female', 'sample_indian_female', 'hi');
-  setupVoiceChip('vo-test-american', 'sample_american', 'en');
-  setupVoiceChip('vo-test-american-female', 'sample_american_female', 'en');
+  setupVoiceChip('vo-test-indian', 'indian_storyteller', 'hi');
+  setupVoiceChip('vo-test-indian-female', 'indian_female', 'hi');
+  setupVoiceChip('vo-test-american', 'american_narrator', 'en');
+  setupVoiceChip('vo-test-american-female', 'american_female', 'en');
+
+  if ($('make-vo-sync') && $('vo-auto-sync')) {
+    $('make-vo-sync').onchange = () => { $('vo-auto-sync').checked = $('make-vo-sync').checked; };
+    $('vo-auto-sync').onchange = () => { $('make-vo-sync').checked = $('vo-auto-sync').checked; };
+  }
 
   if ($('vo-gen-btn')) {
     $('vo-gen-btn').onclick = async () => {
@@ -220,7 +226,7 @@
       const preset = $('vo-preset') ? $('vo-preset').value : 'indian_storyteller';
       const btn = $('vo-gen-btn');
       btn.disabled = true;
-      if ($('vo-name')) $('vo-name').textContent = 'Generating high-quality Cartesia voiceover…';
+      if ($('vo-name')) $('vo-name').textContent = 'Generating voiceover…';
       try {
         const r = await fetch('/voiceover/generate', {
           method: 'POST',
@@ -449,6 +455,7 @@
     if (path === '/make' && body) {
       const camAutoChecked = $('cam-auto') ? !!$('cam-auto').checked : true;
       const extra = { ...styleFields(), cam_auto: camAutoChecked, credit_auto: !!$('st-credit-auto')?.checked };
+      if (!extra.vo_auto_sync) delete extra.voiceover;
       body = { ...extra, ...body, moment_profile:$('moment-profile')?.value||'balanced',focus_brief:$('focus-brief')?.value||'',include_phrases:$('focus-include')?.value||'',exclude_phrases:$('focus-exclude')?.value||'' };
       if (window.__aiMoments) { body.moments = window.__aiMoments; window.__aiMoments = null; }
     }
