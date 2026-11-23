@@ -33,16 +33,17 @@ def works(name):
         return False
 
 
-def h264(cq=20, x264_preset='fast', nv_preset='p5', vt_bitrate='7M', max_bitrate=None, bufsize=None):
+def h264(cq=20, x264_preset='fast', nv_preset='p5', vt_bitrate='7M', max_bitrate=None, bufsize=None, threads=None):
     """Encoder argument lists to try in order. The last one (libx264) always exists."""
     pick = os.environ.get('SAFFRONCLIPPER_ENCODER', 'auto').strip().lower()
     rate_args = ['-maxrate', str(max_bitrate), '-bufsize', str(bufsize)] if max_bitrate and bufsize else []
+    thread_args = ['-threads', str(threads)] if threads is not None else []
     options = {
         'nvenc': ['-c:v', 'h264_nvenc', '-preset', nv_preset, '-cq', str(cq)] + rate_args,
         'amf': ['-c:v', 'h264_amf', '-quality', 'quality', '-rc', 'cqp', '-qp_i', str(cq), '-qp_p', str(cq)] + rate_args,
-        'qsv': ['-c:v', 'h264_qsv', '-global_quality', str(cq), '-preset', 'medium'] + rate_args,
+        'qsv': ['-c:v', 'h264_qsv', '-global_quality', str(cq), '-preset', 'faster', '-look_ahead', '0'] + rate_args,
         'videotoolbox': ['-c:v', 'h264_videotoolbox', '-b:v', vt_bitrate, '-allow_sw', '1'],
-        'x264': ['-c:v', 'libx264', '-crf', str(cq), '-preset', x264_preset] + rate_args,
+        'x264': ['-c:v', 'libx264', '-crf', str(cq), '-preset', x264_preset] + rate_args + thread_args,
     }
     names = {'nvenc': 'h264_nvenc', 'amf': 'h264_amf', 'qsv': 'h264_qsv', 'videotoolbox': 'h264_videotoolbox', 'x264': 'libx264'}
     order = [pick] if pick in options else ['nvenc', 'amf', 'qsv', 'videotoolbox']

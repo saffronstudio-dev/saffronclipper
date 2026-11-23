@@ -73,6 +73,31 @@ def media_asset(name:str):
  media_type='audio/mpeg' if ext in ('.mp3','.m4a') else ('audio/wav' if ext=='.wav' else ('audio/webm' if ext=='.webm' else 'application/octet-stream'))
  return FileResponse(p,media_type=media_type)
 
+_cartesia_client = None
+_cartesia_loop = None
+
+def get_cartesia_client():
+ global _cartesia_client, _cartesia_loop
+ import asyncio, httpx
+ try:
+  loop = asyncio.get_running_loop()
+ except RuntimeError:
+  loop = None
+ if _cartesia_client is None or _cartesia_client.is_closed or _cartesia_loop != loop:
+  limits = httpx.Limits(max_keepalive_connections=5, max_connections=10, keepalive_expiry=60.0)
+  _cartesia_client = httpx.AsyncClient(timeout=20.0, limits=limits)
+  _cartesia_loop = loop
+ return _cartesia_client
+
+@app.on_event('shutdown')
+async def shutdown_cartesia_client():
+ global _cartesia_client
+ if _cartesia_client is not None and not _cartesia_client.is_closed:
+  try:
+   await _cartesia_client.aclose()
+  except Exception:
+   pass
+
 @app.post('/voiceover/generate')
 async def voiceover_generate(b:dict):
  text=str(b.get('text','')).strip()
@@ -135,7 +160,6 @@ async def voiceover_generate(b:dict):
  if cartesia_key:
   voice_id=custom_voice if custom_voice and '-' in custom_voice else cartesia_voice_map.get(preset,default_cartesia)
   try:
-   import httpx
    headers={'Cartesia-Version':'2024-06-10','X-API-Key':cartesia_key,'Content-Type':'application/json'}
    payload={
     'model_id':'sonic-latest',
@@ -143,16 +167,16 @@ async def voiceover_generate(b:dict):
     'voice':{'mode':'id','id':voice_id},
     'output_format':{'container':'mp3','sample_rate':44100,'bit_rate':128000}
    }
-   async with httpx.AsyncClient(timeout=15.0) as client:
-    resp=await client.post('https://api.cartesia.ai/tts/bytes',headers=headers,json=payload)
-    if resp.status_code==200:
-     out_file.write_bytes(resp.content)
-     dur=0.0
-     try:
-      r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(out_file)],capture_output=True,text=True)
-      dur=round(float(r.stdout.strip() or 0),2)
-     except Exception:pass
-     return {'id':aid,'name':f'{label} (Studio Voice)','duration':dur,'url':f'/media/assets/{aid}.mp3','preset':preset,'voice':voice_id,'engine':'cartesia'}
+   client=get_cartesia_client()
+   resp=await client.post('https://api.cartesia.ai/tts/bytes',headers=headers,json=payload)
+   if resp.status_code==200:
+    out_file.write_bytes(resp.content)
+    dur=0.0
+    try:
+     r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(out_file)],capture_output=True,text=True)
+     dur=round(float(r.stdout.strip() or 0),2)
+    except Exception:pass
+    return {'id':aid,'name':f'{label} (Studio Voice)','duration':dur,'url':f'/media/assets/{aid}.mp3','preset':preset,'voice':voice_id,'engine':'cartesia'}
   except Exception:
    pass
 
@@ -328,7 +352,7 @@ def export(b:dict):
     fc+=f';[v]fade=t=in:st=0:d=0.25,fade=t=out:st={max(0,dur-0.3):.2f}:d=0.3[vfade]';vmap='[vfade]'
     if not af:fade_af=f'asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.25,afade=t=out:st={max(0,dur-0.3):.2f}:d=0.3'
    state[job].update(message='Rendering vertical clip with '+style+' captions' if words else 'Rendering vertical clip')
-   base=['ffmpeg','-y','-v','error','-ss',str(start),'-i',str(src),'-t',str(dur),*(plan.inputs if plan else []),'-filter_complex',fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',fade_af] if fade_af else []),'-t',str(dur),'-c:a','aac','-b:a','160k','-movflags','+faststart']
+   base=['ffmpeg','-y','-v','error','-ss',str(start),'-i',str(src),'-t',str(dur),*(plan.inputs if plan else []),'-filter_complex',fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',fade_af] if fade_af else []),'-t',str(dur),'-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart']
    if fps:base+=['-r',str(fps),'-fps_mode','cfr']
    for encoder in encoders.h264(cq=22,x264_preset='fast',nv_preset='p5',vt_bitrate='7M',max_bitrate='7M',bufsize='14M'):
     # NVIDIA: also decode the source on the GPU (4K VP9/AV1 on the CPU is what pinned it at 100%); retry on the CPU if that fails.
@@ -625,7 +649,7 @@ def live_render(sess,start,dur,why,chat_feature):
  def lap(k):
   nonlocal _t;T[k]=round(time.time()-_t,1);_t=time.time()
  for enc in encoders.h264(cq=22,x264_preset='veryfast',nv_preset='p4',vt_bitrate='7M',max_bitrate='7M',bufsize='14M'):
-  r=subprocess.run(['ffmpeg','-y','-v','error','-ss',f'{start:.2f}','-i',str(sess.rec),'-t',f'{dur:.2f}',*enc,'-c:a','aac','-b:a','160k',str(out)],capture_output=True,text=True)
+  r=subprocess.run(['ffmpeg','-y','-v','error','-ss',f'{start:.2f}','-i',str(sess.rec),'-t',f'{dur:.2f}',*enc,'-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',str(out)],capture_output=True,text=True)
   if r.returncode==0 and out.exists() and out.stat().st_size>10000:break
  else:raise RuntimeError('Could not cut the clip from the recording: '+r.stderr[-150:])
  real=_dur(out);lap('cut')

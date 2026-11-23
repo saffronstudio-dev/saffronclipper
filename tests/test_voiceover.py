@@ -178,6 +178,13 @@ class TestVoiceover(unittest.TestCase):
         self.assertIn('You will not believe', n_us_f)
         self.assertIn('Stealth Infiltration', n_us_f)
 
+    def test_cartesia_client_pool(self):
+        from app import get_cartesia_client
+        c1 = get_cartesia_client()
+        c2 = get_cartesia_client()
+        self.assertIsNotNone(c1)
+        self.assertIs(c1, c2)
+
     def test_cartesia_samples_exist(self):
         p_hi_m = Path('data/assets/sample_indian_storyteller.mp3')
         p_hi_f = Path('data/assets/sample_indian_female.mp3')

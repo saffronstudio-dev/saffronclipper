@@ -139,6 +139,12 @@ class Encoders(unittest.TestCase):
             last = encoders.h264(cq=21, x264_preset='veryfast')[-1]
         self.assertEqual(last, ['-c:v', 'libx264', '-crf', '21', '-preset', 'veryfast'])
 
+    def test_x264_threads_parameter(self):
+        with mock.patch.object(encoders, 'works', lambda n: True):
+            opts = encoders.h264(threads=4)[-1]
+            self.assertIn('-threads', opts)
+            self.assertIn('4', opts)
+
     def test_encoder_max_bitrate_and_bufsize(self):
         with mock.patch.object(encoders, 'works', lambda n: True):
             options = encoders.h264(cq=22, max_bitrate='7M', bufsize='14M')
