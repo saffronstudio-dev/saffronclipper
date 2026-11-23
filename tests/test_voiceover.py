@@ -1,0 +1,144 @@
+import asyncio
+import tempfile
+import unittest
+from pathlib import Path
+from fastapi import HTTPException
+import styling
+from app import app, media_asset, voiceover_generate, youtube_package
+
+
+class TestVoiceover(unittest.TestCase):
+    def test_plan_voiceover_active_and_parsing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            asset_dir = data / 'assets'
+            asset_dir.mkdir(parents=True, exist_ok=True)
+            vo_file = asset_dir / 'testvo.mp3'
+            vo_file.write_bytes(b'ID3FakeAudioData' * 10)
+
+            body = {
+                'voiceover': 'testvo',
+                'voiceover_duck': 0.20,
+                'voiceover_vol': 1.25,
+            }
+            p = styling.plan(body, data)
+            self.assertIsNotNone(p)
+            self.assertTrue(p.active)
+            self.assertEqual(p.voiceover, vo_file)
+            self.assertEqual(p.voiceover_duck, 0.20)
+            self.assertEqual(p.voiceover_vol, 1.25)
+
+    def test_plan_audio_voiceover_mixing_and_ducking(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            asset_dir = data / 'assets'
+            asset_dir.mkdir(parents=True, exist_ok=True)
+            vo_file = asset_dir / 'voice1.mp3'
+            vo_file.write_bytes(b'ID3FakeAudioData' * 10)
+
+            body = {'voiceover': 'voice1', 'voiceover_duck': 0.15, 'voiceover_vol': 1.10}
+            p = styling.plan(body, data)
+            p.has_audio = True
+
+            af, amap = p.audio(15.0)
+            self.assertEqual(amap, '[aout]')
+            self.assertIn('[ducked_src][vo]amix=inputs=2:duration=first:normalize=0:dropout_transition=0[aout]', af)
+            self.assertIn('volume=0.15[ducked_src]', af)
+            self.assertIn('volume=1.10[vo]', af)
+
+    def test_plan_audio_voiceover_with_music(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            asset_dir = data / 'assets'
+            asset_dir.mkdir(parents=True, exist_ok=True)
+            vo_file = asset_dir / 'voice2.mp3'
+            vo_file.write_bytes(b'ID3FakeAudioData' * 10)
+            music_file = asset_dir / 'music1.mp3'
+            music_file.write_bytes(b'ID3FakeAudioData' * 10)
+
+            body = {
+                'voiceover': 'voice2',
+                'voiceover_duck': 0.10,
+                'music': 'music1',
+                'music_volume': 0.18,
+                'music_peak': 0.80,
+                'music_riser': 3.0,
+            }
+            p = styling.plan(body, data)
+            p.has_audio = True
+
+            af, amap = p.audio(20.0)
+            self.assertEqual(amap, '[aout]')
+            self.assertIn('[ducked_src][vo][bed]amix=inputs=3:duration=first:normalize=0:dropout_transition=0[aout]', af)
+            self.assertIn('volume=0.10[ducked_src]', af)
+
+    def test_plan_audio_silent_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            asset_dir = data / 'assets'
+            asset_dir.mkdir(parents=True, exist_ok=True)
+            vo_file = asset_dir / 'voice3.mp3'
+            vo_file.write_bytes(b'ID3FakeAudioData' * 10)
+
+            body = {'voiceover': 'voice3'}
+            p = styling.plan(body, data)
+            p.has_audio = False
+
+            af, amap = p.audio(10.0)
+            self.assertEqual(amap, '[aout]')
+            self.assertIn('aevalsrc=0:d=10.000:s=48000:c=stereo[ducked_src]', af)
+
+    def test_youtube_package_generation(self):
+        pkg = youtube_package({'hook': 'Mission Impossible Escape', 'topic': 'gta6'})
+        self.assertIn('Mission Impossible Escape', pkg['title'])
+        self.assertIn('#Shorts', pkg['title'])
+        self.assertIn('#shorts #gaming', pkg['description'])
+        self.assertIn('gta6', pkg['tags'])
+        self.assertIn('TITLE:', pkg['package'])
+        self.assertIn('DESCRIPTION:', pkg['package'])
+        self.assertIn('TAGS:', pkg['package'])
+
+    def test_media_asset_serving_and_traversal_check(self):
+        with self.assertRaises(HTTPException):
+            media_asset('../etc/passwd')
+        with self.assertRaises(HTTPException):
+            media_asset('sub/dir/test.mp3')
+        with self.assertRaises(HTTPException):
+            media_asset('*')
+        with self.assertRaises(HTTPException):
+            media_asset('test?.mp3')
+
+    def test_plan_with_underscored_asset_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            asset_dir = data / 'assets'
+            asset_dir.mkdir(parents=True, exist_ok=True)
+            vo_file = asset_dir / 'sample_indian_storyteller.mp3'
+            vo_file.write_bytes(b'ID3FakeAudioData' * 10)
+
+            p = styling.plan({'voiceover': 'sample_indian_storyteller'}, data)
+            self.assertIsNotNone(p)
+            self.assertEqual(p.voiceover, vo_file)
+
+    def test_voiceover_generate_validation(self):
+        with self.assertRaises(HTTPException):
+            asyncio.run(voiceover_generate({'text': ''}))
+
+    def test_voiceover_generate_cartesia_or_edge(self):
+        # Generates a short voiceover test
+        res = asyncio.run(voiceover_generate({'text': 'Hello gamers', 'preset': 'american_narrator'}))
+        self.assertIn('id', res)
+        self.assertIn('duration', res)
+        self.assertIn(res.get('engine'), ('cartesia', 'edge-tts'))
+
+    def test_cartesia_samples_exist(self):
+        p_hi = Path('data/assets/sample_indian_storyteller.mp3')
+        p_us = Path('data/assets/sample_american_narrator.mp3')
+        self.assertTrue(p_hi.exists(), 'Indian storyteller sample should exist in data/assets')
+        self.assertTrue(p_us.exists(), 'American narrator sample should exist in data/assets')
+        self.assertGreater(p_hi.stat().st_size, 1000)
+        self.assertGreater(p_us.stat().st_size, 1000)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -738,6 +738,56 @@
         <label>Outro seconds<input id="st-outro-sec" type="number" min="1.5" max="8" step=".5" value="3"></label>
       </div>
 
+      <!-- STORYTELLER VOICEOVER & MONETIZATION DECK -->
+      <div class="field-label-lead" style="margin-top:16px;">🎙️ Storyteller Voiceover &amp; Monetization (Fair Use Audio Ducking)</div>
+      <p class="muted">Original voiceover turns raw gameplay into 100% monetizable transformative commentary. Gameplay sound is auto-ducked to background level.</p>
+
+      <div class="controls" id="vo-controls-box">
+        <label>Voice Persona
+          <select id="vo-preset">
+            <option value="indian_storyteller">🇮🇳 Indian Storyteller (Hindi · Anuj / Madhur)</option>
+            <option value="indian_female">🇮🇳 Indian Narrator Female (Hindi · Kavya / Swara)</option>
+            <option value="indian_english">🇮🇳 Indian English Narrator (Aarav / Prabhat)</option>
+            <option value="american_narrator">🇺🇸 American Cinematic Narrator (US · Wade 2.0 / Andrew)</option>
+            <option value="american_deep">🇺🇸 American Deep Trailer Voice (Damon / Brian)</option>
+            <option value="american_expressive">🇺🇸 American Expressive Female (Lauren / Emma)</option>
+            <option value="sample_indian">⚡ Load Cartesia Hindi Sample (Instant)</option>
+            <option value="sample_american">⚡ Load Cartesia American Sample (Instant)</option>
+          </select>
+        </label>
+        <label><span>Game Audio Ducking <output id="vo-duck-o">15</output>%</span><input id="vo-duck" type="range" min="0" max="100" value="15" title="Game audio volume while voiceover speaks"></label>
+        <label><span>Voiceover Volume <output id="vo-vol-o">100</output>%</span><input id="vo-vol" type="range" min="0" max="200" value="100"></label>
+      </div>
+
+      <div class="controls" style="align-items:flex-start;">
+        <div style="flex:1;min-width:260px;">
+          <label>Narration Script
+            <textarea id="vo-text" rows="3" placeholder="Write or auto-generate your storytelling script here..."></textarea>
+          </label>
+          <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+            <button type="button" class="chip" id="vo-auto-script">✨ Auto-generate script from clip</button>
+            <button type="button" class="chip on" id="vo-gen-btn">🔊 Generate Voiceover</button>
+            <button type="button" class="chip" id="vo-mic-btn">🎙️ Record My Voice</button>
+            <label class="upload chip">📁 Upload Voice Sample / Cartesia<input id="vo-upload-file" type="file" accept="audio/*" hidden></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls" id="vo-status-row" style="margin-top:8px;">
+        <span class="muted" id="vo-name">no voiceover active</span>
+        <audio id="vo-audio-player" controls style="height:32px;display:none;"></audio>
+        <button type="button" class="chip secondary" id="vo-clear-btn" style="display:none;">✕ Remove Voiceover</button>
+      </div>
+
+      <div class="controls" style="margin-top:10px;padding:12px;background:rgba(30,96,255,0.08);border-radius:8px;border:1px solid rgba(30,96,255,0.2);">
+        <div style="flex:1;">
+          <b style="color:var(--brand);">📋 YouTube Ready-to-Post Package</b>
+          <p class="muted" style="margin:4px 0 8px 0;font-size:0.85rem;">Copy click-ready Title, Description, and Viral Hashtags optimized for YouTube Shorts algorithm.</p>
+          <button type="button" class="chip on" id="yt-copy-btn">📋 Copy Title, Description &amp; Tags</button>
+          <span class="muted" id="yt-copy-status" style="margin-left:8px;"></span>
+        </div>
+      </div>
+
       <div class="controls">
         <label class="upload">↑ Music track<input id="st-music-file" type="file" accept="audio/*" hidden></label>
         <span class="muted" id="st-music-name">no music</span>

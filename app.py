@@ -1,5 +1,5 @@
 from pathlib import Path
-import json, subprocess, uuid, threading, shutil
+import json, subprocess, uuid, threading, shutil, re
 import sys
 import time
 import os
@@ -55,6 +55,113 @@ def media(id:str):
  p=DATA/(id+'.mp4')
  if not p.exists():raise HTTPException(404)
  return FileResponse(p,media_type='video/mp4')
+@app.get('/media/assets/{name}')
+def media_asset(name:str):
+ if not re.match(r'^[a-zA-Z0-9_\-]+(\.[a-zA-Z0-9]+)?$', name):raise HTTPException(404)
+ asset_dir=DATA/'assets'
+ p=asset_dir/name
+ if not p.exists():
+  stem=name.split('.')[0]
+  found=None
+  for ext in ('.mp3','.wav','.webm','.m4a'):
+   candidate=asset_dir/(stem+ext)
+   if candidate.exists():
+    found=candidate;break
+  if found:p=found
+  else:raise HTTPException(404)
+ ext=p.suffix.lower()
+ media_type='audio/mpeg' if ext in ('.mp3','.m4a') else ('audio/wav' if ext=='.wav' else ('audio/webm' if ext=='.webm' else 'application/octet-stream'))
+ return FileResponse(p,media_type=media_type)
+
+@app.post('/voiceover/generate')
+async def voiceover_generate(b:dict):
+ text=str(b.get('text','')).strip()
+ if not text:raise HTTPException(400,'Enter narration text to speak.')
+ preset=str(b.get('preset','indian_storyteller'))
+ custom_voice=str(b.get('voice','')).strip()
+ aid=uuid.uuid4().hex
+ asset_dir=DATA/'assets'
+ asset_dir.mkdir(parents=True,exist_ok=True)
+ out_file=asset_dir/(aid+'.mp3')
+
+ cartesia_key=os.environ.get('CARTESIA_API_KEY','').strip()
+ cartesia_voice_map={
+  'indian_storyteller':'7e8cb11d-37af-476b-ab8f-25da99b18644',
+  'indian_female':'ce45ddca-5f4b-4047-ada3-3fce2bc78acd',
+  'indian_english':'39d518b7-fd0b-4676-9b8b-29d64ff31e12',
+  'american_narrator':'fbf7d2ec-ebea-49f2-8889-a482b9b0a7ed',
+  'american_deep':'dbfa416f-d5c3-4006-854b-235ef6bdf4fd',
+  'american_expressive':'a33f7a4c-100f-41cf-a1fd-5822e8fc253f',
+ }
+ edge_voice_map={
+  'indian_storyteller':'hi-IN-MadhurNeural',
+  'indian_female':'hi-IN-SwaraNeural',
+  'indian_english':'en-IN-PrabhatNeural',
+  'american_narrator':'en-US-AndrewNeural',
+  'american_expressive':'en-US-EmmaNeural',
+  'american_deep':'en-US-BrianNeural',
+ }
+
+ if cartesia_key:
+  voice_id=custom_voice if custom_voice and '-' in custom_voice else cartesia_voice_map.get(preset,cartesia_voice_map['indian_storyteller'])
+  try:
+   import httpx
+   headers={'Cartesia-Version':'2024-06-10','X-API-Key':cartesia_key,'Content-Type':'application/json'}
+   payload={
+    'model_id':'sonic-latest',
+    'transcript':text,
+    'voice':{'mode':'id','id':voice_id},
+    'output_format':{'container':'mp3','sample_rate':44100,'bit_rate':128000}
+   }
+   async with httpx.AsyncClient(timeout=15.0) as client:
+    resp=await client.post('https://api.cartesia.ai/tts/bytes',headers=headers,json=payload)
+    if resp.status_code==200:
+     out_file.write_bytes(resp.content)
+     dur=0.0
+     try:
+      r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(out_file)],capture_output=True,text=True)
+      dur=round(float(r.stdout.strip() or 0),2)
+     except Exception:pass
+     label='Indian Storyteller' if 'indian' in preset else ('American Narrator' if 'american' in preset else 'Narrator')
+     return {'id':aid,'name':f'{label} (Cartesia Sonic)','duration':dur,'url':f'/media/assets/{aid}.mp3','preset':preset,'voice':voice_id,'engine':'cartesia'}
+  except Exception:
+   pass
+
+ voice=custom_voice if custom_voice else edge_voice_map.get(preset,'hi-IN-MadhurNeural')
+ rate=str(b.get('rate','+0%'))
+ pitch=str(b.get('pitch','+0Hz'))
+ try:
+  import edge_tts
+  comm=edge_tts.Communicate(text,voice,rate=rate,pitch=pitch)
+  await comm.save(str(out_file))
+  dur=0.0
+  try:
+   r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(out_file)],capture_output=True,text=True)
+   dur=round(float(r.stdout.strip() or 0),2)
+  except Exception:pass
+  return {'id':aid,'name':f'Voiceover ({voice.split("-")[0]})','duration':dur,'url':f'/media/assets/{aid}.mp3','preset':preset,'voice':voice,'engine':'edge-tts'}
+ except Exception as e:
+  out_file.unlink(missing_ok=True)
+  raise HTTPException(500,'Could not generate voiceover: '+str(e)[:150])
+
+@app.post('/youtube/package')
+def youtube_package(b:dict):
+ raw_title=str(b.get('title') or b.get('hook') or 'Epic Gameplay Moment').strip()
+ topic=str(b.get('topic') or '').strip()
+ if not raw_title or raw_title.lower()=='dialogue candidate':
+  raw_title='100 Hours Survival Challenge'
+ clean_title=raw_title.rstrip('.!?')
+ yt_title=f"{clean_title} 😱 (Wait For End) #Shorts"
+ desc=f"{clean_title}!\n\nIn this short, watch what happens during this insane mission. Like, comment, and subscribe for daily gaming shorts!\n\n#shorts #gaming #viral #trending #reels"
+ tags=['shorts','gaming','viral','trending','gameplay','gta6','funny','challenge']
+ if topic:tags.insert(2,topic.replace(' ','').lower())
+ return {
+  'title':yt_title,
+  'description':desc,
+  'tags':','.join(tags),
+  'package':f"TITLE:\n{yt_title}\n\nDESCRIPTION:\n{desc}\n\nTAGS:\n{','.join(tags)}"
+ }
+
 @app.get('/assets/{name}')
 def assets(name:str):
  if name not in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js'):raise HTTPException(404)

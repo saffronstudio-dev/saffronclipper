@@ -19,6 +19,8 @@
       watermark_opacity: Number($('st-wm-opacity').value) / 100, credit: $('st-credit').value.trim(), outro_text: $('st-outro').value.trim(),
       outro_seconds: Number($('st-outro-sec').value), music: assets.music, music_volume: Number($('st-music-vol').value) / 100,
       music_peak: Number($('st-music-peak').value) / 100, music_riser: Number($('st-music-riser').value),
+      voiceover: assets.voiceover || '', voiceover_duck: Number($('vo-duck') ? $('vo-duck').value : 15) / 100,
+      voiceover_vol: Number($('vo-vol') ? $('vo-vol').value : 100) / 100,
       caption_anim: $('caption-anim') ? $('caption-anim').value : 'highlight'
     };
     return v;
@@ -33,6 +35,7 @@
     if (v.credit) o.credit = v.credit;
     if (v.outro_text) { o.outro_text = v.outro_text; o.outro_seconds = v.outro_seconds; }
     if (v.music) { o.music = v.music; o.music_volume = v.music_volume; o.music_peak = v.music_peak; o.music_riser = v.music_riser; }
+    if (v.voiceover) { o.voiceover = v.voiceover; o.voiceover_duck = v.voiceover_duck; o.voiceover_vol = v.voiceover_vol; }
     if (v.caption_anim && v.caption_anim !== 'highlight') o.caption_anim = v.caption_anim;
     for(const key of BRAND_KEYS){const value=$('brand-'+key)?.value;if(value)o[key]=['caption_size','caption_max_words'].includes(key)?Number(value):value;}
     o.hook_duration=Number($('hook-duration')?.value||8);o.hook_background=$('hook-background')?.checked!==false;o.hook_enabled=$('hook-enabled')?.checked!==false;o.fade_inout=!!$('fade-inout')?.checked;['contrast','brightness','saturation','clarity'].forEach(k=>{const el=$('cam-'+k);if(el)o['cam_'+k]=Number(el.value);});
@@ -60,6 +63,19 @@
     setRange('st-music-vol', 'st-mv-o', Math.round((s.music_volume === undefined ? .15 : s.music_volume) * 100));
     setRange('st-music-peak', 'st-mp-o', Math.round((s.music_peak === undefined ? .85 : s.music_peak) * 100));
     $('st-music-riser').value = s.music_riser || 4;
+    assets.voiceover = s.voiceover || '';
+    if ($('vo-name')) $('vo-name').textContent = assets.voiceover ? 'voiceover active' : 'no voiceover active';
+    if ($('vo-clear-btn')) $('vo-clear-btn').style.display = assets.voiceover ? 'inline-block' : 'none';
+    if ($('vo-audio-player')) {
+      if (assets.voiceover) {
+        $('vo-audio-player').src = '/media/assets/' + assets.voiceover + (assets.voiceover.endsWith('.mp3') || assets.voiceover.endsWith('.webm') ? '' : '.mp3');
+        $('vo-audio-player').style.display = 'inline-block';
+      } else {
+        $('vo-audio-player').style.display = 'none';
+      }
+    }
+    setRange('vo-duck', 'vo-duck-o', Math.round((s.voiceover_duck === undefined ? .15 : s.voiceover_duck) * 100));
+    setRange('vo-vol', 'vo-vol-o', Math.round((s.voiceover_vol === undefined ? 1.0 : s.voiceover_vol) * 100));
     if ($('caption-anim')) $('caption-anim').value = s.caption_anim || 'highlight';
     for(const key of BRAND_KEYS){if($('brand-'+key))$('brand-'+key).value=s[key]||'';}
     if($('hook-duration'))$('hook-duration').value=s.hook_duration||8;
@@ -69,24 +85,195 @@
     ['contrast','brightness','saturation','clarity'].forEach(k=>{const el=$('cam-'+k);if(el&&s['cam_'+k]!==undefined&&s['cam_'+k]!==null){el.value=s['cam_'+k];el.dispatchEvent(new Event('input'));}});
   }
 
-  // ---- uploads (logo, wallpaper, music)
+  // ---- uploads (logo, wallpaper, music, voiceover)
   async function uploadAsset(file, kind, nameEl, key) {
-    nameEl.textContent = 'uploading…';
+    if (nameEl) nameEl.textContent = 'uploading…';
     const fd = new FormData(); fd.append('file', file);
     try {
       const r = await fetch('/upload-asset?kind=' + kind, { method: 'POST', body: fd });
       const j = await r.json();
       if (!r.ok) throw Error(j.detail || 'Upload failed');
-      assets[key] = j.id; nameEl.textContent = j.name || 'uploaded';
-    } catch (e) { assets[key] = ''; nameEl.textContent = '⚠ ' + e.message; }
+      assets[key] = j.id;
+      if (nameEl) nameEl.textContent = j.name || 'uploaded';
+      if (key === 'voiceover') {
+        if ($('vo-clear-btn')) $('vo-clear-btn').style.display = 'inline-block';
+        if ($('vo-audio-player')) {
+          $('vo-audio-player').src = '/media/assets/' + j.id;
+          $('vo-audio-player').style.display = 'inline-block';
+        }
+      }
+    } catch (e) {
+      assets[key] = '';
+      if (nameEl) nameEl.textContent = '⚠ ' + e.message;
+    }
   }
   const hook = (id, fn) => { const el = $(id); if (el) el.addEventListener('change', fn); };
   hook('st-bg-file', e => { const f = e.target.files[0]; if (f) { uploadAsset(f, 'image', $('st-bg-name'), 'bg_image'); if ($('st-bg-mode').value === 'none') $('st-bg-mode').value = 'image'; } });
   hook('st-wm-file', e => { const f = e.target.files[0]; if (f) uploadAsset(f, 'image', $('st-wm-name'), 'watermark_image'); });
   hook('st-music-file', e => { const f = e.target.files[0]; if (f) uploadAsset(f, 'audio', $('st-music-name'), 'music'); });
-  [['st-padding', 'st-padding-o', 1], ['st-radius', 'st-radius-o', 1], ['st-bg-dim', 'st-dim-o', 1], ['st-wm-size', 'st-wm-size-o', 1], ['st-wm-opacity', 'st-wm-op-o', 1], ['st-music-vol', 'st-mv-o', 1], ['st-music-peak', 'st-mp-o', 1]]
+  hook('vo-upload-file', e => { const f = e.target.files[0]; if (f) uploadAsset(f, 'audio', $('vo-name'), 'voiceover'); });
+  [['st-padding', 'st-padding-o', 1], ['st-radius', 'st-radius-o', 1], ['st-bg-dim', 'st-dim-o', 1], ['st-wm-size', 'st-wm-size-o', 1], ['st-wm-opacity', 'st-wm-op-o', 1], ['st-music-vol', 'st-mv-o', 1], ['st-music-peak', 'st-mp-o', 1], ['vo-duck', 'vo-duck-o', 1], ['vo-vol', 'vo-vol-o', 1]]
     .forEach(([i, o]) => { const el = $(i); if (el) el.addEventListener('input', () => { $(o).textContent = el.value; }); });
   if ($('st-reset')) $('st-reset').onclick = () => loadStyleFields({});
+
+  // ---- Storyteller Voiceover & Monetization Event Handlers
+  if ($('vo-auto-script')) {
+    $('vo-auto-script').onclick = () => {
+      const p = $('vo-preset') ? $('vo-preset').value : 'indian_storyteller';
+      const hookText = $('hook') && $('hook').value.trim() ? $('hook').value.trim() : '';
+      let script = '';
+      if (p.startsWith('indian_female')) {
+        script = 'Yeh gaming moment dekh kar aap dang reh jaoge! Dhyan se dekho aage kya hota hai aur last tak bane rehna!';
+      } else if (p.startsWith('indian') || p === 'sample_indian') {
+        script = 'Bhai ye mission itna khatarnak tha ki meri saans atak gayi thi! Dekho aage kya hota hai aur end tak zaroor dekhna, maza aa jayega!';
+      } else if (p.includes('deep')) {
+        script = 'Every single decision now is life or death. One wrong move and everything is lost. Watch closely.';
+      } else {
+        script = 'This had to be the most insane mission ever attempted in gaming history. Watch until the very end because nobody saw this twist coming!';
+      }
+      if (hookText && !hookText.toLowerCase().includes('dialogue candidate')) {
+        if (p.startsWith('indian') && !p.includes('english')) {
+          script = hookText + '! Bhai dekho aage kya twist aata hai, end tak zaroor dekhna!';
+        } else {
+          script = hookText + '! You will not believe what happens next. Watch until the very end!';
+        }
+      }
+      if ($('vo-text')) $('vo-text').value = script;
+    };
+  }
+
+  if ($('vo-preset')) {
+    $('vo-preset').onchange = () => {
+      const val = $('vo-preset').value;
+      if (val === 'sample_indian') {
+        assets.voiceover = 'sample_indian_storyteller';
+        if ($('vo-name')) $('vo-name').textContent = 'Cartesia Indian Storyteller Sample active';
+        if ($('vo-audio-player')) {
+          $('vo-audio-player').src = '/media/assets/sample_indian_storyteller.mp3';
+          $('vo-audio-player').style.display = 'inline-block';
+        }
+        if ($('vo-clear-btn')) $('vo-clear-btn').style.display = 'inline-block';
+      } else if (val === 'sample_american') {
+        assets.voiceover = 'sample_american_narrator';
+        if ($('vo-name')) $('vo-name').textContent = 'Cartesia American Storyteller Sample active';
+        if ($('vo-audio-player')) {
+          $('vo-audio-player').src = '/media/assets/sample_american_narrator.mp3';
+          $('vo-audio-player').style.display = 'inline-block';
+        }
+        if ($('vo-clear-btn')) $('vo-clear-btn').style.display = 'inline-block';
+      }
+    };
+  }
+
+  if ($('vo-gen-btn')) {
+    $('vo-gen-btn').onclick = async () => {
+      const text = $('vo-text') ? $('vo-text').value.trim() : '';
+      if (!text) {
+        if ($('vo-name')) $('vo-name').textContent = 'Enter narration script first.';
+        return;
+      }
+      const preset = $('vo-preset') ? $('vo-preset').value : 'indian_storyteller';
+      const btn = $('vo-gen-btn');
+      btn.disabled = true;
+      if ($('vo-name')) $('vo-name').textContent = 'Generating realistic voiceover…';
+      try {
+        const r = await fetch('/voiceover/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, preset })
+        });
+        const j = await r.json();
+        if (!r.ok) throw Error(j.detail || 'Voiceover generation failed');
+        assets.voiceover = j.id;
+        if ($('vo-name')) $('vo-name').textContent = (j.name || 'Voiceover') + ' (' + (j.duration || 0) + 's)';
+        if ($('vo-audio-player')) {
+          $('vo-audio-player').src = j.url || ('/media/assets/' + j.id);
+          $('vo-audio-player').style.display = 'inline-block';
+        }
+        if ($('vo-clear-btn')) $('vo-clear-btn').style.display = 'inline-block';
+      } catch (err) {
+        if ($('vo-name')) $('vo-name').textContent = '⚠ ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+  }
+
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recordTimer = null;
+  let recordSeconds = 0;
+  if ($('vo-mic-btn')) {
+    $('vo-mic-btn').onclick = async () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          clearInterval(recordTimer);
+          $('vo-mic-btn').textContent = '🎙️ Record My Voice';
+          $('vo-mic-btn').classList.remove('live');
+          stream.getTracks().forEach(t => t.stop());
+          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          const file = new File([audioBlob], 'mic_record.webm', { type: 'audio/webm' });
+          await uploadAsset(file, 'audio', $('vo-name'), 'voiceover');
+        };
+        mediaRecorder.start();
+        recordSeconds = 0;
+        $('vo-mic-btn').textContent = '⏹️ Stop Recording (0s)';
+        $('vo-mic-btn').classList.add('live');
+        recordTimer = setInterval(() => {
+          recordSeconds++;
+          $('vo-mic-btn').textContent = '⏹️ Stop Recording (' + recordSeconds + 's)';
+        }, 1000);
+      } catch (err) {
+        if ($('vo-name')) $('vo-name').textContent = 'Mic error: ' + err.message;
+      }
+    };
+  }
+
+  if ($('vo-clear-btn')) {
+    $('vo-clear-btn').onclick = () => {
+      assets.voiceover = '';
+      if ($('vo-name')) $('vo-name').textContent = 'no voiceover active';
+      if ($('vo-audio-player')) {
+        $('vo-audio-player').src = '';
+        $('vo-audio-player').style.display = 'none';
+      }
+      $('vo-clear-btn').style.display = 'none';
+    };
+  }
+
+  if ($('yt-copy-btn')) {
+    $('yt-copy-btn').onclick = async () => {
+      const hookText = $('hook') ? $('hook').value.trim() : '';
+      const preset = $('vo-preset') ? $('vo-preset').value : 'indian_storyteller';
+      const topic = preset.startsWith('indian') ? 'hindi gaming' : 'gaming shorts';
+      try {
+        const r = await fetch('/youtube/package', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hook: hookText, topic })
+        });
+        const j = await r.json();
+        if (!r.ok) throw Error(j.detail || 'Package generation failed');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(j.package);
+        }
+        if ($('yt-copy-status')) {
+          $('yt-copy-status').textContent = '✓ Copied to clipboard!';
+          setTimeout(() => { if ($('yt-copy-status')) $('yt-copy-status').textContent = ''; }, 3500);
+        }
+      } catch (err) {
+        if ($('yt-copy-status')) $('yt-copy-status').textContent = '⚠ ' + err.message;
+      }
+    };
+  }
 
   // ---- caption animation + SRT/ASS import (added to the "Give it a voice" panel next to the language picker)
   if($('mode')){const panel=document.createElement('details');panel.className='caption-brand';panel.innerHTML='<summary>Focus the clips on a topic or campaign</summary><p class="muted">These rules use spoken words, not objects visible only on screen. A topic guides ranking. Required and excluded phrases are hard transcript filters; fewer clips may match.</p><label>Transcript focus<textarea id="focus-brief" rows="2" maxlength="800" placeholder="Funny misunderstandings, complete stories, useful editing tips…"></textarea></label><label>Must mention at least one phrase<input id="focus-include" placeholder="brand name, product name (comma-separated)"></label><label>Exclude passages mentioning<input id="focus-exclude" placeholder="sponsor, subscribe (comma-separated)"></label>';$('mode').closest('label').parentNode.append(panel);}
