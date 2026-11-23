@@ -134,11 +134,22 @@ class TestVoiceover(unittest.TestCase):
     def test_voiceover_preset_american_mapping(self):
         res = asyncio.run(voiceover_generate({'text': 'Watch this insane play', 'preset': 'sample_american'}))
         self.assertIn('id', res)
-        self.assertIn('American Narrator', res['name'])
+        self.assertIn('American Cinematic Male', res['name'])
         if res.get('engine') == 'cartesia':
             self.assertEqual(res['voice'], 'fbf7d2ec-ebea-49f2-8889-a482b9b0a7ed')
         else:
             self.assertIn('en-US', res['voice'])
+
+    def test_voiceover_female_voices_mapping(self):
+        res_us = asyncio.run(voiceover_generate({'text': 'Watch this incredible gameplay', 'preset': 'american_female'}))
+        self.assertIn('American Storyteller Female', res_us['name'])
+        if res_us.get('engine') == 'cartesia':
+            self.assertEqual(res_us['voice'], 'd1d9c946-7cfc-4378-85a4-07d09827cb7e')
+
+        res_hi = asyncio.run(voiceover_generate({'text': 'Yeh gaming moment dekho', 'preset': 'indian_female'}))
+        self.assertIn('Indian Storyteller Female', res_hi['name'])
+        if res_hi.get('engine') == 'cartesia':
+            self.assertEqual(res_hi['voice'], 'ce45ddca-5f4b-4047-ada3-3fce2bc78acd')
 
     def test_voiceover_preset_indian_english_mapping(self):
         res = asyncio.run(voiceover_generate({'text': 'Watch this gameplay', 'preset': 'indian_english'}))
@@ -150,12 +161,13 @@ class TestVoiceover(unittest.TestCase):
             self.assertIn('en-IN', res['voice'])
 
     def test_cartesia_samples_exist(self):
-        p_hi = Path('data/assets/sample_indian_storyteller.mp3')
-        p_us = Path('data/assets/sample_american_narrator.mp3')
-        self.assertTrue(p_hi.exists(), 'Indian storyteller sample should exist in data/assets')
-        self.assertTrue(p_us.exists(), 'American narrator sample should exist in data/assets')
-        self.assertGreater(p_hi.stat().st_size, 1000)
-        self.assertGreater(p_us.stat().st_size, 1000)
+        p_hi_m = Path('data/assets/sample_indian_storyteller.mp3')
+        p_hi_f = Path('data/assets/sample_indian_female.mp3')
+        p_us_m = Path('data/assets/sample_american_narrator.mp3')
+        p_us_f = Path('data/assets/sample_american_female.mp3')
+        for p in (p_hi_m, p_hi_f, p_us_m, p_us_f):
+            self.assertTrue(p.exists(), f'{p.name} sample should exist in data/assets')
+            self.assertGreater(p.stat().st_size, 1000)
 
 
 if __name__ == '__main__':

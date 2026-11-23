@@ -745,14 +745,14 @@
       <div class="controls" id="vo-controls-box">
         <label>Voice Persona
           <select id="vo-preset">
-            <option value="indian_storyteller">🇮🇳 Indian Storyteller (Hindi · Anuj / Madhur)</option>
-            <option value="indian_female">🇮🇳 Indian Narrator Female (Hindi · Kavya / Swara)</option>
-            <option value="indian_english">🇮🇳 Indian English Narrator (Aarav / Prabhat)</option>
-            <option value="american_narrator">🇺🇸 American Cinematic Narrator (US · Wade 2.0 / Andrew)</option>
-            <option value="american_deep">🇺🇸 American Deep Trailer Voice (Damon / Brian)</option>
-            <option value="american_expressive">🇺🇸 American Expressive Female (Lauren / Emma)</option>
-            <option value="sample_indian">⚡ Load Cartesia Hindi Sample (Instant)</option>
-            <option value="sample_american">⚡ Load Cartesia American Sample (Instant)</option>
+            <option value="indian_storyteller">🇮🇳 Indian Storyteller Male (Cartesia Sonic · Anuj)</option>
+            <option value="indian_female">🇮🇳 Indian Storyteller Female (Cartesia Sonic · Kavya)</option>
+            <option value="american_narrator">🇺🇸 American Cinematic Male (Cartesia Sonic · Wade 2.0)</option>
+            <option value="american_female">🇺🇸 American Storyteller Female (Cartesia Sonic · Jolene)</option>
+            <option value="sample_indian">⚡ Load Cartesia Hindi Male Sample (Instant)</option>
+            <option value="sample_indian_female">⚡ Load Cartesia Hindi Female Sample (Instant)</option>
+            <option value="sample_american">⚡ Load Cartesia US Male Sample (Instant)</option>
+            <option value="sample_american_female">⚡ Load Cartesia US Female Sample (Instant)</option>
           </select>
         </label>
         <label><span>Game Audio Ducking <output id="vo-duck-o">15</output>%</span><input id="vo-duck" type="range" min="0" max="100" value="15" title="Game audio volume while voiceover speaks"></label>
@@ -767,10 +767,12 @@
           <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
             <button type="button" class="chip" id="vo-auto-script">✨ Auto-generate script from clip</button>
             <button type="button" class="chip on" id="vo-gen-btn">🔊 Generate Voiceover</button>
-            <button type="button" class="chip" id="vo-test-american" style="border:1px solid #1E60FF;color:#fff;">🇺🇸 Listen US Voice</button>
-            <button type="button" class="chip" id="vo-test-indian" style="border:1px solid #FF6F00;color:#fff;">🇮🇳 Listen Hindi Voice</button>
+            <button type="button" class="chip" id="vo-test-indian" style="border:1px solid #FF6F00;color:#fff;">🇮🇳 Hindi Male (Anuj)</button>
+            <button type="button" class="chip" id="vo-test-indian-female" style="border:1px solid #FF6F00;color:#fff;">🇮🇳 Hindi Female (Kavya)</button>
+            <button type="button" class="chip" id="vo-test-american" style="border:1px solid #1E60FF;color:#fff;">🇺🇸 US Male (Wade)</button>
+            <button type="button" class="chip" id="vo-test-american-female" style="border:1px solid #1E60FF;color:#fff;">🇺🇸 US Female (Jolene)</button>
             <button type="button" class="chip" id="vo-mic-btn">🎙️ Record My Voice</button>
-            <label class="upload chip">📁 Upload Voice Sample / Cartesia<input id="vo-upload-file" type="file" accept="audio/*" hidden></label>
+            <label class="upload chip">📁 Upload Voice Sample / Clone<input id="vo-upload-file" type="file" accept="audio/*" hidden></label>
           </div>
         </div>
       </div>

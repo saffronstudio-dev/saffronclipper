@@ -125,20 +125,22 @@
       const p = $('vo-preset') ? $('vo-preset').value : 'indian_storyteller';
       const hookText = $('hook') && $('hook').value.trim() ? $('hook').value.trim() : '';
       let script = '';
-      if (p.startsWith('indian_female')) {
-        script = 'Yeh gaming moment dekh kar aap dang reh jaoge! Dhyan se dekho aage kya hota hai aur last tak bane rehna!';
-      } else if ((p.startsWith('indian') && !p.includes('english')) || p === 'sample_indian') {
-        script = 'Bhai ye mission itna khatarnak tha ki meri saans atak gayi thi! Dekho aage kya hota hai aur end tak zaroor dekhna, maza aa jayega!';
-      } else if (p.includes('deep')) {
-        script = 'Every single decision now is life or death. One wrong move and everything is lost. Watch closely.';
-      } else {
+      if (p.includes('female')) {
+        if (p.includes('american') || p.includes('us')) {
+          script = 'You will not believe what just happened in this game. Watch closely until the final second because this play changed everything!';
+        } else {
+          script = 'Yeh gaming moment dekh kar aap dang reh jaoge! Dhyan se dekho aage kya hota hai aur last tak bane rehna!';
+        }
+      } else if (p.includes('american') || p.includes('us')) {
         script = 'This had to be the most insane mission ever attempted in gaming history. Watch until the very end because nobody saw this twist coming!';
+      } else {
+        script = 'Bhai ye mission itna khatarnak tha ki meri saans atak gayi thi! Dekho aage kya hota hai aur end tak zaroor dekhna, maza aa jayega!';
       }
       if (hookText && !hookText.toLowerCase().includes('dialogue candidate')) {
-        if (p.startsWith('indian') && !p.includes('english')) {
-          script = hookText + '! Bhai dekho aage kya twist aata hai, end tak zaroor dekhna!';
-        } else {
+        if (p.includes('american') || p.includes('us')) {
           script = hookText + '! You will not believe what happens next. Watch until the very end!';
+        } else {
+          script = hookText + '! Bhai dekho aage kya twist aata hai, end tak zaroor dekhna!';
         }
       }
       if ($('vo-text')) $('vo-text').value = script;
@@ -146,9 +148,18 @@
   }
 
   function playVoiceSample(presetVal) {
-    const isAm = presetVal.includes('american') || presetVal.includes('deep') || presetVal.includes('expressive');
-    const assetId = isAm ? 'sample_american_narrator' : 'sample_indian_storyteller';
-    const label = isAm ? 'Cartesia American Storyteller Sample active' : 'Cartesia Indian Storyteller Sample active';
+    let assetId = 'sample_indian_storyteller';
+    let label = 'Cartesia Indian Storyteller (Anuj) active';
+    if (presetVal === 'sample_indian_female' || presetVal === 'indian_female') {
+      assetId = 'sample_indian_female';
+      label = 'Cartesia Indian Female (Kavya) active';
+    } else if (presetVal === 'sample_american_female' || presetVal === 'american_female') {
+      assetId = 'sample_american_female';
+      label = 'Cartesia American Female (Jolene) active';
+    } else if (presetVal.includes('american') || presetVal.includes('us')) {
+      assetId = 'sample_american_narrator';
+      label = 'Cartesia American Cinematic (Wade 2.0) active';
+    }
     assets.voiceover = assetId;
     if ($('vo-name')) $('vo-name').textContent = label;
     if ($('vo-clear-btn')) $('vo-clear-btn').style.display = 'inline-block';
@@ -164,42 +175,40 @@
   if ($('vo-preset')) {
     $('vo-preset').onchange = () => {
       const val = $('vo-preset').value;
-      const isAmOrEng = val.includes('american') || val.includes('deep') || val.includes('expressive') || val.includes('english');
+      const isAmOrEng = val.includes('american') || val.includes('us') || val.includes('english');
       const curText = $('vo-text') ? $('vo-text').value.trim() : '';
       const isHindi = curText.includes('Bhai') || curText.includes('Yeh gaming') || curText.includes('khatarnak');
-      const isEng = curText.includes('insane mission') || curText.includes('Every single decision') || curText.includes('Watch closely');
+      const isEng = curText.includes('insane mission') || curText.includes('Every single decision') || curText.includes('Watch closely') || curText.includes('You will not believe');
 
       if (!curText || (isAmOrEng && isHindi) || (!isAmOrEng && isEng)) {
         if ($('vo-auto-script')) $('vo-auto-script').click();
       }
 
-      if (val === 'sample_indian' || val === 'sample_american') {
+      if (val.startsWith('sample_')) {
         playVoiceSample(val);
       }
     };
   }
 
-  if ($('vo-test-american')) {
-    $('vo-test-american').onclick = () => {
-      if ($('vo-preset')) $('vo-preset').value = 'sample_american';
-      const cur = $('vo-text') ? $('vo-text').value.trim() : '';
-      if (!cur || cur.includes('Bhai') || cur.includes('Yeh gaming')) {
-        if ($('vo-auto-script')) $('vo-auto-script').click();
-      }
-      playVoiceSample('sample_american');
-    };
+  function setupVoiceChip(btnId, presetVal, scriptType) {
+    if ($(btnId)) {
+      $(btnId).onclick = () => {
+        if ($('vo-preset')) $('vo-preset').value = presetVal;
+        const cur = $('vo-text') ? $('vo-text').value.trim() : '';
+        const isHindi = cur.includes('Bhai') || cur.includes('Yeh gaming') || cur.includes('khatarnak');
+        const isEng = cur.includes('insane mission') || cur.includes('You will not believe') || cur.includes('Every single decision');
+        if (!cur || (scriptType === 'en' && isHindi) || (scriptType === 'hi' && isEng)) {
+          if ($('vo-auto-script')) $('vo-auto-script').click();
+        }
+        playVoiceSample(presetVal);
+      };
+    }
   }
 
-  if ($('vo-test-indian')) {
-    $('vo-test-indian').onclick = () => {
-      if ($('vo-preset')) $('vo-preset').value = 'sample_indian';
-      const cur = $('vo-text') ? $('vo-text').value.trim() : '';
-      if (!cur || cur.includes('insane mission') || cur.includes('Every single decision')) {
-        if ($('vo-auto-script')) $('vo-auto-script').click();
-      }
-      playVoiceSample('sample_indian');
-    };
-  }
+  setupVoiceChip('vo-test-indian', 'sample_indian', 'hi');
+  setupVoiceChip('vo-test-indian-female', 'sample_indian_female', 'hi');
+  setupVoiceChip('vo-test-american', 'sample_american', 'en');
+  setupVoiceChip('vo-test-american-female', 'sample_american_female', 'en');
 
   if ($('vo-gen-btn')) {
     $('vo-gen-btn').onclick = async () => {
@@ -211,7 +220,7 @@
       const preset = $('vo-preset') ? $('vo-preset').value : 'indian_storyteller';
       const btn = $('vo-gen-btn');
       btn.disabled = true;
-      if ($('vo-name')) $('vo-name').textContent = 'Generating realistic voiceover…';
+      if ($('vo-name')) $('vo-name').textContent = 'Generating high-quality Cartesia voiceover…';
       try {
         const r = await fetch('/voiceover/generate', {
           method: 'POST',

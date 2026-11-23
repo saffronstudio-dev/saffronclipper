@@ -88,28 +88,42 @@ async def voiceover_generate(b:dict):
  cartesia_voice_map={
   'indian_storyteller':'7e8cb11d-37af-476b-ab8f-25da99b18644',
   'indian_female':'ce45ddca-5f4b-4047-ada3-3fce2bc78acd',
-  'indian_english':'39d518b7-fd0b-4676-9b8b-29d64ff31e12',
-  'sample_indian':'7e8cb11d-37af-476b-ab8f-25da99b18644',
   'american_narrator':'fbf7d2ec-ebea-49f2-8889-a482b9b0a7ed',
-  'american_deep':'dbfa416f-d5c3-4006-854b-235ef6bdf4fd',
-  'american_expressive':'a33f7a4c-100f-41cf-a1fd-5822e8fc253f',
+  'american_female':'d1d9c946-7cfc-4378-85a4-07d09827cb7e',
+  'sample_indian':'7e8cb11d-37af-476b-ab8f-25da99b18644',
+  'sample_indian_female':'ce45ddca-5f4b-4047-ada3-3fce2bc78acd',
   'sample_american':'fbf7d2ec-ebea-49f2-8889-a482b9b0a7ed',
+  'sample_american_female':'d1d9c946-7cfc-4378-85a4-07d09827cb7e',
+  'indian_english':'39d518b7-fd0b-4676-9b8b-29d64ff31e12',
+  'american_deep':'fbf7d2ec-ebea-49f2-8889-a482b9b0a7ed',
+  'american_expressive':'d1d9c946-7cfc-4378-85a4-07d09827cb7e',
  }
  edge_voice_map={
   'indian_storyteller':'hi-IN-MadhurNeural',
   'indian_female':'hi-IN-SwaraNeural',
-  'indian_english':'en-IN-PrabhatNeural',
-  'sample_indian':'hi-IN-MadhurNeural',
   'american_narrator':'en-US-GuyNeural',
+  'american_female':'en-US-EmmaNeural',
+  'sample_indian':'hi-IN-MadhurNeural',
+  'sample_indian_female':'hi-IN-SwaraNeural',
+  'sample_american':'en-US-GuyNeural',
+  'sample_american_female':'en-US-EmmaNeural',
+  'indian_english':'en-IN-PrabhatNeural',
   'american_deep':'en-US-ChristopherNeural',
   'american_expressive':'en-US-EmmaNeural',
-  'sample_american':'en-US-GuyNeural',
  }
 
  is_american=('american' in preset.lower() or preset.lower().startswith('us_') or preset.lower().endswith('_us')) and 'indian' not in preset.lower()
+ is_female='female' in preset.lower() or 'woman' in preset.lower()
  is_indian_eng='indian' in preset.lower() and 'english' in preset.lower()
  default_cartesia=cartesia_voice_map['american_narrator'] if is_american else (cartesia_voice_map['indian_english'] if is_indian_eng else cartesia_voice_map['indian_storyteller'])
  default_edge='en-US-GuyNeural' if is_american else ('en-IN-PrabhatNeural' if is_indian_eng else 'hi-IN-MadhurNeural')
+
+ if is_american:
+  label='American Storyteller Female' if is_female else 'American Cinematic Male'
+ elif is_indian_eng:
+  label='Indian English Narrator'
+ else:
+  label='Indian Storyteller Female' if is_female else 'Indian Storyteller Male'
 
  if cartesia_key:
   voice_id=custom_voice if custom_voice and '-' in custom_voice else cartesia_voice_map.get(preset,default_cartesia)
@@ -131,7 +145,6 @@ async def voiceover_generate(b:dict):
       r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(out_file)],capture_output=True,text=True)
       dur=round(float(r.stdout.strip() or 0),2)
      except Exception:pass
-     label='American Narrator' if is_american else ('Indian English Narrator' if is_indian_eng else 'Indian Storyteller')
      return {'id':aid,'name':f'{label} (Cartesia Sonic)','duration':dur,'url':f'/media/assets/{aid}.mp3','preset':preset,'voice':voice_id,'engine':'cartesia'}
   except Exception:
    pass
@@ -160,7 +173,6 @@ async def voiceover_generate(b:dict):
     r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(out_file)],capture_output=True,text=True)
     dur=round(float(r.stdout.strip() or 0),2)
    except Exception:pass
-   label='American Narrator' if is_american else ('Indian English Narrator' if is_indian_eng else 'Indian Storyteller')
    return {'id':aid,'name':f'{label} (Edge-TTS {v.split("-")[0]})','duration':dur,'url':f'/media/assets/{aid}.mp3','preset':preset,'voice':v,'engine':'edge-tts'}
   except Exception as e:
    last_err=e
