@@ -5,7 +5,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Saffron Clipper - AI 9:16 Video Engine · by Krish</title>
-  <link rel="stylesheet" href="/assets/style.css?v=20261124-v6">
+  <link rel="stylesheet" href="/assets/style.css?v=20261124-v7">
 </head>
 <body>
 <aside class="sidebar">
@@ -94,6 +94,20 @@
     <small class="report-sub">Private Diagnostic Report</small>
   </button>
 
+  <!-- In-app update widget (Compact pro card in sidebar) -->
+  <div class="update-bar" id="update-bar" hidden>
+    <div class="update-bar-header">
+      <span class="update-dot">●</span>
+      <span class="update-tag">NEW UPDATE</span>
+    </div>
+    <div id="update-text" class="update-text"></div>
+    <div class="update-actions">
+      <button class="primary" id="update-now" type="button">Update now</button>
+      <button class="secondary" id="update-cancel" type="button" hidden>Cancel</button>
+    </div>
+    <label class="check update-auto-wrap"><input id="update-auto" type="checkbox" checked> Update automatically when idle</label>
+  </div>
+
   <div class="side-supporters" id="supporters" hidden>
     <div class="nav-label">COMMUNITY SUPPORTERS</div>
     <div id="supporters-list" class="supporters-list"></div>
@@ -162,14 +176,6 @@
     </div>
   </header>
 
-  <div class="update-bar" id="update-bar" hidden>
-    <span id="update-text"></span>
-    <span class="update-actions">
-      <button class="primary" id="update-now" type="button">Update now</button>
-      <button class="secondary" id="update-cancel" type="button" hidden>Cancel</button>
-      <label class="check"><input id="update-auto" type="checkbox" checked> Update automatically when idle</label>
-    </span>
-  </div>
 
   <section id="editor-view">
     <!-- SAAS WORKFLOW STEPPER -->
