@@ -56,16 +56,30 @@ function showHighlights(jobs){
  const select=$('recent');select.replaceChildren();
  if($('import'))$('import').disabled=!highlights.length;
  if(!highlights.length){const option=document.createElement('option');option.textContent='No highlights yet — add a video and Find highlights';select.append(option);return;}
+ const cleanName=s=>String(s||'').replace(/^[\s🔴⚡🔥🎮🎬]+/u,'').trim();
+ const fmtTime=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`;};
+ const groups=new Map();
  highlights.forEach((h,index)=>{
-  const option=document.createElement('option');option.value=index;
-  const dur=Math.max(1,Math.round(h.end-h.start));
-  const range=Math.round(h.start)+'–'+Math.round(h.end)+'s';
-  const rawVideo=(h.video&&!['Imported video','Uploaded video'].includes(h.video))?h.video:'';
-  const srcName=(h.channel||rawVideo||'Local video').slice(0,32);
+  const rawVideo=(h.video&&!['Imported video','Uploaded video'].includes(h.video))?cleanName(h.video):'';
+  const srcName=cleanName(h.channel)||rawVideo||'Local video';
   const dt=h.created?new Date(Number(h.created)*1000).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'';
-  option.textContent=[srcName,dur+'s ('+range+')',dt].filter(Boolean).join(' · ');
-  select.append(option);
+  const key=h.job+'|'+srcName;
+  if(!groups.has(key)){groups.set(key,{label:srcName.slice(0,44)+(dt?' · '+dt:''),items:[]});}
+  groups.get(key).items.push({h,index});
  });
+ for(const g of groups.values()){
+  const og=document.createElement('optgroup');og.label=g.label;
+  g.items.forEach(({h,index},i)=>{
+   const option=document.createElement('option');option.value=index;
+   const dur=Math.max(1,Math.round(h.end-h.start));
+   const range=fmtTime(h.start)+'–'+fmtTime(h.end);
+   const rawT=cleanName(h.title);
+   const niceT=(rawT&&!/^(Activity highlight|Dialogue candidate)\b/i.test(rawT))?' · '+rawT.slice(0,32):'';
+   option.textContent=`Moment ${i+1} · ${dur}s (${range})${niceT}`;
+   og.append(option);
+  });
+  select.append(og);
+ }
 }
 async function openHighlight(){const h=highlights[Number($('recent').value)];if(!h)return;try{const j=await request('/highlight-source',{job:h.job});setSource(j,h.start);setRange(h.start,h.end);status('Moment loaded. Review the source and selected areas.');}catch(e){$('source-mode').textContent=e.message;status(e.message);throw e;}}
 $('import').onclick=()=>openHighlight().catch(e=>status(e.message));
