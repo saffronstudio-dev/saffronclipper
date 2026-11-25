@@ -2,20 +2,22 @@
 (() => {
   const css = `
   #rp-btn{display:none !important;position:fixed;right:14px;bottom:14px;z-index:-1;opacity:0;pointer-events:none}
-  #rp-btn:hover{border-color:var(--pink,#ff4ba5)}
-  #rp-dlg{width:min(720px,94vw);max-height:90vh;overflow:auto;background:var(--panel,#171320);color:var(--white,#fbf6ff);border:1px solid var(--pink,#ff4ba5);border-radius:16px;padding:20px 22px;font:14px/1.5 system-ui,sans-serif}
-  #rp-dlg::backdrop{background:#000a}
-  #rp-dlg h2{margin:0 0 4px;font-size:20px}
-  #rp-dlg .rp-card{border:1px solid var(--line,#30263e);border-radius:12px;padding:12px 14px;margin:10px 0}
-  #rp-dlg .rp-card b{display:block;margin-bottom:2px}
-  #rp-dlg .rp-safe{border-color:var(--lime,#d4fb58)}
-  #rp-dlg p{margin:4px 0;color:var(--muted,#a99db7)}
-  #rp-dlg textarea{width:100%;box-sizing:border-box;background:#0b0912;color:var(--white,#fbf6ff);border:1px solid var(--line,#30263e);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace}
-  #rp-dlg button,#rp-dlg a.rp-a{background:var(--pink,#ff4ba5);color:#14081a;border:0;border-radius:8px;padding:8px 14px;font:700 13px system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-block;margin-top:6px}
-  #rp-dlg button[disabled]{opacity:.4;cursor:not-allowed}
-  #rp-dlg .rp-x{background:transparent;color:var(--muted,#a99db7);border:1px solid var(--line,#30263e)}
-  #rp-dlg label.rp-c{display:flex;gap:8px;align-items:flex-start;margin-top:6px;color:var(--white,#fbf6ff)}
-  #rp-msg{margin-top:6px;color:var(--lime,#d4fb58)}`;
+  #rp-dlg{width:min(720px,94vw);max-height:90vh;overflow:auto;background:var(--blue-surface-solid,#0d152e);color:var(--text-primary,#f8fafc);border:1px solid var(--blue-border-bright,rgba(30,96,255,.38));border-radius:var(--radius-xl,20px);padding:24px;font:14px/1.5 var(--font-sans,system-ui,sans-serif);box-shadow:var(--shadow-lg,0 16px 40px rgba(0,0,0,.65))}
+  #rp-dlg::backdrop{background:rgba(3,6,15,.78);backdrop-filter:blur(6px)}
+  #rp-dlg h2{margin:0 0 6px;font-family:var(--font-display,inherit);font-size:20px;font-weight:800;color:var(--white,#f4f6fb)}
+  #rp-dlg .rp-card{background:var(--ink-dark,#060a16);border:1px solid var(--blue-border,rgba(30,96,255,.18));border-radius:var(--radius-lg,14px);padding:14px 16px;margin:12px 0}
+  #rp-dlg .rp-card b{display:block;margin-bottom:4px;color:var(--yellow,#ffd000);font-size:14px}
+  #rp-dlg .rp-safe{border-color:var(--saffron,#ff6f00);box-shadow:0 0 18px var(--saffron-glow-subtle,rgba(255,111,0,.16))}
+  #rp-dlg p{margin:4px 0;color:var(--text-muted,#94a3b8);font-size:13px}
+  #rp-dlg textarea{width:100%;box-sizing:border-box;background:var(--ink-slate,#040814);color:var(--text-primary,#f8fafc);border:1px solid var(--border-glass-bright,rgba(255,255,255,.16));border-radius:var(--radius-md,10px);padding:10px 12px;font:12px/1.45 var(--font-mono,ui-monospace,Consolas,monospace)}
+  #rp-dlg textarea:focus{outline:2px solid var(--saffron,#ff6f00);outline-offset:2px}
+  #rp-dlg button,#rp-dlg a.rp-a{background:var(--saffron-gradient,linear-gradient(135deg,#ff6f00 0%,#ff8c00 100%));color:var(--white,#f4f6fb);border:1px solid var(--saffron-bright,#ff8c00);border-radius:var(--radius-md,10px);padding:9px 16px;font:700 13px var(--font-sans,system-ui,sans-serif);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;margin-top:8px;box-shadow:0 2px 10px var(--saffron-glow,rgba(255,111,0,.4))}
+  #rp-dlg button:hover:not([disabled]),#rp-dlg a.rp-a:hover{background:var(--saffron-gradient-hover,linear-gradient(135deg,#ff8c00 0%,#ff5100 100%))}
+  #rp-dlg button[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  #rp-dlg .rp-x{background:var(--blue-surface-solid,#0d152e);color:var(--text-primary,#f8fafc);border:1px solid var(--blue-border-bright,rgba(30,96,255,.38));box-shadow:none}
+  #rp-dlg .rp-x:hover{background:var(--blue-surface-hover,rgba(17,29,66,.9));border-color:var(--blue-accent,#1e60ff)}
+  #rp-dlg label.rp-c{display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--text-secondary,#cbd5e1);font-size:13px}
+  #rp-msg{margin-top:8px;color:var(--yellow,#ffd000);font-size:12.5px;font-weight:600}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const el = (tag, props = {}, ...kids) => {
