@@ -866,13 +866,13 @@ header.hero-header {
   transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.gh {
+.gh, .star-big {
   background: var(--t-rgba-2);
   color: var(--white);
   border: 1px solid var(--blue-border-bright);
 }
 
-.gh:hover {
+.gh:hover, .star-big:hover {
   background: var(--blue-accent);
   box-shadow: var(--shadow-glow-blue);
   transform: translateY(-1px);
