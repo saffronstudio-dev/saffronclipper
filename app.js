@@ -97,11 +97,12 @@ function wireCropCanvas(el,canDraw){
  const pt=e=>{const b=el.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y:Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))};};
  const hit=p=>{const b=el.getBoundingClientRect(),tolX=16/Math.max(1,b.width),tolY=16/Math.max(1,b.height),r=rect[mode];const left=Math.abs(p.x-r.x)<tolX,right=Math.abs(p.x-(r.x+r.w))<tolX,top=Math.abs(p.y-r.y)<tolY,bottom=Math.abs(p.y-(r.y+r.h))<tolY,corner=(left||right)&&(top||bottom);const inside=p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;return{left,right,top,bottom,corner,inside};};
  el.onpointerdown=e=>{if(!canDraw())return;const p=pt(e),h=hit(p),r=rect[mode];rectEdited=true;
+  const fullBox=r.w>=0.96&&r.h>=0.96;
   if(h.corner){localDrag={kind:'resize',left:h.left,right:h.right,top:h.top,bottom:h.bottom,p0:p,r0:{...r}};}
-  else if(h.inside){localDrag={kind:'move',p0:p,r0:{...r}};}
+  else if(h.inside&&!fullBox){localDrag={kind:'move',p0:p,r0:{...r}};}
   else{localDrag={kind:'draw',p0:p};}
   el.setPointerCapture(e.pointerId);};
- el.onpointermove=e=>{const p=pt(e);if(!localDrag){const h=hit(p);el.style.cursor=h.corner?((h.left&&h.top)||(h.right&&h.bottom)?'nwse-resize':'nesw-resize'):(h.inside?'move':'crosshair');return;}
+ el.onpointermove=e=>{const p=pt(e);if(!localDrag){const h=hit(p),r=rect[mode],fullBox=r.w>=0.96&&r.h>=0.96;el.style.cursor=h.corner?((h.left&&h.top)||(h.right&&h.bottom)?'nwse-resize':'nesw-resize'):((h.inside&&!fullBox)?'move':'crosshair');return;}
   rectEdited=true;const r=rect[mode];
   if(localDrag.kind==='move'){const r0=localDrag.r0;r.x=Math.max(0,Math.min(1-r0.w,r0.x+p.x-localDrag.p0.x));r.y=Math.max(0,Math.min(1-r0.h,r0.y+p.y-localDrag.p0.y));}
   else if(localDrag.kind==='resize'){const r0=localDrag.r0;if(localDrag.left){const nx=Math.min(p.x,r0.x+r0.w-.03);r.w=r0.x+r0.w-nx;r.x=nx;}if(localDrag.right){r.w=Math.max(.03,Math.min(1-r0.x,p.x-r0.x));}if(localDrag.top){const ny=Math.min(p.y,r0.y+r0.h-.03);r.h=r0.y+r0.h-ny;r.y=ny;}if(localDrag.bottom){r.h=Math.max(.03,Math.min(1-r0.y,p.y-r0.y));}}
