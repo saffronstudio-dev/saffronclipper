@@ -86,7 +86,7 @@
   function build() {
     const sec = document.createElement('section');
     sec.id = 'clip-editor-view'; sec.hidden = true;
-    sec.innerHTML = '<section class="library-heading"><div class="ed-head-left"><h2>Clip editor <button type="button" class="info-tip" aria-label="About Clip editor" data-tip="Polish already-exported clips without re-downloading or re-transcribing: split/trim timeline pieces, cut individual words, censor audio, adjust camera & crop, or apply changes to all clips of a video.">i</button></h2><span class="ed-note" id="ed-note" role="status"></span></div>' +
+    sec.innerHTML = '<section class="library-heading"><div class="ed-head-left"><button type="button" class="mini-btn" id="ed-sidebar-toggle" title="Hide or show main sidebar">☰ Hide sidebar</button><h2>Clip editor <button type="button" class="info-tip" aria-label="About Clip editor" data-tip="Polish already-exported clips without re-downloading or re-transcribing: split/trim timeline pieces, cut individual words, censor audio, adjust camera & crop, or apply changes to all clips of a video.">i</button></h2><span class="ed-note" id="ed-note" role="status"></span></div>' +
       '<div class="ed-export"><label class="ed-chk"><input type="radio" name="ed-scope" value="one" checked> Only this clip</label><label class="ed-chk"><input type="radio" name="ed-scope" value="video"> All clips <small id="ed-count"></small></label>' +
       '<button class="mini-btn primary" id="ed-export" disabled>Export changes</button><button class="mini-btn" id="ed-reset" disabled>Reset</button><button class="mini-btn" id="ed-export-tracks" hidden>Editing tracks</button><button class="mini-btn" id="ed-reaction-gif" disabled>Reaction GIF</button></div></section>' +
       '<div class="ed-grid"><aside class="ed-list panel"><button type="button" class="mini-btn" id="ed-sort">Sort: newest</button><div id="ed-list"></div></aside>' +
@@ -130,6 +130,17 @@
     $('ed-split').onclick = splitHere;
     $('ed-in').onclick = () => setPieceBoundary('start');
     $('ed-out').onclick = () => setPieceBoundary('end');
+    const sbBtn = $('ed-sidebar-toggle');
+    const applySidebar = hide => {
+      document.body.classList.toggle('ed-hide-sidebar', !!hide);
+      if (sbBtn) sbBtn.textContent = hide ? '☰ Show sidebar' : '☰ Hide sidebar';
+    };
+    if (sbBtn) sbBtn.onclick = () => {
+      const next = !document.body.classList.contains('ed-hide-sidebar');
+      applySidebar(next);
+      try { localStorage.setItem('sc-ed-hide-sidebar', next ? '1' : '0'); } catch (e) {}
+    };
+    try { if (localStorage.getItem('sc-ed-hide-sidebar') === '1') applySidebar(true); } catch (e) {}
     sec.addEventListener('click', onClick); sec.addEventListener('change', onChange); drawGloss();
     document.addEventListener('keydown', e => {
       if (sec.hidden || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName || '') || e.target.isContentEditable) return;
@@ -732,8 +743,8 @@
     btn.innerHTML = '<svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Clip Editor</span>';
     nav.after(btn);
     const views = ['editor-view', 'library-view', 'youtube-feed-view', 'clip-editor-view'];
-    btn.onclick = () => { document.querySelectorAll('.nav, [data-jump]').forEach(x => x.classList.toggle('active', x === btn)); views.forEach(v => { const el = $(v); if (el) el.hidden = v !== 'clip-editor-view'; }); show(); };
-    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { $('clip-editor-view').hidden = true; btn.classList.remove('active'); if (playing) togglePlay(); }));
+    btn.onclick = () => { document.querySelectorAll('.nav, [data-jump]').forEach(x => x.classList.toggle('active', x === btn)); views.forEach(v => { const el = $(v); if (el) el.hidden = v !== 'clip-editor-view'; }); try { if (localStorage.getItem('sc-ed-hide-sidebar') === '1') { document.body.classList.add('ed-hide-sidebar'); const b = $('ed-sidebar-toggle'); if (b) b.textContent = '☰ Show sidebar'; } } catch (e) {} show(); };
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { $('clip-editor-view').hidden = true; btn.classList.remove('active'); document.body.classList.remove('ed-hide-sidebar'); if (playing) togglePlay(); }));
     window.openInEditor = id => { btn.click(); setTimeout(() => openClip(id), 50); };
   }
   if (document.readyState === 'complete') setTimeout(init, 500); else window.addEventListener('load', () => setTimeout(init, 500));

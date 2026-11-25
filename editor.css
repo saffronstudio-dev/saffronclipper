@@ -3,6 +3,15 @@ body:has(#clip-editor-view:not([hidden])) {
   padding-right: 0;
 }
 
+body:has(#clip-editor-view:not([hidden])) main {
+  max-width: 100%;
+  padding: 14px 20px 20px;
+}
+
+body.ed-hide-sidebar .sidebar {
+  display: none;
+}
+
 body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #readiness, #update-bar, .right-bar) {
   display: none;
 }
