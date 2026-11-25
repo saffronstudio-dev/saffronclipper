@@ -7,7 +7,7 @@
   <meta name="description" content="Saffron Clipper is a local-first AI video clipper that turns long streams and videos into captioned 9:16 shorts with facecam tracking and voiceovers.">
   <title>Saffron Clipper - AI 9:16 Video Engine by Krish</title>
   <link rel="stylesheet" href="/assets/style.css?v=20261125-h1">
-  <link rel="stylesheet" href="/assets/youtube-feed.css?v=20261125-h2">
+  <link rel="stylesheet" href="/assets/youtube-feed.css?v=20261125-h3">
 </head>
 <body>
 <aside class="sidebar">
@@ -930,13 +930,15 @@
 
   <!-- YOUTUBE GAMING FEED VIEW -->
   <section id="youtube-feed-view" hidden>
-    <div class="library-heading">
-      <h2>Gaming Feed</h2>
-      <div class="controls">
-        <label>Search creator / channel
-          <input id="youtube-search" type="text" placeholder="Creator name, @handle, or game">
+    <div class="youtube-feed-header">
+      <div class="youtube-feed-title-wrap">
+        <h2>Gaming Feed</h2>
+        <p class="muted" id="youtube-refresh-note">Live streams and recent replays from top gaming creators and your saved channels.</p>
+      </div>
+      <div class="youtube-feed-controls">
+        <label class="youtube-search-field">Search creator or channel
+          <input id="youtube-search" type="search" placeholder="Type gamer name (e.g. carry, total, scout)">
         </label>
-        <button class="secondary" id="youtube-search-btn" type="button">Search YouTube</button>
         <label>Filter
           <select id="youtube-scope">
             <option value="all">All gaming channels</option>
@@ -951,7 +953,6 @@
         </label>
       </div>
     </div>
-    <p class="muted" id="youtube-refresh-note">Live streams and recent replays from top gaming creators and your saved channels.</p>
     <div class="muted" id="youtube-feed-status"></div>
     <h3 class="panel-subtitle">Live Right Now</h3>
     <div id="youtube-live" class="youtube-grid"></div>
@@ -979,7 +980,7 @@
 <script src="/assets/extras.js?v=20261125-h1"></script>
 <script src="/assets/transcripts.js?v=20261125-h1"></script>
 <script src="/assets/vision.js?v=20261125-h1"></script>
-<script src="/assets/youtube-feed.js?v=20261125-h1"></script>
+<script src="/assets/youtube-feed.js?v=20261125-h3"></script>
 <script src="/assets/report.js?v=20261125-h1"></script>
 </body>
 </html>

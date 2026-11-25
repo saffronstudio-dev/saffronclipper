@@ -5,13 +5,14 @@
   const sort = document.getElementById('youtube-sort');
   const scope = document.getElementById('youtube-scope');
   const searchInput = document.getElementById('youtube-search');
-  const searchBtn = document.getElementById('youtube-search-btn');
   const sidebarCount = document.getElementById('youtube-live-count');
   const status = document.getElementById('youtube-feed-status');
   const compact = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
   const dateLabel = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
   let payload;
   let remoteResults = null;
+  let searchTimer = null;
+  let searchAbort = null;
   let timer;
   let running = false;
   let queued = false;
@@ -111,16 +112,31 @@
     return hay.includes(q);
   }
 
+  function mergeUnique(primary, secondary) {
+    const seen = new Set();
+    const out = [];
+    for (const item of [...primary, ...secondary]) {
+      if (item && item.id && !seen.has(item.id)) {
+        seen.add(item.id);
+        out.push(item);
+      }
+    }
+    return out;
+  }
+
   function render() {
     const { updated, refreshing, channels, live_checked: liveChecked, failures } = payload;
     const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
     const watchingSaved = scope.value === 'saved';
-    const selected = remoteResults ? remoteResults : (watchingSaved ? payload.saved_feed || { live: [], latest: [], popular: [] } : payload);
-    const live = remoteResults ? selected.live : (selected.live || []).filter(item => matchesSearch(item, q));
-    const list = remoteResults ? selected.latest : ((sort.value === 'latest' ? selected.latest : selected.popular) || []).filter(item => matchesSearch(item, q));
-    const noSaved = !remoteResults && watchingSaved && !(payload.saved_channels || []).length;
+    const base = watchingSaved ? payload.saved_feed || { live: [], latest: [], popular: [] } : payload;
+    const localLive = (base.live || []).filter(item => matchesSearch(item, q));
+    const localList = ((sort.value === 'latest' ? base.latest : base.popular) || []).filter(item => matchesSearch(item, q));
+    const useRemote = remoteResults && remoteResults.query.toLowerCase() === q;
+    const live = useRemote ? mergeUnique(localLive, remoteResults.live || []) : localLive;
+    const list = useRemote ? mergeUnique(localList, remoteResults.latest || []) : localList;
+    const noSaved = !q && watchingSaved && !(payload.saved_channels || []).length;
     const checked = updated && new Date(updated * 1000).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-    const note = remoteResults ? ('YouTube search results for "' + remoteResults.query + '" (clear box to return to live feed)') :
+    const note = useRemote ? ('Live YouTube matches for "' + remoteResults.query + '"') :
       refreshing ? 'Checking YouTube…' :
       !updated ? 'YouTube is temporarily unavailable. Retrying automatically.' :
       'Updated ' + checked + ' · ' + liveChecked + '/' + channels + ' live feeds checked' +
@@ -128,47 +144,57 @@
     setText(refreshNote, note);
     sidebarCount.hidden = !payload.live.length;
     setText(sidebarCount, payload.live.length ? String(payload.live.length) + ' LIVE' : '');
-    updateGrid(liveGrid, live, q ? 'No live streams match "' + q + '". Press Search YouTube to search globally.' :
+    updateGrid(liveGrid, live, q ? 'Searching live streams for "' + q + '"...' :
       noSaved ? 'Add a YouTube channel in Creators or save one from this feed.' :
       refreshing ? 'Checking for live streams…' :
       liveChecked ? 'No live streams found among the checked creators.' : 'Live status is temporarily unavailable.');
-    updateGrid(videoGrid, list, q ? 'No loaded videos match "' + q + '". Press Search YouTube to search globally.' :
+    updateGrid(videoGrid, list, q ? 'No videos found for "' + q + '".' :
       noSaved ? 'Saved YouTube channels will appear here.' :
         refreshing ? 'Finding videos…' : 'No videos available here yet.');
   }
 
-  async function runRemoteSearch() {
-    const q = (searchInput ? searchInput.value : '').trim();
+  async function runRemoteSearch(q) {
+    if (searchAbort) searchAbort.abort();
     if (q.length < 2) {
       remoteResults = null;
+      setText(status, '');
       if (payload) render();
       return;
     }
-    if (searchBtn) { searchBtn.disabled = true; searchBtn.textContent = 'Searching...'; }
+    searchAbort = new AbortController();
     setText(status, 'Searching YouTube for "' + q + '"...');
     try {
-      const response = await fetch('/youtube-feed/search?q=' + encodeURIComponent(q), { cache: 'no-store' });
+      const response = await fetch('/youtube-feed/search?q=' + encodeURIComponent(q), {
+        cache: 'no-store',
+        signal: searchAbort.signal
+      });
       if (!response.ok) throw new Error('Search failed');
-      remoteResults = await response.json();
-      setText(status, '');
-      if (payload) render();
+      const data = await response.json();
+      if ((searchInput ? searchInput.value : '').trim().toLowerCase() === q.toLowerCase()) {
+        remoteResults = data;
+        setText(status, '');
+        if (payload) render();
+      }
     } catch (e) {
-      setText(status, e.message);
-    } finally {
-      if (searchBtn) { searchBtn.disabled = false; searchBtn.textContent = 'Search YouTube'; }
+      if (e.name !== 'AbortError') setText(status, e.message);
     }
   }
 
   if (searchInput) {
     searchInput.addEventListener('input', () => {
-      if (!searchInput.value.trim()) remoteResults = null;
+      const q = searchInput.value.trim();
+      clearTimeout(searchTimer);
+      if (!q || q.length < 2) {
+        if (searchAbort) searchAbort.abort();
+        remoteResults = null;
+        setText(status, '');
+        if (payload) render();
+        return;
+      }
       if (payload) render();
-    });
-    searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); runRemoteSearch(); }
+      searchTimer = setTimeout(() => runRemoteSearch(q), 350);
     });
   }
-  if (searchBtn) searchBtn.onclick = runRemoteSearch;
 
   async function poll() {
     clearTimeout(timer);
