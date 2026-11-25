@@ -211,46 +211,60 @@ def attach(app, data_dir):
             return {"live": [], "latest": [], "popular": [], "query": query}
         entries = []
         seen = set()
+
+        def _extract(target, limit=10, force_live=False):
+            opts = {
+                "extract_flat": True, "playlistend": limit, "skip_download": True,
+                "socket_timeout": 8, "retries": 0, "quiet": True, "logger": FeedLogger(),
+            }
+            out = []
+            try:
+                with YoutubeDL(opts) as youtube:
+                    res = youtube.extract_info(target, download=False) or {}
+                for row in res.get("entries") or []:
+                    vid = str(row.get("id") or "")
+                    if not VIDEO_ID.fullmatch(vid) or not row.get("title"):
+                        continue
+                    if "/shorts/" in (row.get("url") or ""):
+                        continue
+                    ch = row.get("uploader_id") or (
+                        f"channel/{row['channel_id']}" if row.get("channel_id") else ""
+                    )
+                    status = row.get("live_status")
+                    is_live = force_live or status == "is_live"
+                    out.append({
+                        "id": vid, "title": row["title"], "live": is_live,
+                        "creator": row.get("channel") or row.get("uploader") or ch or query,
+                        "channel": ch, "published": row.get("timestamp"),
+                        "channel_id": row.get("channel_id"),
+                        "views": row.get("concurrent_view_count" if is_live else "view_count"),
+                        "replay": (not is_live) and (status in ("was_live", "post_live") or "live" in row["title"].lower()),
+                    })
+            except Exception as exc:
+                LOG.debug("YouTube search failed for %s: %s", target, exc)
+            return out
+
         handle_match = YOUTUBE_CHANNEL.search(query)
-        handle = handle_match.group(0) if handle_match else (
-            "@" + query if re.fullmatch(r"[-\w.]{2,40}", query) else ""
-        )
-        if handle:
-            for tab in ("streams", "videos"):
+        handle = handle_match.group(0) if handle_match else ""
+        from urllib.parse import quote_plus
+        live_url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&sp=EgJAAQ%3D%3D"
+        recent_target = f"ytsearch10:{query} live" if "live" not in query.lower() else f"ytsearch10:{query}"
+        with ThreadPoolExecutor(max_workers=3, thread_name_prefix="yt-search") as pool:
+            f_live = pool.submit(_extract, live_url, 8, True)
+            f_recent = pool.submit(_extract, recent_target, 10, False)
+            f_general = pool.submit(_extract, f"ytsearch8:{query}", 8, False)
+            futures = [f_live, f_recent, f_general]
+            if handle:
+                futures.insert(0, pool.submit(public_entries, handle, "streams"))
+                futures.insert(1, pool.submit(public_entries, handle, "videos"))
+            for fut in futures:
                 try:
-                    for row in public_entries(handle, tab):
+                    for row in fut.result() or []:
                         if row["id"] not in seen:
                             seen.add(row["id"])
                             entries.append(row)
                 except Exception:
                     pass
-        if len(entries) < 4:
-            opts = {
-                "extract_flat": True, "skip_download": True,
-                "socket_timeout": 8, "retries": 0, "quiet": True, "logger": FeedLogger(),
-            }
-            try:
-                with YoutubeDL(opts) as youtube:
-                    res = youtube.extract_info(f"ytsearch12:{query}", download=False) or {}
-                for row in res.get("entries") or []:
-                    vid = str(row.get("id") or "")
-                    if not VIDEO_ID.fullmatch(vid) or vid in seen or not row.get("title"):
-                        continue
-                    seen.add(vid)
-                    ch = row.get("uploader_id") or (
-                        f"channel/{row['channel_id']}" if row.get("channel_id") else ""
-                    )
-                    is_live = row.get("live_status") == "is_live"
-                    entries.append({
-                        "id": vid, "title": row["title"], "live": is_live,
-                        "creator": row.get("channel") or row.get("uploader") or query,
-                        "channel": ch, "published": row.get("timestamp"),
-                        "channel_id": row.get("channel_id"),
-                        "views": row.get("concurrent_view_count" if is_live else "view_count"),
-                        "replay": row.get("live_status") in ("was_live", "post_live"),
-                    })
-            except Exception as exc:
-                LOG.debug("YouTube search failed for %s: %s", query, exc)
         live_rows = [r for r in entries if r["live"]]
         vid_rows = [r for r in entries if not r["live"]]
         return {"live": live_rows, "latest": vid_rows, "popular": vid_rows, "query": query}

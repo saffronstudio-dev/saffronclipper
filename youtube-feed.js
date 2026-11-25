@@ -153,7 +153,7 @@
         refreshing ? 'Finding videos…' : 'No videos available here yet.');
   }
 
-  async function runRemoteSearch(q) {
+  async function runRemoteSearch(q, silent = false) {
     if (searchAbort) searchAbort.abort();
     if (q.length < 2) {
       remoteResults = null;
@@ -162,7 +162,7 @@
       return;
     }
     searchAbort = new AbortController();
-    setText(status, 'Searching YouTube for "' + q + '"...');
+    if (!silent) setText(status, 'Searching YouTube for "' + q + '"...');
     try {
       const response = await fetch('/youtube-feed/search?q=' + encodeURIComponent(q), {
         cache: 'no-store',
@@ -204,6 +204,8 @@
       const response = await fetch('/youtube-feed', { cache: 'no-store' });
       if (!response.ok) throw new Error('Feed unavailable');
       payload = await response.json();
+      const activeQ = (searchInput ? searchInput.value : '').trim();
+      if (activeQ.length >= 2) runRemoteSearch(activeQ, true);
       render();
     } catch {
       setText(refreshNote, 'Could not update the feed. Retrying automatically.');
