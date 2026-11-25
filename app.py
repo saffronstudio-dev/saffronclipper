@@ -317,7 +317,7 @@ def export(b:dict):
  import camfx
  try:cam_fx=camfx.filter(b)
  except (ValueError,TypeError,OverflowError) as e:raise HTTPException(400,str(e))
- graph=render_graph(layout,rects,top,width,height,cam_fx)
+ graph=render_graph(layout,rects,top,width,height,cam_fx,b.get('cam_box'))
  try:brands.appearance(b)
  except (ValueError,TypeError,OverflowError) as e:raise HTTPException(400,str(e))
  try:hooks.settings(b)
@@ -336,7 +336,7 @@ def export(b:dict):
     else:words=transcribe(src,start,end,DATA,lambda msg:state[job].update(message=msg),b.get('language') or None)['words']
    dur=end-start;g2=graph
    if plan:plan.data=DATA;plan.job=job;g2=plan.graph(graph,src,width,height,dur)
-   placement=text_positions(layout,top,position,width,height);hook_y=placement['hook_y'];caption_pos=placement['caption_y'];hook_text=str(b.get('hook',''))
+   placement=text_positions(layout,top,position,width,height,b.get('cam_box'));hook_y=placement['hook_y'];caption_pos=placement['caption_y'];hook_text=str(b.get('hook',''))
    if plan and plan.template!='none':caption_pos=plan.template_caption_y;hook_text=''
    fixes=glossary.entries()
    words=glossary.fix_words(words,fixes);hook_text=glossary.fix_text(hook_text,fixes)

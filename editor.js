@@ -165,7 +165,7 @@
       resolution: Number(s.resolution || 1080), fps: Number(s.fps || 30), voice_volume: s.voice_volume == null ? 1 : Number(s.voice_volume), caption_font: s.caption_font || '', caption_size: s.caption_size || '',
       caption_color: s.caption_color || '', caption_active: s.caption_active || '', caption_outline: s.caption_outline || '', caption_max_words: s.caption_max_words || '',
       hook: s.hook || '', hook_enabled: s.hook_enabled !== false, hook_style: s.hook_style || 'impact', fade_inout: !!s.fade_inout, top: Number(s.top || 0.32),
-      cam: s.cam || { x: 0, y: 0, w: .3, h: .3 }, game: s.game || { x: 0, y: 0, w: 1, h: 1 },
+      cam: s.cam || { x: 0, y: 0, w: .3, h: .3 }, game: s.game || { x: 0, y: 0, w: 1, h: 1 }, cam_box: s.cam_box || null,
       cam_brightness: s.cam_brightness == null ? 0 : s.cam_brightness, cam_contrast: s.cam_contrast == null ? 1 : s.cam_contrast, cam_saturation: s.cam_saturation == null ? 1 : s.cam_saturation, cam_clarity: s.cam_clarity == null ? 0 : s.cam_clarity,
       censor_mode: s.censor_mode || 'off', censor_words: s.censor_words || '', clip_progress: s.clip_progress === true, loop_end: s.loop_end === true,
       effect_cues: (s.effect_cues || []).map(cue => ({ ...cue })),
@@ -215,6 +215,20 @@
     const sx = r.x * sw, sy = r.y * sh, rw = r.w * sw, rh = r.h * sh, k = Math.max(dw / rw, dh / rh), cw = dw / k, ch = dh / k;
     ctx.drawImage(v, sx + (rw - cw) / 2, sy + (rh - ch) / 2, cw, ch, dx, dy, dw, dh);
   }
+  function overlayBox(W, H, ar) {
+    const L = st.layout;
+    if (L !== 'circle' && !L.startsWith('pip_')) return null;
+    if (st.cam_box && typeof st.cam_box.w === 'number') {
+      const w = clamp(st.cam_box.w, 0.08, 0.95) * W;
+      const h = L === 'circle' ? w : clamp(st.cam_box.h, 0.08, 0.95) * H;
+      const x = clamp(st.cam_box.x, 0, Math.max(0, 1 - w / W)) * W;
+      const y = clamp(st.cam_box.y, 0, Math.max(0, 1 - h / H)) * H;
+      return { x, y, w, h };
+    }
+    if (L === 'circle') { const d = W * .46; return { x: W / 2 - d / 2, y: H - d - 90, w: d, h: d }; }
+    const w = W * .4, h = Math.min(H * .3, w * ar), m = 24;
+    return { x: L.endsWith('r') ? W - w - m : m, y: L.startsWith('pip_t') ? m + 120 : H - h - m - 120, w, h };
+  }
   function paint() {
     const c = $('ed-canvas'); if (!c || !st) return; const v = $('ed-src'), ctx = c.getContext('2d'), W = c.width, H = c.height, full = { x: 0, y: 0, w: 1, h: 1 };
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
@@ -226,8 +240,24 @@
       else if (L === 'fill') cover(ctx, v, full, 0, 0, W, H);
       else if (L === 'game') cover(ctx, v, game, 0, 0, W, H);
       else if (L === 'side') { cover(ctx, v, cam, 0, 0, W / 2, H); cover(ctx, v, game, W / 2, 0, W / 2, H); }
-      else if (L === 'circle') { cover(ctx, v, game, 0, 0, W, H); const d = W * .46, cy = H - d / 2 - 90; ctx.save(); ctx.beginPath(); ctx.arc(W / 2, cy, d / 2, 0, 7); ctx.clip(); cover(ctx, v, cam, W / 2 - d / 2, cy - d / 2, d, d); ctx.restore(); ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(W / 2, cy, d / 2, 0, 7); ctx.stroke(); }
-      else { cover(ctx, v, game, 0, 0, W, H); const w = W * .4, h = Math.min(H * .3, w * ar), m = 24, x = L.endsWith('r') ? W - w - m : m, y = L.startsWith('pip_t') ? m + 120 : H - h - m - 120; cover(ctx, v, cam, x, y, w, h); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeRect(x, y, w, h); }
+      else {
+        cover(ctx, v, game, 0, 0, W, H);
+        const ob = overlayBox(W, H, ar);
+        if (ob) {
+          if (L === 'circle') {
+            ctx.save(); ctx.beginPath(); ctx.arc(ob.x + ob.w / 2, ob.y + ob.h / 2, Math.min(ob.w, ob.h) / 2, 0, 7); ctx.clip();
+            cover(ctx, v, cam, ob.x, ob.y, ob.w, ob.h); ctx.restore();
+            ctx.lineWidth = 4; ctx.strokeStyle = '#ff6f00'; ctx.beginPath(); ctx.arc(ob.x + ob.w / 2, ob.y + ob.h / 2, Math.min(ob.w, ob.h) / 2, 0, 7); ctx.stroke();
+          } else {
+            cover(ctx, v, cam, ob.x, ob.y, ob.w, ob.h);
+            ctx.lineWidth = 3; ctx.strokeStyle = '#ff6f00'; ctx.strokeRect(ob.x, ob.y, ob.w, ob.h);
+          }
+          [[ob.x, ob.y], [ob.x + ob.w, ob.y], [ob.x, ob.y + ob.h], [ob.x + ob.w, ob.y + ob.h]].forEach(([hx, hy]) => {
+            ctx.fillStyle = '#060a16'; ctx.fillRect(hx - 6, hy - 6, 12, 12);
+            ctx.strokeStyle = '#ffd000'; ctx.lineWidth = 2; ctx.strokeRect(hx - 6, hy - 6, 12, 12);
+          });
+        }
+      }
     }
     drawCaption(); markPlayhead();
   }
@@ -243,10 +273,44 @@
     cap.innerHTML = rw.slice(from, from + per).map((w, i) => '<span style="' + base + ';' + (st.caption_color ? 'color:' + st.caption_color + ';' : '') + (from + i === idx ? hi + ';' + (st.caption_active ? 'color:' + st.caption_active : '') : '') + '">' + esc(w.text) + '</span>').join(' ');
   }
   function wireStage() {
-    const stage = $('ed-stage');
-    stage.addEventListener('pointerdown', e => { if (!st || !e.target.closest('#ed-cap')) return; stage.setPointerCapture(e.pointerId); dragStart(); stage._drag = true; });
-    stage.addEventListener('pointermove', e => { if (!stage._drag) return; const b = stage.getBoundingClientRect(); st.caption_y = Math.round(clamp((e.clientY - b.top) / b.height * 1920, 400, 1750) / 10) * 10; drawCaption(); });
-    const end = () => { if (stage._drag) { stage._drag = false; dragEnd(); } };
+    const stage = $('ed-stage'), cv = $('ed-canvas');
+    stage.addEventListener('pointerdown', e => {
+      if (!st) return;
+      if (e.target.closest('#ed-cap')) { stage.setPointerCapture(e.pointerId); dragStart(); stage._drag = 'cap'; return; }
+      const v = $('ed-src'), ar = v.videoWidth ? (st.cam.h * v.videoHeight) / Math.max(1, st.cam.w * v.videoWidth) : 1;
+      const ob = overlayBox(cv.width, cv.height, ar);
+      if (!ob) return;
+      const b = cv.getBoundingClientRect(), px = (e.clientX - b.left) / b.width * cv.width, py = (e.clientY - b.top) / b.height * cv.height;
+      const tol = 18 * (cv.width / Math.max(1, b.width));
+      const left = Math.abs(px - ob.x) < tol, right = Math.abs(px - (ob.x + ob.w)) < tol;
+      const top = Math.abs(py - ob.y) < tol, bottom = Math.abs(py - (ob.y + ob.h)) < tol;
+      const corner = (left || right) && (top || bottom);
+      const inside = px >= ob.x && px <= ob.x + ob.w && py >= ob.y && py <= ob.y + ob.h;
+      if (corner || inside) {
+        stage.setPointerCapture(e.pointerId);
+        dragStart();
+        stage._camDrag = { corner: corner ? { left, right, top, bottom } : null, px: px / cv.width, py: py / cv.height, ob: { x: ob.x / cv.width, y: ob.y / cv.height, w: ob.w / cv.width, h: ob.h / cv.height } };
+      }
+    });
+    stage.addEventListener('pointermove', e => {
+      if (stage._drag === 'cap') { const b = stage.getBoundingClientRect(); st.caption_y = Math.round(clamp((e.clientY - b.top) / b.height * 1920, 400, 1750) / 10) * 10; drawCaption(); return; }
+      if (!stage._camDrag) return;
+      const d = stage._camDrag, b = cv.getBoundingClientRect(), px = clamp((e.clientX - b.left) / b.width, 0, 1), py = clamp((e.clientY - b.top) / b.height, 0, 1), r0 = d.ob;
+      let nx = r0.x, ny = r0.y, nw = r0.w, nh = r0.h;
+      if (d.corner) {
+        if (d.corner.left) { nx = Math.min(px, r0.x + r0.w - 0.1); nw = r0.x + r0.w - nx; }
+        if (d.corner.right) { nw = clamp(px - r0.x, 0.1, 1 - r0.x); }
+        if (d.corner.top) { ny = Math.min(py, r0.y + r0.h - 0.1); nh = r0.y + r0.h - ny; }
+        if (d.corner.bottom) { nh = clamp(py - r0.y, 0.1, 1 - r0.y); }
+        if (st.layout === 'circle') { nh = nw * (cv.width / cv.height); if (ny + nh > 1) { nh = 1 - ny; nw = nh * (cv.height / cv.width); } }
+      } else {
+        nx = clamp(r0.x + px - d.px, 0, 1 - r0.w);
+        ny = clamp(r0.y + py - d.py, 0, 1 - r0.h);
+      }
+      st.cam_box = { x: Number(nx.toFixed(4)), y: Number(ny.toFixed(4)), w: Number(nw.toFixed(4)), h: Number(nh.toFixed(4)) };
+      paint();
+    });
+    const end = () => { if (stage._drag || stage._camDrag) { stage._drag = false; stage._camDrag = null; dragEnd(); } };
     stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
   }
 
@@ -476,7 +540,7 @@
     if (!st) return;
     const q = sel2 => e.target.closest(sel2); let b;
     if ((b = q('[data-style]'))) commit(() => { st.caption_style = b.dataset.style; });
-    else if ((b = q('[data-layout]'))) commit(() => { st.layout = b.dataset.layout; });
+    else if ((b = q('[data-layout]'))) commit(() => { st.layout = b.dataset.layout; st.cam_box = null; });
     else if ((b = q('[data-size]'))) commit(() => { st.caption_size = b.dataset.size ? Number(b.dataset.size) : ''; });
     else if ((b = q('[data-words]'))) commit(() => { st.caption_max_words = Number(b.dataset.words); });
     else if ((b = q('[data-font]'))) commit(() => { st.caption_font = b.dataset.font; });
@@ -603,7 +667,7 @@
   async function exportNow() {
     if (!st || !dirty()) return;
     const scope = (document.querySelector('input[name=ed-scope]:checked') || {}).value || 'one', changes = {};
-    ['caption_style', 'captions', 'caption_y', 'voice_volume', 'caption_font', 'caption_size', 'caption_color', 'caption_active', 'caption_outline', 'caption_max_words', 'resolution', 'fps', 'layout', 'aspect', 'hook', 'hook_enabled', 'hook_style', 'fade_inout', 'top', 'cam', 'game', 'cam_brightness', 'cam_contrast', 'cam_saturation', 'cam_clarity', 'censor_mode', 'censor_words', 'clip_progress', 'loop_end'].forEach(k => { changes[k] = st[k]; });
+    ['caption_style', 'captions', 'caption_y', 'voice_volume', 'caption_font', 'caption_size', 'caption_color', 'caption_active', 'caption_outline', 'caption_max_words', 'resolution', 'fps', 'layout', 'aspect', 'hook', 'hook_enabled', 'hook_style', 'fade_inout', 'top', 'cam', 'game', 'cam_box', 'cam_brightness', 'cam_contrast', 'cam_saturation', 'cam_clarity', 'censor_mode', 'censor_words', 'clip_progress', 'loop_end'].forEach(k => { changes[k] = st[k]; });
     const body = { file, scope, changes }, o = JSON.parse(original);
     const cut = JSON.stringify(o.pieces) !== JSON.stringify(st.pieces);
     const cues = (st.effect_cues || []).filter(cue => cue.at < length());

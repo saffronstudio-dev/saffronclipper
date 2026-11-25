@@ -25,8 +25,8 @@ def output_settings(body):
     width,height=ASPECTS[aspect];scale=resolution/1080
     return int(width*scale)//2*2,int(height*scale)//2*2,fps
 
-def text_positions(name, top=.32, caption_y=1450, width=1080, height=1920):
-    spec=geometry(name,top,width,height)
+def text_positions(name, top=.32, caption_y=1450, width=1080, height=1920, cam_box=None):
+    spec=geometry(name,top,width,height,cam_box)
     cam=next((layer for layer in spec['layers'] if layer['source']=='cam'),None)
     hook_y=260*height/1920;position=caption_y*height/1920
     if cam and cam['y']<100*height/1920:hook_y=cam['y']+cam['h']+30*height/1920
@@ -34,7 +34,27 @@ def text_positions(name, top=.32, caption_y=1450, width=1080, height=1920):
     if caption_y==1450 and cam and cam['y']>900*height/1920:position=min(position,cam['y']-120*height/1920)
     return {'hook_y':round(hook_y),'caption_y':round(position)}
 
-def geometry(name, top=.32, width=1080, height=1920):
+def _custom_cam_box(cam_box, name, width, height):
+    if not isinstance(cam_box, dict):
+        return None
+    try:
+        vals = [float(cam_box[k]) for k in ('x', 'y', 'w', 'h')]
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not all(map(math.isfinite, vals)):
+        return None
+    x, y, w, h = vals
+    if not (0.08 <= w <= 0.98 and 0.08 <= h <= 0.98):
+        return None
+    cw = max(48, min(width - 4, int(w * width) // 2 * 2))
+    ch = cw if name == 'circle' else max(48, min(height - 4, int(h * height) // 2 * 2))
+    if name == 'circle' and ch > height - 4:
+        ch = cw = max(48, (height - 4) // 2 * 2)
+    cx = max(0, min(width - cw, int(x * width) // 2 * 2))
+    cy = max(0, min(height - ch, int(y * height) // 2 * 2))
+    return {'source': 'cam', 'x': cx, 'y': cy, 'w': cw, 'h': ch, 'circle': name == 'circle'}
+
+def geometry(name, top=.32, width=1080, height=1920, cam_box=None):
     if name not in {x[0] for x in CATALOG}:raise ValueError('Choose a valid layout.')
     top=float(top)
     if not math.isfinite(top) or not .2<=top<=.5:raise ValueError('Face size must be between 20% and 50%.')
@@ -48,17 +68,21 @@ def geometry(name, top=.32, width=1080, height=1920):
     elif name=='side':
         w=int(top*width)//2*2;layers=[{**game,'x':w,'w':width-w},{'source':'cam','x':0,'y':0,'w':w,'h':height}]
     else:
-        # A wide output must not make a square facecam taller than the frame.
-        w=min(int(top*width)//2*2,int(height*.45)//2*2)
-        size=w if name=='circle' else int(w*.9)//2*2
-        margin=int(width*36/1080)//2*2
-        layers=[game,{'source':'cam','x':width-w-margin if name in ('pip_tr','pip_br') else margin,
-            'y':height-size-round(180*height/1920) if name in ('pip_bl','pip_br') else round(72*height/1920),
-            'w':w,'h':size,'circle':name=='circle'}]
+        custom = _custom_cam_box(cam_box, name, width, height)
+        if custom:
+            layers = [game, custom]
+        else:
+            # A wide output must not make a square facecam taller than the frame.
+            w=min(int(top*width)//2*2,int(height*.45)//2*2)
+            size=w if name=='circle' else int(w*.9)//2*2
+            margin=int(width*36/1080)//2*2
+            layers=[game,{'source':'cam','x':width-w-margin if name in ('pip_tr','pip_br') else margin,
+                'y':height-size-round(180*height/1920) if name in ('pip_bl','pip_br') else round(72*height/1920),
+                'w':w,'h':size,'circle':name=='circle'}]
     return {'mode':'layers','layers':layers,'width':width,'height':height}
 
-def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx=''):
-    spec = geometry(name, top, width, height)
+def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx='', cam_box=None):
+    spec = geometry(name, top, width, height, cam_box)
     if spec['mode'] == 'blur':
         bw,bh=max(2,width//8*2),max(2,height//8*2)
         return f'[0:v]split=2[b][f];[b]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},boxblur=8:2,scale={width}:{height}[bg];[f]scale={width}:{height}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]'

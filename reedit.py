@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 from fastapi import HTTPException
 
-CHANGE_KEYS = {'aspect','resolution','fps','layout','top','cam','game','caption_style','caption_y','captions','hook','title','post_caption'}
+CHANGE_KEYS = {'aspect','resolution','fps','layout','top','cam','game','cam_box','caption_style','caption_y','captions','hook','title','post_caption'}
 from styling import KEYS as STYLE_KEYS
 from brands import KEYS as BRAND_KEYS,appearance
 from hooks import KEYS as HOOK_KEYS,settings as hook_settings
@@ -178,7 +178,10 @@ def attach(app,data,state,probe,export,save):
                 width,height,_=output_settings(settings)
                 appearance(settings)
                 hook_settings(settings)
-                geometry(settings.get('layout','stack'),settings.get('top',.32),width,height)
+                geometry(settings.get('layout','stack'),settings.get('top',.32),width,height,settings.get('cam_box'))
+                if settings.get('cam_box') is not None:
+                    cb=[float(settings['cam_box'][k]) for k in ('x','y','w','h')]
+                    if not all(map(math.isfinite,cb)) or min(cb)<0 or min(cb[2:])<.05:raise ValueError()
                 if settings.get('caption_style','gta') not in __import__('captions').STYLE_NAMES:raise ValueError()
                 if not 400<=int(settings.get('caption_y',1450))<=1750:raise ValueError()
                 for key in ('cam','game'):
