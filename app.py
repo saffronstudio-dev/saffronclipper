@@ -104,6 +104,9 @@ def get_cartesia_client():
 async def voiceover_generate(b:dict):
  text=str(b.get('text','')).strip()
  if not text:raise HTTPException(400,'Enter narration text to speak.')
+ _TTS_ACRONYMS={'GTA','BGMI','PUBG','COD','FPS','AI','OP','PC','TV','YT','VIP','GG','AFK','NPC','DLC','IRL','HUD','MVP'}
+ text=re.sub(r'\b[A-Z]{2,}\b',lambda m:m.group(0) if m.group(0) in _TTS_ACRONYMS else m.group(0).lower(),text)
+ has_devanagari=bool(re.search(r'[\u0900-\u097f]',text))
  preset=str(b.get('preset','indian_storyteller'))
  custom_voice=str(b.get('voice','')).strip()
  aid=uuid.uuid4().hex
@@ -182,9 +185,6 @@ async def voiceover_generate(b:dict):
   except Exception:
    pass
 
- _TTS_ACRONYMS={'GTA','BGMI','PUBG','COD','FPS','AI','OP','PC','TV','YT','VIP','GG','AFK','NPC','DLC','IRL','HUD','MVP'}
- text=re.sub(r'\b[A-Z]{2,}\b',lambda m:m.group(0) if m.group(0) in _TTS_ACRONYMS else m.group(0).lower(),text)
- has_devanagari=bool(re.search(r'[\u0900-\u097f]',text))
  if not is_american and not is_indian_eng and not has_devanagari:
   default_edge='en-IN-NeerjaNeural' if is_female else 'en-IN-PrabhatNeural'
   voice=custom_voice if custom_voice else default_edge
