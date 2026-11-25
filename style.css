@@ -1359,9 +1359,11 @@ details.panel summary:hover b {
 }
 
 input[type="text"],
+input[type="password"],
 input[type="url"],
 input[type="number"],
 input[type="datetime-local"],
+input:not([type]),
 select,
 textarea {
   background: var(--ink-slate);
@@ -1377,9 +1379,11 @@ textarea {
 }
 
 input[type="text"]:focus,
+input[type="password"]:focus,
 input[type="url"]:focus,
 input[type="number"]:focus,
 input[type="datetime-local"]:focus,
+input:not([type]):focus,
 select:focus,
 textarea:focus {
   outline: 2px solid var(--saffron);
@@ -2063,11 +2067,22 @@ output {
   margin: 14px 0;
 }
 
+.word-editor:empty {
+  display: none;
+}
+
 .copy-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
   margin: 14px 0 10px;
+  align-items: end;
+}
+
+.copy-grid label:not(.check) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 @media (max-width: 640px) {

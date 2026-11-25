@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Saffron Clipper is a local-first AI video clipper that turns long streams and videos into captioned 9:16 shorts with facecam tracking and voiceovers.">
   <title>Saffron Clipper - AI 9:16 Video Engine by Krish</title>
-  <link rel="stylesheet" href="/assets/style.css?v=20261125-h1">
+  <link rel="stylesheet" href="/assets/style.css?v=20261125-h2">
   <link rel="stylesheet" href="/assets/youtube-feed.css?v=20261125-h3">
   <link rel="stylesheet" href="/assets/editor.css?v=20261125-h2">
 </head>
@@ -697,7 +697,7 @@
       <label class="toggle"><input id="timing-editor" type="checkbox"> Edit word timings</label>
       <div class="controls">
         <label>Shift captions (seconds)<input id="caption-shift" type="number" step="0.1" value="0.5"></label>
-        <button id="shift-captions">Shift all words</button>
+        <button id="shift-captions" class="secondary" type="button">Shift all words</button>
       </div>
       <div id="words" class="word-editor"></div>
       <div class="controls glossary-row">
@@ -708,8 +708,8 @@
       <div id="glossary-list" class="controls"></div>
 
       <div class="copy-grid">
-        <label>Opening hook / optional<input id="hook" placeholder="Add your own opening line" maxlength="65"></label>
-        <label>Clip title<input id="clip-title" placeholder="Give this clip a name"></label>
+        <label>Opening hook / optional<input id="hook" type="text" placeholder="Add your own opening line" maxlength="65"></label>
+        <label>Clip title<input id="clip-title" type="text" placeholder="Give this clip a name"></label>
       </div>
       <label>Post caption<textarea id="post-caption" rows="2" placeholder="Generate subtitles to draft a caption, then edit it in your voice."></textarea></label>
       <div class="wizard-flow-actions">
@@ -978,7 +978,7 @@
 </main>
 
 <script src="/assets/app.js?v=20261125-h5"></script>
-<script src="/assets/extras.js?v=20261125-h1"></script>
+<script src="/assets/extras.js?v=20261125-h2"></script>
 <script src="/assets/transcripts.js?v=20261125-h1"></script>
 <script src="/assets/vision.js?v=20261125-h1"></script>
 <script src="/assets/youtube-feed.js?v=20261125-h5"></script>
