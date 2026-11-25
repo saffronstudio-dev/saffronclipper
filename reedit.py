@@ -11,9 +11,8 @@ CHANGE_KEYS = {'aspect','resolution','fps','layout','top','cam','game','cam_box'
 from styling import KEYS as STYLE_KEYS
 from brands import KEYS as BRAND_KEYS,appearance
 from hooks import KEYS as HOOK_KEYS,settings as hook_settings
-CHANGE_KEYS = CHANGE_KEYS | set(STYLE_KEYS)
-CHANGE_KEYS = CHANGE_KEYS | set(BRAND_KEYS)
-CHANGE_KEYS = CHANGE_KEYS | set(HOOK_KEYS)
+from clip_effects import KEYS as EFFECT_KEYS
+CHANGE_KEYS = CHANGE_KEYS | set(STYLE_KEYS) | set(BRAND_KEYS) | set(HOOK_KEYS) | set(EFFECT_KEYS) | {'voice_volume'}
 
 def trim_words(words, shift, length):
     """Move subtitle word times for a clip that now starts `shift` seconds later (negative = earlier) and lasts `length` seconds.
@@ -158,6 +157,12 @@ def attach(app,data,state,probe,export,save):
             if len(files)>1:
                 for key in ('title','hook','post_caption'):settings[key]=record['settings'].get(key,'')
             settings['words']=saved_words(data,file,record)
+            if file==anchor and 'segments' in body:
+                segs=body['segments']
+                if not isinstance(segs,list) or not segs:raise HTTPException(400,'Invalid timeline segments.')
+                settings['segments']=[{'start':float(p['start']),'end':float(p['end'])} for p in segs]
+                settings['start']=settings['segments'][0]['start']
+                settings['end']=settings['segments'][-1]['end']
             if file==anchor and 'words' in body:
                 if not isinstance(body['words'],list):raise HTTPException(400,'Invalid subtitle words.')
                 settings['words']=body['words']
@@ -187,9 +192,10 @@ def attach(app,data,state,probe,export,save):
                 for key in ('cam','game'):
                     vals=[float(settings[key][k]) for k in ('x','y','w','h')]
                     if not all(map(math.isfinite,vals)) or min(vals)<0 or min(vals[2:])<.01:raise ValueError()
+                clip_len=sum(float(p['end'])-float(p['start']) for p in settings['segments']) if settings.get('segments') else (settings['end']-settings['start'])
                 for word in settings['words']:
                     a,z=float(word['start']),float(word['end'])
-                    if not math.isfinite(a) or not math.isfinite(z) or not 0<=a<z<=settings['end']-settings['start']+.1:raise ValueError()
+                    if not math.isfinite(a) or not math.isfinite(z) or not 0<=a<z<=clip_len+.1:raise ValueError()
                     if not isinstance(word['text'],str):raise ValueError()
             except (ValueError,KeyError,TypeError,OverflowError):raise HTTPException(400,'Check layout, caption timings and crop regions.')
             prepared.append((file,record,settings))
