@@ -390,7 +390,8 @@
         '<p class="muted">Tip: drag the captions on the preview to move them.</p>';
     } else if (tab === 'framing') {
       pane.innerHTML = '<h4>Layout</h4><div class="ed-lays">' + LAYOUTS.map(([k, n]) => '<button type="button" class="ed-lay' + (st.layout === k ? ' on' : '') + '" data-layout="' + k + '">' + layoutSvg(k) + '<small>' + n + '</small></button>').join('') + '</div>' +
-        '<h4>Camera and game boxes: drag a box, drag its corner to resize</h4><div class="ed-framewrap"><canvas id="ed-frame" class="ed-frame"></canvas></div>' +
+        '<h4>Camera and game boxes: drag inside to move, drag any corner to resize</h4><div class="ed-framewrap"><canvas id="ed-frame" class="ed-frame"></canvas></div>' +
+        '<label>Camera height <span id="ed-top-val">' + Math.round((st.top || 0.32) * 100) + '%</span><input type="range" id="ed-top-range" min="20" max="50" value="' + Math.round((st.top || 0.32) * 100) + '"></label>' +
         '<h4>Shape</h4><div class="ed-row">' + ASPECTS.map(([k, n]) => chip('data-aspect="' + k + '"', n, st.aspect === k)).join('') + '</div>' +
         '<h4>Export for</h4><div class="ed-row">' + PRESETS.map(([k, n]) => chip('data-preset="' + k + '"', n, st.preset === k)).join('') + '</div><p class="muted">' + presetNote() + '</p>';
       drawFrame();
@@ -420,24 +421,54 @@
     const c = $('ed-frame'), v = $('ed-src'); if (!c || !st) return;
     const ar = v.videoWidth ? v.videoWidth / v.videoHeight : 16 / 9, w = (c.parentElement.clientWidth || 280); c.width = Math.round(w); c.height = Math.round(w / ar);
     const x = c.getContext('2d'); if (v.readyState >= 2 && v.videoWidth) x.drawImage(v, 0, 0, c.width, c.height); else { x.fillStyle = '#111'; x.fillRect(0, 0, c.width, c.height); }
-    [['game', '#ff3d9a', 'GAME'], ['cam', '#18e0ff', 'CAM']].forEach(([k, col, name]) => {
-      const r = st[k]; x.lineWidth = 3; x.strokeStyle = col; x.fillStyle = col + '22'; x.fillRect(r.x * c.width, r.y * c.height, r.w * c.width, r.h * c.height); x.strokeRect(r.x * c.width, r.y * c.height, r.w * c.width, r.h * c.height);
-      x.fillStyle = col; x.font = 'bold 12px sans-serif'; x.fillText(name, r.x * c.width + 6, r.y * c.height + 15); x.fillRect((r.x + r.w) * c.width - 12, (r.y + r.h) * c.height - 12, 12, 12);
+    [['game', '#ffd000', 'GAME'], ['cam', '#ff6f00', 'CAM']].forEach(([k, col, name]) => {
+      const r = st[k];
+      const rx = r.x * c.width, ry = r.y * c.height, rw = r.w * c.width, rh = r.h * c.height;
+      x.lineWidth = 2.5; x.strokeStyle = col; x.fillStyle = col + '22';
+      x.fillRect(rx, ry, rw, rh); x.strokeRect(rx, ry, rw, rh);
+      x.fillStyle = col; x.font = 'bold 12px sans-serif'; x.fillText(name, rx + 6, ry + 15);
+      [[rx, ry], [rx + rw, ry], [rx, ry + rh], [rx + rw, ry + rh]].forEach(([hx, hy]) => {
+        x.fillStyle = '#060a16'; x.fillRect(hx - 5, hy - 5, 10, 10);
+        x.strokeStyle = col; x.lineWidth = 2; x.strokeRect(hx - 5, hy - 5, 10, 10);
+      });
     });
   }
   document.addEventListener('pointerdown', e => {
     const c = e.target.closest && e.target.closest('#ed-frame'); if (!c || !st) return; c.setPointerCapture(e.pointerId);
     const b = c.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
+    const tolX = 14 / b.width, tolY = 14 / b.height;
     for (const k of ['cam', 'game']) {
-      const r = st[k], corner = Math.abs(px - (r.x + r.w)) < 16 / b.width && Math.abs(py - (r.y + r.h)) < 16 / b.height, inside = px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
-      if (corner || inside) { c._d = { k, resize: corner, px, py, r0: { ...r } }; dragStart(); return; }
+      const r = st[k];
+      const left = Math.abs(px - r.x) < tolX, right = Math.abs(px - (r.x + r.w)) < tolX;
+      const top = Math.abs(py - r.y) < tolY, bottom = Math.abs(py - (r.y + r.h)) < tolY;
+      const corner = (left || right) && (top || bottom);
+      const inside = px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+      if (corner || inside) {
+        c._d = { k, corner: corner ? { left, right, top, bottom } : null, px, py, r0: { ...r } };
+        dragStart();
+        return;
+      }
     }
   });
   document.addEventListener('pointermove', e => {
-    const c = $('ed-frame'); if (!c || !c._d || !st) return; const d = c._d, b = c.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height, r = st[d.k];
-    if (d.resize) { r.w = clamp(d.r0.w + px - d.px, .05, 1 - r.x); r.h = clamp(d.r0.h + py - d.py, .05, 1 - r.y); }
-    else { r.x = clamp(d.r0.x + px - d.px, 0, 1 - r.w); r.y = clamp(d.r0.y + py - d.py, 0, 1 - r.h); }
+    const c = $('ed-frame'); if (!c || !c._d || !st) return; const d = c._d, b = c.getBoundingClientRect(), px = clamp((e.clientX - b.left) / b.width, 0, 1), py = clamp((e.clientY - b.top) / b.height, 0, 1), r = st[d.k], r0 = d.r0;
+    if (d.corner) {
+      if (d.corner.left) { const nx = Math.min(px, r0.x + r0.w - .05); r.w = r0.x + r0.w - nx; r.x = nx; }
+      if (d.corner.right) { r.w = clamp(px - r0.x, .05, 1 - r0.x); }
+      if (d.corner.top) { const ny = Math.min(py, r0.y + r0.h - .05); r.h = r0.y + r0.h - ny; r.y = ny; }
+      if (d.corner.bottom) { r.h = clamp(py - r0.y, .05, 1 - r0.y); }
+    } else {
+      r.x = clamp(r0.x + px - d.px, 0, 1 - r.w);
+      r.y = clamp(r0.y + py - d.py, 0, 1 - r.h);
+    }
     drawFrame(); paint();
+  });
+  document.addEventListener('input', e => {
+    if (e.target && e.target.id === 'ed-top-range' && st) {
+      st.top = Number(e.target.value) / 100;
+      const lbl = $('ed-top-val'); if (lbl) lbl.textContent = e.target.value + '%';
+      paint();
+    }
   });
   document.addEventListener('pointerup', () => { const c = $('ed-frame'); if (c && c._d) { c._d = null; dragEnd(); } });
 

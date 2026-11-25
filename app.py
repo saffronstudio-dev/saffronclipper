@@ -853,6 +853,18 @@ attach_reedit(app,DATA,state,probe,export,app.neon['save'])
 import editor_export
 editor_export.attach(app,DATA,probe)
 
+@app.get('/cover/{id}')
+def cover_image(id:str):
+ if not id.isalnum():raise HTTPException(404)
+ import cover
+ from reedit import latest_file,read_record
+ try:
+  file=latest_file(DATA,id);settings=read_record(DATA,file)['settings']
+  path=cover.make(DATA,file,str(settings.get('title') or ''),str(settings.get('hook') or ''),cover.hook_until(settings))
+ except HTTPException:raise
+ except Exception as e:raise HTTPException(404,'No cover for this clip: '+str(e)[-120:])
+ return FileResponse(path,media_type='image/jpeg')
+
 import bundles
 bundles.attach(app,DATA)
 
