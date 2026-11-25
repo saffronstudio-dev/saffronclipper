@@ -35,14 +35,26 @@ def filler(text):
 
 def extract_hook(text):
     """Use a real payoff sentence when a small model cannot support its proposed hook."""
+    chatter=r"(?:ar+e+|arey+|arre+|abe+|uh+|um+|hmm+|oh+|yo+|hey+)"
+    text=re.sub(r"(?<!\w)"+chatter+r"(?:[\s,]+(?:"+chatter+r"))+(?!\w)"," ",text,flags=re.I)
+    text=re.sub(r"^[\s,]+|[\s,]+$","",text)
     sentences=[part.strip() for part in re.split(r'[.!?।\n]+',text) if len(part.split())>=3]
     if not sentences:return ' '.join(text.split()[:9])[:80]
     def merit(sentence):
         tokens=sentence.casefold()
         cues=('but','instead','wrong','stuck','finally','silence','impact','whole time','mistake','lekin','isliye','galti','actually','police','car','gaadi','keys')
-        return sum(2 if cue in ('stuck','whole time','silence','impact','lekin','isliye') else 1 for cue in cues if cue in tokens)-max(0,len(sentence.split())-12)*.05
+        words=re.findall(r"\w+",tokens)
+        cue_score=sum(2 if cue in ('stuck','whole time','silence','impact','lekin','isliye') else 1
+                      for cue in cues if re.search(r"(?<!\w)"+re.escape(cue)+r"(?!\w)",tokens))
+        return cue_score - .8*len(re.findall(r"(?<!\w)"+chatter+r"(?!\w)",tokens)) - .25*(len(words)-len(set(words))) - max(0,len(words)-12)*.05
     line=max(sentences,key=merit);tokens=line.split()
-    return ' '.join(tokens if len(tokens)<=10 else tokens[-10:])[:80]
+    if len(tokens)>9:
+        detail=r"(?i)\b(but|instead|actually|lekin|isliye|galti|police|gaadi|keys|stuck)\b"
+        center=next((index for index,word in enumerate(tokens) if re.search(detail,word)),2)
+        start=max(0,min(center-2,len(tokens)-9))
+        tokens=tokens[start:start+9]
+    hook=' '.join(tokens)
+    return hook.rstrip(',;:')[:80]      # a real quote from the clip; no made-up lead-in
 
 def hook_supported(hook,text):
     if len(hook.split())<4:return False
@@ -56,7 +68,8 @@ def hook_supported(hook,text):
             result.add(token)
         return result
     proposed,source=words(hook),words(text)
-    return len(proposed&source)>=min(2,len(proposed)) and len(proposed&source)/max(1,len(proposed))>=.5
+    shared=len(proposed&source)      # a punchy hook only has to name something that is really in the clip (numbers are checked separately)
+    return shared>=1 and shared/max(1,len(proposed))>=.25
 def profile_weights(weights,profile='balanced'):
     if profile not in PROFILES:raise ValueError('Choose Balanced, Action or Dialogue moments.')
     out=dict(weights)

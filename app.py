@@ -10,20 +10,31 @@ import encoders  # picks NVENC / VideoToolbox / x264 by what works on this compu
 import languages
 import yt_dlp
 from standalone import attach, source_height, source_format, quality_label
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse
 import uvicorn
 import math
 from layouts import CATALOG, geometry, render_graph, text_positions, output_settings
-from captions import transcribe, large_v3, write as write_captions, ANIMS, ascii_fold, collapse_repeats
+from captions import transcribe, large_v3, write as write_captions, ANIMS, STYLE_NAMES, ascii_fold, collapse_repeats
 import styling
 import brands
 import hooks
 import curation
 import facecam_detect
+import glossary
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get('SAFFRONCLIPPER_DATA_DIR',str(ROOT/'data'))).resolve();DATA.mkdir(parents=True,exist_ok=True)
-app=FastAPI()
+@asynccontextmanager
+async def lifespan(_app):
+ yield
+ global _cartesia_client
+ if _cartesia_client is not None and not _cartesia_client.is_closed:
+  try:
+   await _cartesia_client.aclose()
+  except Exception:
+   pass
+app=FastAPI(lifespan=lifespan)
 state={}
 import watchdog;watchdog.start(state,report.log_error)      # flags a job that has not moved for 15 minutes and logs where it waits
 def probe(p):
@@ -88,15 +99,6 @@ def get_cartesia_client():
   _cartesia_client = httpx.AsyncClient(timeout=20.0, limits=limits)
   _cartesia_loop = loop
  return _cartesia_client
-
-@app.on_event('shutdown')
-async def shutdown_cartesia_client():
- global _cartesia_client
- if _cartesia_client is not None and not _cartesia_client.is_closed:
-  try:
-   await _cartesia_client.aclose()
-  except Exception:
-   pass
 
 @app.post('/voiceover/generate')
 async def voiceover_generate(b:dict):
@@ -231,7 +233,7 @@ def youtube_package(b:dict):
 
 @app.get('/assets/{name}')
 def assets(name:str):
- if name not in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js'):raise HTTPException(404)
+ if name not in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js','youtube-feed.js','youtube-feed.css'):raise HTTPException(404)
  return FileResponse(ROOT/name)
 @app.get('/text/{id}/{kind}')
 def text_file(id:str,kind:str):
@@ -246,15 +248,15 @@ def library():
  for f in DATA.glob('*.json'):
   if f.name.endswith(('.state.json','.request.json','.words.json')):continue
   try:
-   j=json.loads(f.read_text());result=j.get('result',{})
+   j=json.loads(f.read_text(encoding='utf-8'));result=j.get('result',{})
    if result.get('status')=='done' and not j.get('superseded_by') and (DATA/(f.stem+'.mp4')).exists():
     records.append({'id':f.stem,'title':j.get('settings',{}).get('title') or 'SaffronClipper clip','created':f.stat().st_mtime,'meta':result.get('meta',{}),'settings':j.get('settings',{}),'srt':bool(result.get('srt')) and (DATA/(f.stem+'.srt')).exists(),**app.reedit_metadata(f.stem,j,groups)})
   except (ValueError,OSError):pass
  return sorted(records,key=lambda j:j['created'],reverse=True)
 
-@app.post('/library/delete')
-def delete_clip(b:dict):
- cid=str(b.get('id','')).strip()
+@app.delete('/library/{id}')
+def delete_clip_by_id(id:str):
+ cid=str(id).strip()
  if not cid.isalnum():raise HTTPException(400,'Invalid clip ID.')
  deleted=False
  for ext in ('.mp4','.json','.srt','.words.json','.state.json','.request.json','.vtt'):
@@ -264,10 +266,6 @@ def delete_clip(b:dict):
    except OSError:pass
  if not deleted:raise HTTPException(404,'Clip not found or already deleted.')
  return {'ok':True,'id':cid}
-
-@app.delete('/library/{id}')
-def delete_clip_by_id(id:str):
- return delete_clip({'id':id})
 
 def source_range(b):
  id=str(b.get('id',''))
@@ -297,8 +295,8 @@ def export(b:dict):
  id,src,m,start,end=source_range(b)
  layout=b.get('layout','stack')
  if layout not in {x[0] for x in CATALOG}:raise HTTPException(400,'Choose a valid layout.')
- style=b.get('caption_style','gta')
- if style not in ('gta','bold','clean','hormozi','mrbeast'):raise HTTPException(400,'Choose a valid caption style.')
+ style=b.get('caption_style','saffron')
+ if style not in STYLE_NAMES:raise HTTPException(400,'Choose a valid caption style.')
  if (b.get('caption_anim') or 'highlight') not in ANIMS:raise HTTPException(400,'Choose a valid caption animation.')
  try:
   top=float(b.get('top',.32));position=int(b.get('caption_y',1450))
@@ -340,6 +338,8 @@ def export(b:dict):
    if plan:plan.data=DATA;plan.job=job;g2=plan.graph(graph,src,width,height,dur)
    placement=text_positions(layout,top,position,width,height);hook_y=placement['hook_y'];caption_pos=placement['caption_y'];hook_text=str(b.get('hook',''))
    if plan and plan.template!='none':caption_pos=plan.template_caption_y;hook_text=''
+   fixes=glossary.entries()
+   words=glossary.fix_words(words,fixes);hook_text=glossary.fix_text(hook_text,fixes)
    ass,srt=write_captions(words,style,DATA,job,hook_text,caption_pos,hook_y,width,height,b.get('caption_anim') or 'highlight',b)
    if words:
     (DATA/(job+'.vtt')).write_text(subtitles.write_track(subtitles.parse_track((DATA/srt).read_text(encoding='utf-8'),allow_overlap=True),'vtt',allow_overlap=True),encoding='utf-8')
@@ -452,6 +452,18 @@ def make(b:dict):
  if not languages.valid(language):raise HTTPException(400,'Choose Auto, Hinglish or a language from the list.')
  from translit import to_hinglish
  top_h=b.get('top');cam=b.get('cam') or {'x':0,'y':0,'w':.25,'h':.3};game=b.get('game') or {'x':.25,'y':0,'w':.75,'h':1}
+ import storage
+ try:
+  if shutil.disk_usage(DATA).free/1024**3<15:storage.clean_partials(DATA)
+ except (OSError,ValueError):pass
+ try:
+  if shutil.disk_usage(DATA).free/1024**3<2:raise HTTPException(507,'Less than 2 GB free disk space. Clean up Storage or free some space before making clips.')
+ except OSError:pass
+ req_win=None
+ try:
+  rs,re_=float(b.get('range_start')),float(b.get('range_end'))
+  if re_>rs>=0:req_win=(rs,re_)
+ except (TypeError,ValueError):pass
  job=uuid.uuid4().hex;save(job,{'id':job,'status':'running','stage':'Starting','progress':0,'clips':[],'source':{'url':url}})
  def work():
   began=time.monotonic()
@@ -545,7 +557,7 @@ def make(b:dict):
       time.sleep(4)
       if beat['live'] and time.monotonic()-beat['seen']>=4:save(job,{'stage':f'Finding moments in audio · working {int(time.monotonic()-t0)}s (long videos take a few minutes)'})
     threading.Thread(target=heartbeat,daemon=True).start()
-    try:found,engine=ai_found(moments,yt_words,duration) if moments else find(p,duration,count,max_len,scan_report,language,DATA,min_len,False,yt_words,False,W,False,profile,focus_brief,include_phrases,exclude_phrases)
+    try:found,engine=ai_found(moments,yt_words,duration) if moments else find(p,duration,count,max_len,scan_report,language,DATA,min_len,False,yt_words,False,W,False,profile,focus_brief,include_phrases,exclude_phrases,window=req_win)
     finally:beat['live']=False
     found=choose(found,lambda c:lowres_section(url,c))
     if not found:
@@ -569,7 +581,7 @@ def make(b:dict):
      save(job,{'stage':'Downloading source ('+quality_label(src_h)+')','progress':.02});sid,p=app.neon['download'](url,job,src_h)
     else:sid,p=src0.stem,src0
     meta=probe(p);duration=meta['duration'];save(job,{'source_id':sid,'meta':meta,'stage':'Finding moments','progress':.1})
-    found,engine=ai_found(moments,yt_words,duration) if moments else find(p,duration,count,max_len,lambda f,m:save(job,{'stage':m,'progress':.1+.5*f}),language,DATA,min_len,True,yt_words,mode=='deep',W,False,profile,focus_brief,include_phrases,exclude_phrases)
+    found,engine=ai_found(moments,yt_words,duration) if moments else find(p,duration,count,max_len,lambda f,m:save(job,{'stage':m,'progress':.1+.5*f}),language,DATA,min_len,True,yt_words,mode=='deep',W,False,profile,focus_brief,include_phrases,exclude_phrases,window=req_win)
     found=choose(found,lambda c:(p,c['start']))
     if not found:
      save(job,{'status':'done','stage':'No moments matched the transcript filters. Broaden the focus or required phrases.','progress':1,'clips':[],'elapsed_seconds':round(time.monotonic()-began,2)});return
@@ -600,8 +612,8 @@ def make(b:dict):
        save(job,{'layout_fallback':'blur','reason':'No facecam detected; auto-switched to Blurred fill.'})
      except Exception as e:save(job,{'facecam':{'found':False,'reason':'detection failed: '+str(e)[:80]}})
     lang=language or ('hinglish' if (video_lang.startswith('hi') or c.get('language')=='hi') else None)
-    body={'id':sid2,'start':start,'end':end,'layout':layout_use,'top':(top_h if isinstance(top_h,(int,float)) and .2<=top_h<=.5 else .32),'captions':True,'caption_style':style,'language':language,'hook':(' '.join(to_hinglish(w) for w in c.get('hook','').split()) if lang=='hinglish' else c.get('hook','')),
-          'aspect':b.get('aspect','vertical'),'resolution':b.get('resolution',1080),'fps':b.get('fps',0),'title':c.get('title',''),'post_caption':c.get('title',''),'batch_id':job,'source_url':url,'cam':cam_use,'game':game_use,'features':c.get('features'),'weights_used':W,'moment_profile':profile,'focus_brief':focus_brief,'focus_match':c.get('focus_match'),'visual_review':c.get('visual_review')}
+    body={'id':sid2,'start':start,'end':end,'layout':layout_use,'top':(top_h if isinstance(top_h,(int,float)) and .2<=top_h<=.5 else .32),'captions':True,'caption_style':style,'language':language,'hook':glossary.fix_text(' '.join(to_hinglish(w) for w in c.get('hook','').split()) if lang=='hinglish' else c.get('hook','')),
+          'aspect':b.get('aspect','vertical'),'resolution':b.get('resolution',1080),'fps':b.get('fps',0),'title':glossary.fix_text(c.get('title','')),'post_caption':glossary.fix_text(c.get('title','')),'batch_id':job,'source_url':url,'cam':cam_use,'game':game_use,'features':c.get('features'),'weights_used':W,'moment_profile':profile,'focus_brief':focus_brief,'focus_match':c.get('focus_match'),'visual_review':c.get('visual_review'),'punch_words':c.get('highlight_words') or []}
     for k in styling.KEYS+brands.KEYS+hooks.KEYS:
      if b.get(k) not in (None,''):body[k]=b[k]
     if b.get('credit_auto') and uploader and not body.get('credit'):body['credit']='Clip: '+uploader[:40]
@@ -633,11 +645,18 @@ def make(b:dict):
     ej=export(body)['job']
     while state.get(ej,{}).get('status')=='running':time.sleep(.7)
     r=state[ej]
-    done.append({'viral':min(99,c['score']),'axes':axes(c.get('features') or {}),'file':ej,'start':c['start'],'end':c['end'],'title':c.get('title') or 'Clip %d'%(i+1),'hook':c.get('hook',''),'score':c['score'],'reason':c.get('reason',''),
-                 'error':r.get('error'),'srt':r.get('srt'),'visual_review':c.get('visual_review')})
+    import automation as _automation
+    flags_=_automation.check_clip([c.get('title'),c.get('hook'),c.get('description'),' '.join(str(w.get('text','')) for w in (body.get('words') or []))])
+    clip_item={'flags':flags_,'hashtags':c.get('hashtags') or [],'description':c.get('description',''),'punch_words':c.get('highlight_words') or [],'parts':c.get('parts') or {},'viral':min(99,c['score']),'axes':axes(c.get('features') or {}),'file':ej,'start':c['start'],'end':c['end'],'title':c.get('title') or 'Clip %d'%(i+1),'hook':c.get('hook',''),'score':c['score'],'reason':c.get('reason',''),
+                 'error':r.get('error'),'srt':r.get('srt'),'visual_review':c.get('visual_review')}
+    if not r.get('error'):
+     try:_automation.notify(clip_item)
+     except Exception:pass
+    done.append(clip_item)
     save(job,{'clips':list(done),'stage':f'Rendered {i+1}/{len(found)}','progress':.6+.4*(i+1)/len(found)})
    save(job,{'status':'done','stage':'Clips ready','progress':1,'elapsed_seconds':round(time.monotonic()-began,1)})
-  except Exception as e:save(job,{'status':'error','error':str(e)[-600:]})
+  except Exception as e:
+   import friendly;plain,original=friendly.explain(str(e)[-600:]);save(job,{'status':'error','error':plain,'error_detail':original})
  threading.Thread(target=work,daemon=True).start();return {'job':job}
 LIVE={}
 
@@ -672,7 +691,7 @@ def live_render(sess,start,dur,why,chat_feature):
  try:
   import numpy as np
   from highlights import _audio
-  rms,hf=_audio(out)
+  rms,hf,*_=_audio(out)
   if len(rms)>4:
    base=float(np.median(rms))+1e-4;loud=float(min(1.0,max(0.0,(float(np.percentile(rms,95))/base-1.0)/3.0)))
  except Exception:pass
@@ -857,6 +876,69 @@ creators.attach(app,DATA,LIVE,lambda target,opts,cid:start_live(target,opts,cid)
 
 import advanced_api
 advanced_api.attach(app,DATA)
+
+@app.post('/readiness/fix')
+def readiness_fix(body:dict):
+ if body.get('key')!='ffmpeg':raise HTTPException(400,'Nothing to fix automatically for this item.')
+ if compat.ffmpeg_ready():return {'ok':True,'detail':'FFmpeg is already available.'}
+ try:ok=bool(compat.ensure_ffmpeg())
+ except Exception as e:raise HTTPException(502,'Could not download FFmpeg (no internet?): '+str(e)[-150:])
+ return {'ok':ok,'detail':'FFmpeg installed.' if ok else 'FFmpeg could not be installed.'}
+
+@app.get('/readiness')
+def readiness():
+ import encoders,smart
+ items=[]
+ def add(key,label,ok,detail,fix=''):items.append({'key':key,'label':label,'ok':bool(ok),'detail':detail,'fix':fix})
+ add('ffmpeg','FFmpeg',compat.ffmpeg_ready(),'found' if compat.ffmpeg_ready() else 'not found','Click Fix or run SaffronClipper-Setup.bat')
+ try:enc=encoders.describe()
+ except Exception:enc='libx264'
+ add('encoder','Encoder',True,{'h264_nvenc':'NVIDIA GPU','h264_amf':'AMD GPU','h264_qsv':'Intel GPU','h264_videotoolbox':'Apple GPU'}.get(enc,'CPU'))
+ runtimes=sorted(ytdl.js_runtimes())
+ add('youtube','YouTube',bool(runtimes),'JS runtime: '+', '.join(runtimes) if runtimes else 'no JS runtime','Install Deno (winget install DenoLand.Deno)')
+ model=smart._model(False)
+ add('ai','AI model',bool(model),(model[6:]+' (cloud)') if model and model.startswith('cloud:') else (model or 'Ollama not running (optional)'),'Optional: install Ollama or add a Cloud AI key in Settings')
+ try:free=shutil.disk_usage(DATA).free/1024**3
+ except Exception:free=0
+ add('disk','Disk',free>=5,f'{free:.0f} GB free','Free some disk space (clips need several GB).')
+ return {'items':items,'ok':all(i['ok'] for i in items if i['key'] in ('ffmpeg','disk'))}
+
+@app.get('/llm/settings')
+def llm_settings_get():
+ import llm
+ return llm.public()
+
+@app.post('/llm/settings')
+def llm_settings_set(b:dict):
+ import llm
+ try:return llm.save(bool(b.get('enabled')),b.get('base_url'),b.get('model'),b.get('api_key'))
+ except ValueError as e:raise HTTPException(400,str(e))
+
+@app.post('/llm/forget-key')
+def llm_forget_key():
+ import llm
+ llm.clear_key();return llm.public()
+
+@app.post('/llm/test')
+def llm_test():
+ import llm
+ return llm.test()
+
+@app.post('/llm/models')
+def llm_models(body:dict):
+ import llm
+ try:return {'models':llm.list_models(body.get('base_url'),body.get('api_key'))}
+ except (ValueError,RuntimeError) as e:raise HTTPException(400,str(e))
+ except Exception as e:raise HTTPException(502,'Could not reach the provider: '+type(e).__name__)
+
+import storage
+storage.attach(app,DATA,ROOT,lambda:any(row.get('status') in ('running','queued','starting','recording') for row in list(state.values())),
+               lambda:__import__('threading').Timer(1.5,__import__('updater').restart,[ROOT]).start())
+import automation as _automation
+_automation.attach(app,DATA,probe)
+import youtube_feed
+youtube_feed.attach(app,DATA)
+glossary.attach(app,DATA)
 
 if __name__=='__main__':
  lan=os.environ.get('SAFFRONCLIPPER_LAN')=='1'      # phone remote: listen on the home network (PIN required, see phone.py); default is this PC only

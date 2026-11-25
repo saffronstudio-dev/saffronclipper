@@ -93,7 +93,12 @@ class JobQueue:
 
     def run(self):
         while not self.stopped.is_set():
-            if not self.run_once():self.wake.wait(.5);self.wake.clear()
+            try:
+                if not self.path.parent.exists(): break
+                if not self.run_once(): self.wake.wait(.5); self.wake.clear()
+            except Exception:
+                if self.stopped.is_set() or not self.path.parent.exists(): break
+                self.wake.wait(.5); self.wake.clear()
 
     def close(self):
         self.stopped.set();self.wake.set()

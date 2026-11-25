@@ -1,7 +1,7 @@
 """Independent word-timed ASR, editable transcript and styled ASS/SRT."""
 from pathlib import Path
 from translit import to_hinglish
-import json,os,threading,subprocess
+import json,os,re,threading,subprocess
 MODELS={}
 ROMAN_PROMPT='Aaj hum GTA 6 ke baare mein baat karenge, yeh bahut mast hai. Kya haal hai bhai, chalo shuru karte hain. Matlab ekdum sahi hai, nahi yaar, bilkul.'
 DEVA_PROMPT='यह हिंदी और अंग्रेज़ी में गेमिंग वीडियो है। GTA, गेमप्ले, क्लिपिंग, वीडियो, टूल।'
@@ -14,7 +14,7 @@ def _best_hindi():
     """large-v3 is clearly better at Hindi than distilled turbo, but on a 6 GB GPU shared with other apps it measured
     ~6 minutes for a 40 s clip (memory spill). Auto-use it only when 3.4 GB of GPU memory is really free."""
     try:
-        if os.environ.get('SAFFRONCLIPPER_CPU')=='1':return ''
+        if os.environ.get('SAFFRONCLIPPER_CPU')=='1' or os.environ.get('NEONCLIPPING_CPU')=='1':return ''
         free=int(subprocess.run(['nvidia-smi','--query-gpu=memory.free','--format=csv,noheader,nounits'],capture_output=True,text=True,timeout=5).stdout.split()[0])
         if free>=3400:return large_v3()
     except Exception:pass
@@ -39,7 +39,7 @@ def _load(WhisperModel,spec,data):
     try:                          # no NVIDIA/CUDA here (a Mac, a laptop without a GPU): skip the doomed GPU attempt
         import ctranslate2;has_cuda=ctranslate2.get_cuda_device_count()>0
     except Exception:has_cuda=True   # cannot tell: keep the old behaviour (try the GPU, fall back to CPU)
-    if os.environ.get('SAFFRONCLIPPER_CPU')!='1' and not big and has_cuda:
+    if os.environ.get('SAFFRONCLIPPER_CPU')!='1' and os.environ.get('NEONCLIPPING_CPU')!='1' and not big and has_cuda:
         try:
             m=WhisperModel(spec,device='cuda',compute_type='int8_float16',download_root=str(data/'models'))
             list(m.transcribe(__import__('numpy').zeros(16000,dtype='float32'))[0])   # prove cuDNN/cuBLAS really load
@@ -65,6 +65,15 @@ def collapse_repeats(words,limit=3):
     return out
 
 TURBO_FILES=('model.bin','config.json','tokenizer.json','vocabulary.json')
+def internet_ok(host='huggingface.co',timeout=4):
+    import socket
+    try:
+        socket.create_connection((host,443),timeout=timeout).close()
+        return True
+    except OSError:
+        return False
+
+
 def _turbo_spec():
     """Path of a COMPLETE large-v3-turbo snapshot. A half-finished download (only model.bin) used to fail every job with
     "Cannot load the vocabulary from the model directory", so an incomplete one is repaired (missing small files only)."""
@@ -74,6 +83,8 @@ def _turbo_spec():
         return [p for p in snaps.glob('*') if all((p/f).exists() for f in TURBO_FILES)]
     ok=complete()
     if not ok:
+        if not internet_ok():
+            raise RuntimeError('The speech model is not downloaded yet and huggingface.co cannot be reached. Connect to the internet once so it can download (about 1.6 GB), or use YouTube captions.')
         try:
             from huggingface_hub import snapshot_download
             snapshot_download(repo)
@@ -82,6 +93,14 @@ def _turbo_spec():
     return str(ok[0]) if ok else 'small'
 
 LOCK=threading.Lock()
+
+def _load_audio(path):
+    """16 kHz mono WAV written by ffmpeg -> float32 numbers, so faster-whisper never has to open the file with PyAV."""
+    import wave, numpy as np
+    with wave.open(str(path), 'rb') as w:
+        frames = w.readframes(w.getnframes())
+    return np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
+
 
 def transcribe(source,start,end,data,report=lambda message:None,language=None,model=None):
     report('Loading local speech model (first use may download it)')
@@ -98,15 +117,16 @@ def transcribe(source,start,end,data,report=lambda message:None,language=None,mo
         if MODEL is None:
             MODEL=MODELS[spec]=_load(WhisperModel,spec,data)
         audio=data/(key+'.wav')
-        subprocess.run(['ffmpeg','-y','-v','error','-ss',str(start),'-i',str(source),'-t',str(end-start),'-vn','-ac','1','-ar','16000',str(audio)],capture_output=True,check=True,timeout=300)
+        subprocess.run(['ffmpeg','-y','-v','error','-ss',str(start),'-t',str(end-start),'-i',str(source),'-vn','-ac','1','-ar','16000',str(audio)],capture_output=True,check=True,timeout=300)
         try:
             report('Transcribing selected clip locally')
             # 'hinglish' = Hindi speech written in Roman letters (a Roman-script prompt steers Whisper to it)
             prompt=DEVA_PROMPT if language in ('hi','hinglish') else None
-            segments,info=MODEL.transcribe(str(audio),beam_size=5,language=('hi' if language=='hinglish' else language) or None,initial_prompt=prompt,word_timestamps=True,vad_filter=True,condition_on_previous_text=False)
+            segments,info=MODEL.transcribe(_load_audio(audio),beam_size=5,language=('hi' if language=='hinglish' else language) or None,initial_prompt=prompt,word_timestamps=True,vad_filter=True,condition_on_previous_text=False)
             words=[]
             last_t=0.0
             for segment in segments:
+                report(f'speech {int(segment.end)}/{int(end-start)} s')
                 for w in segment.words or []:
                     text=w.word.strip()
                     if language=='hinglish':text=ascii_fold(to_hinglish(text)).strip()
@@ -124,17 +144,36 @@ def stamp(t,ass=False):
     units=int(round(max(0,float(t))*(100 if ass else 1000)));h,units=divmod(units,(360000 if ass else 3600000));m,units=divmod(units,(6000 if ass else 60000));s,u=divmod(units,(100 if ass else 1000))
     return f'{h}:{m:02}:{s:02}.{u:02}' if ass else f'{h:02}:{m:02}:{s:02},{u:03}'
 
-# style -> (rest colour, active colour, outline/shadow tags, font size, pop scale %). ASS colours are BGR (&H00BBGGRR&).
+# style -> (rest colour, active colour, outline/shadow tags, font size, pop scale %). ASS colours are BGR.
 STYLES={
  'saffron':('&H00F5F8FA&','&H000077FF&',r'\bord7\3c&H00170E0B&\shad5\4c&H000045FF&\blur0.6',82,115),
  'fusion':('&H00FFFFFF&','&H000077FF&',r'\bord7\3c&H00FF601E&\shad5\4c&H0000D0FF&\blur0.6',82,118),
  'kesari':('&H0003B7FF&','&H000077FF&',r'\bord8\3c&H00000000&\shad5\4c&H00002288&',86,118),
  'fire':('&H0000D7FF&','&H000033FF&',r'\bord9\3c&H000B0B14&\shad6\4c&H000077FF&\blur0.8',84,115),
- 'hormozi':('&H00FFFFFF&','&H0003B7FF&',r'\bord7\3c&H00000000&\shad4\4c&H80000000&',84,112),
  'gta':('&H00EFFF43&','&H00A845FF&',r'\bord4\3c&H00560C31&\shad5\4c&H00FFCC00&\blur0.7',72,0),
- 'bold':('&H00FFFFFF&','&H000077FF&',r'\bord6\shad4',74,0),
+ 'bold':('&H00FFFFFF&','&H003DF3CB&',r'\bord6\shad4',72,0),
+ 'hormozi':('&H00FFFFFF&','&H00FFFF00&',r'\bord7\3c&H00000000&\shad4\4c&H80000000&',84,112),
  'mrbeast':('&H0000FFFF&','&H000066FF&',r'\bord9\3c&H00000000&\shad5\4c&H00000000&',90,112),
 }
+STYLES.update({
+ 'karaoke':('&H00FFFFFF&','&H0000E5FF&',r'\bord8\3c&H00000000&\shad3\4c&H80000000&',84,110),          # white line, yellow word being spoken
+ 'tiktok':('&H00FFFFFF&','&H0058FBD4&',r'\bord5\3c&H00000000&\shad2\4c&H80000000&',70,0),            # classic TikTok: mixed case, black stroke, lime word
+ 'pill':('&H00FFFFFF&','&H00000000&',r'\bord4\3c&H00000000&\shad0',74,0),                           # the spoken word sits on a lime pill
+ 'oneword':('&H0000E5FF&','&H0000E5FF&',r'\bord9\3c&H00000000&\shad4\4c&H80000000&',118,116),       # one huge word at a time
+ 'cine':('&H00F2F2F2&','&H00FFFFFF&',r'\bord2\3c&H00101010&\shad2\4c&H80000000&\fsp3\blur0.6',54,0),  # quiet cinematic lowercase
+ 'boxed':('&H00FFFFFF&','&H0000E5FF&',r'\3c&H00181018&\3a&H30&\shad0',64,0),                        # dark box behind the line
+ 'outlined':('&H00FFFFFF&','&H00FFFFFF&',r'\bord8\3c&H00000000&\shad0',76,108),                     # white with a thick black outline
+ 'comic':('&H0000E5FF&','&H00FFFFFF&',r'\bord10\3c&H00000000&\shad6\4c&H00A54BFF&\i1',88,112),      # yellow comic with a pink shadow
+})
+STYLE_FLAGS={
+ 'tiktok':{'mixed':True},
+ 'pill':{'mixed':True,'active_tags':r'\1c&H00000000&\3c&H0058FBD4&\bord16\shad0','rest_tags':r'\1c&H00FFFFFF&\3c&H00000000&\bord4\shad0'},
+ 'oneword':{'max_words':1,'anim':'one_by_one'},
+ 'cine':{'lower':True},
+ 'boxed':{'mixed':True,'style':'Boxed'},
+ 'outlined':{'mixed':True},
+}
+DEFAULT_STYLE='karaoke'
 STYLE_NAMES=tuple(STYLES)+('clean',)
 
 def safe(text):return str(text).replace('\\','/').replace('{','(').replace('}',')').replace('\n',' ')
@@ -178,9 +217,17 @@ def write(words,style,folder,name,hook='',position=1450,hook_y=300,width=1080,he
          '[V4+ Styles]','Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding',
          'Style: Main,Arial,72,&H00FFFFFF,&H0000FFFF,&H00100B18,&H99000000,-1,0,0,0,100,100,0,0,1,5,2,5,50,50,0,1',
          '[Events]','Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text']
-    if custom.get('caption_font'):ass[7]=ass[7].replace('Main,Arial,','Main,'+custom['caption_font']+',')
+    ass.insert(8,'Style: Boxed,Arial,72,&H00FFFFFF,&H0000FFFF,&H00181018,&H00000000,-1,0,0,0,100,100,0,0,3,14,0,5,50,50,0,1')
+    if custom.get('caption_font'):
+        ass[7]=ass[7].replace('Main,Arial,','Main,'+custom['caption_font']+',');ass[8]=ass[8].replace('Boxed,Arial,','Boxed,'+custom['caption_font']+',')
+    flags=STYLE_FLAGS.get(style,{})
+    if flags.get('anim') and anim=='highlight':anim=flags['anim']
     font_size=custom.get('caption_size',STYLES.get(style,('','','',58,0))[3])
-    srt=[];groups=group_words(words,max_words=custom.get('caption_max_words',4),max_chars=int((width-100*width/1080)/(font_size*scale*0.62)))
+    # 1G: punch words chosen by the AI stay in the highlight colour all the time, not only while spoken
+    punch={re.sub(r'[^\wऀ-ॿ]','',str(p).lower()) for p in ((appearance or {}).get('punch_words') or [])[:8] if str(p).strip()}
+    punch.discard('')
+    is_punch=lambda text:re.sub(r'[^\wऀ-ॿ]','',str(text).lower()) in punch
+    srt=[];groups=group_words(words,max_words=flags.get('max_words') or custom.get('caption_max_words',4),max_chars=int((width-100*width/1080)/(font_size*scale*0.62)))
     for i,group in enumerate(groups):
         if not group:continue
         begin=group[0]['start'];end=group[-1]['end']
@@ -191,11 +238,12 @@ def write(words,style,folder,name,hook='',position=1450,hook_y=300,width=1080,he
         active=ass_color(custom['caption_active']) if 'caption_active' in custom else active
         if 'caption_outline' in custom:extra+=BS+'3c'+ass_color(custom['caption_outline'])
         size=round(custom.get('caption_size',size)*scale)
-        cs=(lambda v:v.lower()) if style=='clean' else (lambda v:v.upper())
+        cs=(lambda v:v.lower()) if (style=='clean' or flags.get('lower')) else ((lambda v:v) if flags.get('mixed') else (lambda v:v.upper()))
+        ev_style=flags.get('style','Main');at=flags.get('active_tags','');rt=flags.get('rest_tags','')
         pos=BS+'pos('+str(width//2)+','+str(position)+')'+BS+'fs'+str(size)+extra
         if anim=='full_line' or (style=='clean' and anim=='highlight' and 'caption_active' not in custom):
-            text='{'+pos+BS+'c'+rest+BS+'fad(90,0)}'+' '.join(cs(safe(w['text'])) for w in group)
-            ass.append(f'Dialogue: 1,{stamp(begin,True)},{stamp(end,True)},Main,,0,0,0,,{text}')
+            text='{'+pos+BS+'c'+rest+BS+'fad(90,0)}'+' '.join(('{'+BS+'c'+active+'}'+cs(safe(w['text']))+'{'+BS+'c'+rest+'}') if is_punch(w['text']) else cs(safe(w['text'])) for w in group)
+            ass.append(f'Dialogue: 1,{stamp(begin,True)},{stamp(end,True)},{ev_style},,0,0,0,,{text}')
             continue
         for n,word in enumerate(group):
             a=max(begin,word['start']);b=group[n+1]['start'] if n+1<len(group) else end
@@ -209,11 +257,11 @@ def write(words,style,folder,name,hook='',position=1450,hook_y=300,width=1080,he
                 t=cs(safe(group[k]['text']));newest=(k==n)
                 if newest and (pop or anim in ('pop_in','one_by_one')):
                     pp=str(pop or 118)
-                    chunks.append('{'+BS+'c'+active+BS+'fscx100'+BS+'fscy100'+BS+'t(0,110,'+BS+'fscx'+pp+BS+'fscy'+pp+')'+BS+'t(110,230,'+BS+'fscx100'+BS+'fscy100)}'+t+'{'+BS+'fscx100'+BS+'fscy100}')
-                else:chunks.append('{'+BS+'c'+(active if newest else rest)+'}'+t)
+                    chunks.append('{'+BS+'c'+active+at+BS+'fscx100'+BS+'fscy100'+BS+'t(0,110,'+BS+'fscx'+pp+BS+'fscy'+pp+')'+BS+'t(110,230,'+BS+'fscx100'+BS+'fscy100)}'+t+'{'+BS+'fscx100'+BS+'fscy100}')
+                else:chunks.append('{'+BS+'c'+((active+at) if (newest or is_punch(group[k]['text'])) else (rest+rt))+'}'+t)
             lead=(BS+'fscx82'+BS+'fscy82'+BS+'t(0,140,'+BS+'fscx100'+BS+'fscy100)'+BS+'fad(80,0)') if (anim=='pop_in_line' and n==0) else ''
             text='{'+pos+lead+'}'+' '.join(chunks)
-            ass.append(f'Dialogue: 1,{stamp(a,True)},{stamp(b,True)},Main,,0,0,0,,{text}')
+            ass.append(f'Dialogue: 1,{stamp(a,True)},{stamp(b,True)},{ev_style},,0,0,0,,{text}')
     if hook.strip():
         import hooks
         lines=hook_lines(hook,width=max(12,int(width/(82*scale*.6))))

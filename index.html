@@ -4,101 +4,120 @@
   <meta charset="utf-8">
   <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Saffron Clipper - AI 9:16 Video Engine · by Krish</title>
-  <link rel="stylesheet" href="/assets/style.css?v=20261124-v7">
+  <meta name="description" content="Saffron Clipper is a local-first AI video clipper that turns long streams and videos into captioned 9:16 shorts with facecam tracking and voiceovers.">
+  <title>Saffron Clipper - AI 9:16 Video Engine by Krish</title>
+  <link rel="stylesheet" href="/assets/style.css?v=20261125-h1">
+  <link rel="stylesheet" href="/assets/youtube-feed.css?v=20261125-h1">
 </head>
 <body>
 <aside class="sidebar">
   <div class="brand-wrap">
     <a class="brand" href="/" title="Saffron Clipper by Krish">
-      <span class="brand-icon">🎬</span>
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      </span>
       <div class="brand-text">
         <span class="brand-name">SAFFRON CLIPPER</span>
       </div>
     </a>
-    <div class="brand-badge interactive-badge" id="brand-tagline" title="Find. Clip. Go Viral. · Built by Krish">
-      <button type="button" class="badge-step step-find" data-target="url" title="Step 1: Bring your video link or file">Find.</button>
-      <span class="badge-sep">›</span>
-      <button type="button" class="badge-step step-clip" data-target="layouts" title="Step 2: Choose 9:16 layout &amp; facecam frame">Clip.</button>
-      <span class="badge-sep">›</span>
-      <button type="button" class="badge-step step-viral" data-target="make" title="Step 3: Generate viral hook &amp; subtitles">Go Viral.</button>
+    <div class="brand-badge interactive-badge" id="brand-tagline" title="Find. Clip. Go Viral. Built by Krish">
+      <button type="button" class="badge-step step-find" data-target="url" title="Step 1: Bring your video link or file">Find</button>
+      <span class="badge-sep" aria-hidden="true">/</span>
+      <button type="button" class="badge-step step-clip" data-target="layouts" title="Step 2: Choose 9:16 layout and facecam frame">Clip</button>
+      <span class="badge-sep" aria-hidden="true">/</span>
+      <button type="button" class="badge-step step-viral" data-target="make" title="Step 3: Generate viral hook and subtitles">Go Viral</button>
     </div>
   </div>
 
-  <div class="nav-label">WORKSPACE</div>
-  <button class="nav active" data-view="editor">◫ &nbsp; Studio Editor</button>
-  <button class="nav" data-view="library">▦ &nbsp; My Clips <span id="library-count">0</span></button>
+  <div class="nav-label">Workspace</div>
+  <button class="nav active" data-view="editor">
+    <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+    <span>Studio Editor</span>
+  </button>
+  <button class="nav" data-view="youtube">
+    <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    <span>Gaming Feed</span>
+    <span id="youtube-live-count" class="nav-pill-count"></span>
+  </button>
+  <button class="nav" data-view="library">
+    <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    <span>My Clips</span>
+    <span id="library-count">0</span>
+  </button>
 
-  <div class="nav-label">STUDIO WORKFLOW</div>
-  <button type="button" class="nav-jump active" data-jump="step-import" title="Step 01: Video Import, Upload &amp; Highlights">
+  <div class="nav-label">Studio Workflow</div>
+  <button type="button" class="nav-jump active" data-jump="step-import" title="Step 01: Video Import, Upload and Highlights">
     <span class="jump-num">01</span>
     <span class="jump-title">Import &amp; Highlights</span>
-    <span class="jump-badge">SRC</span>
+    <span class="jump-badge">src</span>
   </button>
-  <button type="button" class="nav-jump" data-jump="step-format" title="Step 02: 9:16 Vertical Layouts &amp; Resolutions">
+  <button type="button" class="nav-jump" data-jump="step-format" title="Step 02: 9:16 Vertical Layouts and Resolutions">
     <span class="jump-num">02</span>
     <span class="jump-title">Formats &amp; Layouts</span>
     <span class="jump-badge">9:16</span>
   </button>
-  <button type="button" class="nav-jump" data-jump="step-crop" title="Step 03: Facecam, Gameplay Crop &amp; Smart Tracking">
+  <button type="button" class="nav-jump" data-jump="step-crop" title="Step 03: Facecam, Gameplay Crop and Smart Tracking">
     <span class="jump-num">03</span>
     <span class="jump-title">Crop &amp; AI Tracking</span>
-    <span class="jump-badge">YuNet</span>
+    <span class="jump-badge">yunet</span>
   </button>
-  <button type="button" class="nav-jump" data-jump="step-captions" title="Step 04: Kinetic Subtitles &amp; Hook Retention">
+  <button type="button" class="nav-jump" data-jump="step-captions" title="Step 04: Kinetic Subtitles and Hook Retention">
     <span class="jump-num">04</span>
     <span class="jump-title">Subtitles &amp; Hook</span>
     <span class="jump-badge">50+</span>
   </button>
-  <button type="button" class="nav-jump" data-jump="style-panel" title="Step 05: Social Cards, Watermark &amp; Music Bed">
+  <button type="button" class="nav-jump" data-jump="style-panel" title="Step 05: Social Cards, Watermark and Music Bed">
     <span class="jump-num">05</span>
     <span class="jump-title">Style &amp; Extras</span>
-    <span class="jump-badge">FX</span>
+    <span class="jump-badge">fx</span>
   </button>
 
-  <div class="nav-label">AI &amp; AUTOMATION</div>
+  <div class="nav-label">AI &amp; Automation</div>
   <button type="button" class="nav-jump nav-sub" data-jump="queue-panel" title="Batch processing queue for offline rendering">
-    <span class="jump-icon">⚡</span>
+    <svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
     <span class="jump-title">Batch Queue</span>
   </button>
   <button type="button" class="nav-jump nav-sub" data-jump="ai-panel" title="Chatbot transcript splitter for 3hr+ streams">
-    <span class="jump-icon">🤖</span>
+    <svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/></svg>
     <span class="jump-title">AI Long Video (3hr+)</span>
-    <span class="jump-badge jump-ai">AI</span>
+    <span class="jump-badge jump-ai">ai</span>
   </button>
-  <button type="button" class="nav-jump nav-sub" data-jump="creators-panel" title="Auto-track creators &amp; clip when they go live">
-    <span class="jump-icon">👥</span>
+  <button type="button" class="nav-jump nav-sub" data-jump="creators-panel" title="Auto-track creators and clip when they go live">
+    <svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
     <span class="jump-title">Streamer Monitor</span>
-    <span class="jump-badge">AUTO</span>
+    <span class="jump-badge">auto</span>
   </button>
-  <button type="button" class="nav-jump nav-sub" data-jump="live-panel" title="Real-time Twitch &amp; YouTube Live highlight clipping">
-    <span class="jump-icon">🔴</span>
+  <button type="button" class="nav-jump nav-sub" data-jump="live-panel" title="Real-time Twitch and YouTube Live highlight clipping">
+    <svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
     <span class="jump-title">Live Stream Clipper</span>
-    <span class="jump-badge jump-live">LIVE</span>
+    <span class="jump-badge jump-live">live</span>
+  </button>
+  <button type="button" class="nav-jump nav-sub" data-jump="settings-panel" title="Cloud AI, Watch Folder, Webhook and System Check">
+    <svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span class="jump-title">Settings &amp; Cloud AI</span>
   </button>
 
-  <div class="nav-label">PRO EXPORT</div>
-  <button type="button" class="nav-jump nav-action" data-jump="make" title="One-click download, detect moments &amp; render captioned shorts">
-    <span class="jump-icon">⚡</span>
+  <div class="nav-label">Pro Export</div>
+  <button type="button" class="nav-jump nav-action" data-jump="make" title="One-click download, detect moments and render captioned shorts">
+    <svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
     <span class="jump-title">1-Click Make Clips</span>
-    <span class="jump-badge jump-hot">FAST</span>
+    <span class="jump-badge jump-hot">fast</span>
   </button>
   <button type="button" class="nav-jump nav-action" data-jump="export-timeline" title="Export multi-track timeline into DaVinci Resolve or Adobe Premiere">
-    <span class="jump-icon">🎬</span>
+    <svg class="nav-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
     <span class="jump-title">DaVinci / Premiere XML</span>
   </button>
 
-  <div class="nav-label">SYSTEM &amp; SUPPORT</div>
+  <div class="nav-label">System &amp; Support</div>
   <button class="side-report" id="report-side" type="button">
-    <span class="report-title">⚑ Report a Problem</span>
+    <span class="report-title">Report a Problem</span>
     <small class="report-sub">Private Diagnostic Report</small>
   </button>
 
-  <!-- In-app update widget (Compact pro card in sidebar) -->
+  <!-- In-app update widget (Compact card in sidebar) -->
   <div class="update-bar" id="update-bar" hidden>
     <div class="update-bar-header">
-      <span class="update-dot">●</span>
-      <span class="update-tag">NEW UPDATE</span>
+      <span class="update-tag">New update available</span>
     </div>
     <div id="update-text" class="update-text"></div>
     <div class="update-actions">
@@ -109,7 +128,7 @@
   </div>
 
   <div class="side-supporters" id="supporters" hidden>
-    <div class="nav-label">COMMUNITY SUPPORTERS</div>
+    <div class="nav-label">Community Supporters</div>
     <div id="supporters-list" class="supporters-list"></div>
   </div>
 
@@ -117,61 +136,59 @@
 
   <div class="side-note">
     <div class="engine-badge"><span class="engine-dot">●</span> Local Processing Engine</div>
-    <p>100% Private on Your Machine.<br>No Cloud Quotas · Zero Subscription.</p>
+    <p>100% Private on Your Machine.<br>No Cloud Quotas: Zero Subscription.</p>
   </div>
 
   <div class="signature">
-    <span>BUILT FOR THE NEXT HIGHLIGHT.</span>
-    <small>by <strong>Krish</strong> · open-source</small>
+    <span>Built for the next highlight.</span>
+    <small>by <strong>Krish</strong>: open-source</small>
   </div>
 </aside>
 
 <main>
   <header class="hero-header">
     <div class="hero-header-top">
-      <div class="eyebrow"><span class="eyebrow-dot"></span> AI VIRAL ENGINE &middot; BUILT BY KRISH</div>
+      <div class="top">
+        <h1>Turn Any Video into <em>Viral Shorts.</em></h1>
+        <dialog id="donate-dialog">
+          <b>Help Krish Keep Building Saffron Clipper</b>
+          <p>Saffron Clipper is free and open-source, engineered with passion by Krish. Every contribution directly accelerates faster GPU pipelines, smarter face-tracking models, and next-gen kinetic subtitle features for creators worldwide.</p>
+          <div class="don-links">
+            <a id="don-rzp" target="_blank" rel="noopener" hidden>Donate with UPI / cards (Razorpay)</a>
+            <a id="don-pp" target="_blank" rel="noopener" hidden>Donate with PayPal</a>
+          </div>
+          <p class="muted">Cannot donate? A star on GitHub helps just as much. Thank you!</p>
+          <button id="don-close" type="button">Close</button>
+        </dialog>
+      </div>
       <div class="social">
-        <a class="gh" href="https://github.com/krish/saffronclipper" target="_blank" rel="noopener">★ Saffron Clipper on GitHub</a>
+        <a class="gh" href="https://github.com/krish/saffronclipper" target="_blank" rel="noopener">Saffron Clipper on GitHub</a>
         <span class="author-badge">Built by Krish</span>
-        <button class="don" id="donate" type="button" hidden>♥ Support Krish</button>
+        <button class="don" id="donate" type="button" hidden>Support Krish</button>
       </div>
     </div>
 
-    <div class="top">
-      <h1>Turn Any Video into <em>Viral Shorts.</em></h1>
-      <dialog id="donate-dialog">
-        <b>Help Krish Keep Building Saffron Clipper ♥</b>
-        <p>Saffron Clipper is free and open-source, engineered with passion by Krish. Every contribution directly accelerates faster GPU pipelines, smarter face-tracking models, and next-gen kinetic subtitle features for creators worldwide.</p>
-        <div class="don-links">
-          <a id="don-rzp" target="_blank" rel="noopener" hidden>Donate with UPI / cards (Razorpay)</a>
-          <a id="don-pp" target="_blank" rel="noopener" hidden>Donate with PayPal</a>
-        </div>
-        <p class="muted">Cannot donate? A ⭐ on GitHub helps just as much. Thank you!</p>
-        <button id="don-close" type="button">Close</button>
-      </dialog>
-    </div>
-
-    <p class="hero-desc">Paste a YouTube, Twitch or Kick replay link &mdash; or drop a video file. Auto-detect peak gaming &amp; stream highlights, auto-reframe speaker facecam, and burn animated kinetic subtitles in minutes. 100% private, local &amp; free.</p>
+    <p class="hero-desc">Paste a YouTube, Twitch or Kick replay link, or drop a video file to auto-detect stream highlights, reframe facecam, and burn kinetic subtitles locally.</p>
 
     <div class="hero-feature-tags">
-      <span class="feat-tag"><span class="tag-dot tag-saffron">●</span> 100% Local GPU</span>
-      <span class="feat-tag"><span class="tag-dot tag-blue">●</span> OpenCV YuNet Tracking</span>
-      <span class="feat-tag"><span class="tag-dot tag-yellow">●</span> 3.5s Hook Retention AI</span>
-      <span class="feat-tag"><span class="tag-dot tag-saffron">●</span> 50+ Whisper Subtitles</span>
-      <span class="feat-tag"><span class="tag-dot tag-blue">●</span> DaVinci / Premiere XML</span>
+      <span class="feat-tag">100% Local GPU</span>
+      <span class="feat-tag">OpenCV YuNet Tracking</span>
+      <span class="feat-tag">3.5s Hook Retention AI</span>
+      <span class="feat-tag">50+ Whisper Subtitles</span>
+      <span class="feat-tag">DaVinci / Premiere XML</span>
     </div>
 
     <div class="support-bar" id="support-bar" hidden>
       <div class="support-content">
-        <div class="support-icon">♥</div>
+        <div class="support-icon">Support</div>
         <div class="support-copy">
           <strong class="support-title">Free forever, built by Krish.</strong>
           <span class="support-desc">If Saffron Clipper saves you editing hours, a small donation pays for faster fixes and next-gen features for everyone.</span>
         </div>
       </div>
       <div class="support-actions">
-        <button class="don-big" id="donate-bar" type="button">♥ Support Krish</button>
-        <a class="star-big" href="https://github.com/krish/saffronclipper" target="_blank" rel="noopener">★ Star Saffron Clipper</a>
+        <button class="don-big" id="donate-bar" type="button">Support Krish</button>
+        <a class="star-big" href="https://github.com/krish/saffronclipper" target="_blank" rel="noopener">Star Saffron Clipper</a>
       </div>
     </div>
   </header>
@@ -210,7 +227,7 @@
     <section class="panel import-panel active-spa-view" id="step-import">
       <div class="section-head">
         <h2><span class="step">01</span> Bring your video</h2>
-        <label class="upload">↑ Upload video<input id="file" type="file" accept="video/*" hidden></label>
+        <label class="upload">Upload video<input id="file" type="file" accept="video/*" hidden></label>
       </div>
       <div class="url-row">
         <input id="url" type="url" placeholder="Paste a YouTube, Twitch or Kick replay link" aria-label="Paste a video URL to import">
@@ -225,13 +242,13 @@
             <option value="360">360p (lowest data)</option>
           </select>
         </label>
-        <button class="primary" id="link">Get preview ↗</button>
-        <button class="primary make" id="make">⚡ Make clips</button>
+        <button class="primary" id="link">Get preview</button>
+        <button class="primary make" id="make">Make clips</button>
       </div>
       <div class="make-row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
         <span class="muted">Make clips = one click: download → AI picks best moments → captioned 9:16 clips. Uses the Clips / length / layout / caption style below.</span>
         <label class="check" style="font-weight:600;color:var(--brand);margin:0;cursor:pointer;" title="Auto-generate storytelling voiceover commentary for each clip during Make clips">
-          <input id="make-vo-sync" type="checkbox"> 🎙️ Auto Voiceover Sync
+          <input id="make-vo-sync" type="checkbox"> Auto Voiceover Sync
         </label>
       </div>
       <div id="make-results" hidden>
@@ -252,7 +269,7 @@
         <div class="controls">
           <label>From (h:mm:ss)<input id="range-start" type="text" value="0:00:00" inputmode="numeric"></label>
           <label>To (h:mm:ss)<input id="range-end" type="text" value="0:30:00" inputmode="numeric"></label>
-          <button class="primary" id="range-go">Import this part ↗</button>
+          <button class="primary" id="range-go">Import this part</button>
         </div>
       </div>
       <div class="progress-wrap-box" hidden id="progress-wrap">
@@ -267,15 +284,15 @@
       <label class="toggle" style="margin-top:12px"><input id="auto-analyze" type="checkbox" checked> Find highlights automatically when the source is ready</label>
       <div class="wizard-flow-actions">
         <span class="muted">Workflow Step 1 of 5</span>
-        <button type="button" class="primary wizard-next-btn" data-next="step-format">Next: Formats &amp; 9:16 Layouts →</button>
+        <button type="button" class="primary wizard-next-btn" data-next="step-format">Next: Formats and 9:16 Layouts</button>
       </div>
     </section>
 
     <!-- PROCESSING QUEUE -->
     <details class="panel" id="queue-panel">
-      <summary><b>Processing queue</b> · save batches for later</summary>
+      <summary><b>Processing queue</b>: save batches for later</summary>
       <div class="tool-back-bar">
-        <button type="button" class="tool-back-btn" data-back="step-import">← Return to Studio Workflow</button>
+        <button type="button" class="tool-back-btn" data-back="step-import">Return to Studio Workflow</button>
       </div>
       <p class="muted">Queue video links, pause waiting work, or retry an interrupted job. Running work is kept safe.</p>
       <label>Video links, one per line<textarea id="queue-urls" rows="3" placeholder="https://www.youtube.com/watch?v=..."></textarea></label>
@@ -290,14 +307,14 @@
 
     <!-- AI CHATBOT TRANSCRIPTS -->
     <details class="panel" id="ai-panel">
-      <summary><b>🤖 Long stream? Let a free chatbot pick the moments</b> <span class="pill">NEW</span></summary>
+      <summary><b>Long stream? Let a free chatbot pick the moments</b> <span class="pill">New</span></summary>
       <div class="tool-back-bar">
-        <button type="button" class="tool-back-btn" data-back="step-import">← Return to Studio Workflow</button>
+        <button type="button" class="tool-back-btn" data-back="step-import">Return to Studio Workflow</button>
       </div>
       <p class="muted">Split transcript into small parts, paste into ChatGPT, Gemini, or Claude, and SaffronClipper downloads only those sections. Pure local privacy.</p>
       <div class="url-row">
         <input id="ai-url" type="text" placeholder="YouTube video link (a finished stream or video)" aria-label="YouTube video link for chatbot transcript splitting">
-        <button class="primary" id="ai-split">1 · Split into parts</button>
+        <button class="primary" id="ai-split">1: Split into parts</button>
       </div>
       <div class="controls">
         <label>Parts (blank = automatic)<input id="ai-parts" type="number" min="1" max="40" placeholder="auto"></label>
@@ -305,11 +322,11 @@
       </div>
       <div class="muted" id="ai-status"></div>
       <div id="ai-list"></div>
-      <h3 class="panel-subtitle" style="margin-top:16px">2 · Paste the chatbot answers (all parts together is fine)</h3>
+      <h3 class="panel-subtitle" style="margin-top:16px">2: Paste the chatbot answers (all parts together is fine)</h3>
       <textarea id="ai-answers" rows="5" aria-label="Paste chatbot moment timestamps and titles" placeholder='[{"start":"00:12:30","end":"00:13:10","title":"Epic Moment","hook":"Look at this play"}] … or lines like 12:30-13:10 Epic Moment'></textarea>
       <div class="controls">
         <button class="secondary" id="ai-read">Read the answers</button>
-        <button class="primary" id="ai-make" disabled>3 · Make clips from these moments</button>
+        <button class="primary" id="ai-make" disabled>3: Make clips from these moments</button>
       </div>
       <div id="ai-moments"></div>
     </details>
@@ -318,14 +335,14 @@
     <details class="panel creators-panel" id="creators-panel">
       <summary>
         <div class="summary-left">
-          <span class="summary-icon">👥</span>
+          
           <b>Streamer Monitor</b>
           <span class="muted summary-desc">Auto-clip when creators go live</span>
         </div>
-        <span class="pill">AUTOMATED</span>
+        <span class="pill">Automated</span>
       </summary>
       <div class="tool-back-bar">
-        <button type="button" class="tool-back-btn" data-back="step-import">← Return to Studio Workflow</button>
+        <button type="button" class="tool-back-btn" data-back="step-import">Return to Studio Workflow</button>
       </div>
       <div class="url-row" style="margin-top:12px">
         <input id="creator-url" type="text" placeholder="Twitch name (kaicenat) or Twitch / YouTube channel link (youtube.com/@name)" aria-label="Streamer or channel to track">
@@ -340,25 +357,25 @@
     <details class="panel live-panel" id="live-panel">
       <summary>
         <div class="summary-left">
-          <span class="summary-icon">⚡</span>
+          
           <b>Live Stream Clipper</b>
           <span class="muted summary-desc">Real-time Twitch &amp; YouTube highlight recording</span>
         </div>
-        <span class="pill">ACTIVE</span>
+        <span class="pill">Active</span>
       </summary>
       <div class="tool-back-bar">
-        <button type="button" class="tool-back-btn" data-back="step-import">← Return to Studio Workflow</button>
+        <button type="button" class="tool-back-btn" data-back="step-import">Return to Studio Workflow</button>
       </div>
       <div class="url-row" style="margin-top:12px">
         <input id="live-url" type="text" placeholder="Twitch channel link or YouTube Live link" aria-label="Twitch or YouTube Live stream link">
-        <button class="primary" id="live-start">● Start live clipping</button>
+        <button class="primary" id="live-start">Start live clipping</button>
       </div>
       <div class="import-note">Records the stream, tracks chat velocity and cuts a highlight around every chat spike.</div>
       <div id="live-box" hidden>
         <div class="live-stats" id="live-stats"></div>
         <div class="live-actions">
-          <button class="secondary" id="live-now">✂ Clip the last 30 s now</button>
-          <button class="secondary" id="live-stop">■ Stop</button>
+          <button class="secondary" id="live-now">Clip the last 30 s now</button>
+          <button class="secondary" id="live-stop">Stop</button>
         </div>
         <div id="live-grid" class="make-grid"></div>
       </div>
@@ -368,7 +385,7 @@
     <section class="panel" id="step-format">
       <div class="section-head">
         <h2><span class="step">02</span> Make it your format</h2>
-        <span class="muted">9:16 Vertical · High Density Canvas</span>
+        <span class="muted">9:16 Vertical: High Density Canvas</span>
       </div>
       <div class="controls">
         <label>Subtitle language (50+ languages)
@@ -378,56 +395,56 @@
             <option value="en">English</option>
             <option value="hi">Hindi (Devanagari)</option>
             <optgroup label="More languages (50+ Whisper Supported)">
-              <option value="ur">Urdu · اردو</option>
-              <option value="bn">Bengali · বাংলা</option>
-              <option value="ta">Tamil · தமிழ்</option>
-              <option value="te">Telugu · తెలుగు</option>
+              <option value="ur">Urdu: اردو</option>
+              <option value="bn">Bengali: বাংলা</option>
+              <option value="ta">Tamil: தமிழ்</option>
+              <option value="te">Telugu: తెలుగు</option>
               <option value="mr">Marathi</option>
-              <option value="gu">Gujarati · ગુજરાતી</option>
-              <option value="kn">Kannada · ಕನ್ನಡ</option>
-              <option value="ml">Malayalam · മലയാളം</option>
-              <option value="pa">Punjabi · ਪੰਜਾਬੀ</option>
+              <option value="gu">Gujarati: ગુજરાતી</option>
+              <option value="kn">Kannada: ಕನ್ನಡ</option>
+              <option value="ml">Malayalam: മലയാളം</option>
+              <option value="pa">Punjabi: ਪੰਜਾਬੀ</option>
               <option value="ne">Nepali</option>
-              <option value="si">Sinhala · සිංහල</option>
-              <option value="ar">Arabic · العربية</option>
-              <option value="fa">Persian · فارسی</option>
-              <option value="he">Hebrew · עברית</option>
-              <option value="tr">Turkish · Türkçe</option>
-              <option value="ru">Russian · Русский</option>
-              <option value="uk">Ukrainian · Українська</option>
-              <option value="pl">Polish · Polski</option>
-              <option value="cs">Czech · Čeština</option>
-              <option value="sk">Slovak · Slovenčina</option>
-              <option value="hu">Hungarian · Magyar</option>
-              <option value="ro">Romanian · Română</option>
-              <option value="bg">Bulgarian · Български</option>
-              <option value="sr">Serbian · Српски</option>
-              <option value="hr">Croatian · Hrvatski</option>
-              <option value="el">Greek · Ελληνικά</option>
-              <option value="de">German · Deutsch</option>
-              <option value="fr">French · Français</option>
-              <option value="es">Spanish · Español</option>
-              <option value="pt">Portuguese · Português</option>
-              <option value="it">Italian · Italiano</option>
-              <option value="nl">Dutch · Nederlands</option>
-              <option value="ca">Catalan · Català</option>
-              <option value="sv">Swedish · Svenska</option>
-              <option value="da">Danish · Dansk</option>
-              <option value="no">Norwegian · Norsk</option>
-              <option value="fi">Finnish · Suomi</option>
-              <option value="is">Icelandic · Íslenska</option>
-              <option value="id">Indonesian · Bahasa Indonesia</option>
-              <option value="ms">Malay · Bahasa Melayu</option>
-              <option value="tl">Filipino · Tagalog</option>
-              <option value="vi">Vietnamese · Tiếng Việt</option>
-              <option value="th">Thai · ไทย</option>
-              <option value="zh">Chinese · 中文</option>
-              <option value="ja">Japanese · 日本語</option>
-              <option value="ko">Korean · 한국어</option>
-              <option value="sw">Swahili · Kiswahili</option>
-              <option value="af">Afrikaans · Afrikaans</option>
-              <option value="am">Amharic · አማርኛ</option>
-              <option value="az">Azerbaijani · Azərbaycan</option>
+              <option value="si">Sinhala: සිංහල</option>
+              <option value="ar">Arabic: العربية</option>
+              <option value="fa">Persian: فارسی</option>
+              <option value="he">Hebrew: עברית</option>
+              <option value="tr">Turkish: Türkçe</option>
+              <option value="ru">Russian: Русский</option>
+              <option value="uk">Ukrainian: Українська</option>
+              <option value="pl">Polish: Polski</option>
+              <option value="cs">Czech: Čeština</option>
+              <option value="sk">Slovak: Slovenčina</option>
+              <option value="hu">Hungarian: Magyar</option>
+              <option value="ro">Romanian: Română</option>
+              <option value="bg">Bulgarian: Български</option>
+              <option value="sr">Serbian: Српски</option>
+              <option value="hr">Croatian: Hrvatski</option>
+              <option value="el">Greek: Ελληνικά</option>
+              <option value="de">German: Deutsch</option>
+              <option value="fr">French: Français</option>
+              <option value="es">Spanish: Español</option>
+              <option value="pt">Portuguese: Português</option>
+              <option value="it">Italian: Italiano</option>
+              <option value="nl">Dutch: Nederlands</option>
+              <option value="ca">Catalan: Català</option>
+              <option value="sv">Swedish: Svenska</option>
+              <option value="da">Danish: Dansk</option>
+              <option value="no">Norwegian: Norsk</option>
+              <option value="fi">Finnish: Suomi</option>
+              <option value="is">Icelandic: Íslenska</option>
+              <option value="id">Indonesian: Bahasa Indonesia</option>
+              <option value="ms">Malay: Bahasa Melayu</option>
+              <option value="tl">Filipino: Tagalog</option>
+              <option value="vi">Vietnamese: Tiếng Việt</option>
+              <option value="th">Thai: ไทย</option>
+              <option value="zh">Chinese: 中文</option>
+              <option value="ja">Japanese: 日本語</option>
+              <option value="ko">Korean: 한국어</option>
+              <option value="sw">Swahili: Kiswahili</option>
+              <option value="af">Afrikaans: Afrikaans</option>
+              <option value="am">Amharic: አማርኛ</option>
+              <option value="az">Azerbaijani: Azərbaycan</option>
             </optgroup>
           </select>
         </label>
@@ -439,8 +456,8 @@
         </label>
         <label>Mode
           <select id="mode">
-            <option value="fast">⚡ Fast (~2-3 min)</option>
-            <option value="deep">🔬 Deep (slower, smarter)</option>
+            <option value="fast">Fast (~2-3 min)</option>
+            <option value="deep">Deep (slower, smarter)</option>
           </select>
         </label>
         <label>Clips
@@ -457,18 +474,18 @@
         </label>
         <label>Min length (s)<input id="minlen" type="number" min="5" max="120" value="30"></label>
         <label>Max length (s)<input id="length" type="number" min="10" max="180" value="60"></label>
-        <button class="secondary" id="analyze">✦ Find highlights</button>
+        <button class="secondary" id="analyze">Find highlights</button>
         <span class="muted">Movement + audio activity.<br>Review each candidate.</span>
       </div>
 
       <div class="controls output-controls">
         <label>Output format
           <select id="aspect">
-            <option value="vertical">9:16 · Shorts / Reels</option>
-            <option value="square">1:1 · Square</option>
-            <option value="portrait">4:5 · Feed</option>
-            <option value="threefour">3:4 · Portrait</option>
-            <option value="landscape">16:9 · YouTube</option>
+            <option value="vertical">9:16: Shorts / Reels</option>
+            <option value="square">1:1: Square</option>
+            <option value="portrait">4:5: Feed</option>
+            <option value="threefour">3:4: Portrait</option>
+            <option value="landscape">16:9: YouTube</option>
           </select>
         </label>
         <label>Resolution
@@ -499,17 +516,17 @@
 
       <div class="preset-row">
         <b>Facecam position</b>
-        <button class="chip" data-preset="tl">↖ Top-left</button>
-        <button class="chip" data-preset="tr">↗ Top-right</button>
-        <button class="chip" data-preset="bl">↙ Bottom-left</button>
-        <button class="chip" data-preset="br">↘ Bottom-right</button>
-        <button class="chip" data-preset="bc">⬇ Bottom-centre</button>
+        <button class="chip" data-preset="tl">Top-left</button>
+        <button class="chip" data-preset="tr">Top-right</button>
+        <button class="chip" data-preset="bl">Bottom-left</button>
+        <button class="chip" data-preset="br">Bottom-right</button>
+        <button class="chip" data-preset="bc">Bottom-centre</button>
         <button class="chip" data-preset="none">No facecam</button>
         <span class="muted" id="preset-note">Pick a preset, or draw the boxes yourself in step 03.</span>
       </div>
       <div class="wizard-flow-actions">
-        <button type="button" class="secondary wizard-prev-btn" data-prev="step-import">← Back to Import</button>
-        <button type="button" class="primary wizard-next-btn" data-next="step-crop">Next: Framing &amp; Facecam Crop →</button>
+        <button type="button" class="secondary wizard-prev-btn" data-prev="step-import">Back to Import</button>
+        <button type="button" class="primary wizard-next-btn" data-next="step-crop">Next: Framing and Facecam Crop</button>
       </div>
     </section>
 
@@ -517,7 +534,7 @@
     <section class="panel" id="step-crop">
       <div class="section-head">
         <h2><span class="step">03</span> Frame your moment</h2>
-        <span class="pill" id="source-mode">NO SOURCE YET</span>
+        <span class="pill" id="source-mode">No source yet</span>
       </div>
       <div class="candidate-row">
         <select id="recent" aria-label="Select a detected highlight"><option>No highlights yet</option></select>
@@ -526,18 +543,18 @@
       <div class="workspace">
         <div class="source-side">
           <div class="toolbar">
-            <button id="cam" class="active">▣ Facecam area</button>
-            <button id="game">▣ Gameplay area</button>
+            <button id="cam" class="active">Facecam area</button>
+            <button id="game">Gameplay area</button>
             <button id="save">Save layout</button>
             <button id="load">Load layout</button>
-            <button id="smart-track-btn" class="smart-btn" type="button" title="OpenCV YuNet Continuous Face Tracking">🎯 Smart AI Tracking</button>
+            <button id="smart-track-btn" class="smart-btn" type="button" title="OpenCV YuNet Continuous Face Tracking">Smart AI Tracking</button>
           </div>
           <div class="side-head">
             <b>Source frame</b>
             <small>Draw the facecam (Saffron) and gameplay (Yellow) boxes</small>
           </div>
           <div class="canvas-wrap">
-            <canvas id="source" width="960" height="540"></canvas>
+            <canvas id="source" width="960" height="540" aria-label="Source frame crop canvas"></canvas>
             <div id="empty-source">
               Your preview frames appear here.
               <small>Draw the facecam and gameplay boxes directly on a frame.</small>
@@ -567,15 +584,15 @@
           </div>
         </div>
         <aside class="preview-side">
-          <div class="eyebrow">YOUR VERTICAL CUT</div>
-          <canvas id="preview" width="540" height="960"></canvas>
+          <div class="preview-title">Vertical Cut Preview</div>
+          <canvas id="preview" width="540" height="960" aria-label="9:16 vertical clip preview canvas"></canvas>
           <small>Layout + caption style live preview</small>
           <label class="toggle"><input id="safe-zones" type="checkbox"> Show platform safe zones</label>
         </aside>
       </div>
       <div class="wizard-flow-actions">
-        <button type="button" class="secondary wizard-prev-btn" data-prev="step-format">← Back to Formats</button>
-        <button type="button" class="primary wizard-next-btn" data-next="step-captions">Next: Kinetic Subtitles &amp; Hook →</button>
+        <button type="button" class="secondary wizard-prev-btn" data-prev="step-format">Back to Formats</button>
+        <button type="button" class="primary wizard-next-btn" data-next="step-captions">Next: Kinetic Subtitles and Hook</button>
       </div>
     </section>
 
@@ -586,14 +603,22 @@
         <label class="toggle"><input id="captions" type="checkbox" checked> Burn in subtitles</label>
       </div>
       <div class="caption-styles">
-        <button class="caption-choice active saffron" data-style="saffron"><span>THIS IS <strong>VIRAL</strong></span><b>Saffron Glow</b><small>Radiant Kesari / warm gold halo</small></button>
-        <button class="caption-choice fusion" data-style="fusion"><span>SAFFRON <strong>BLUE GOLD</strong></span><b>Tri-Shade Fusion</b><small>Saffron · Royal Blue · Yellow Pop</small></button>
-        <button class="caption-choice kesari" data-style="kesari"><span>ROYAL <strong>KESARI</strong></span><b>Royal Kesari</b><small>Imperial gold / bold saffron pop</small></button>
-        <button class="caption-choice fire" data-style="fire"><span>FIRE <strong>HYPE</strong></span><b>Bollywood Fire</b><small>Fiery saffron-red energy</small></button>
-        <button class="caption-choice hormozi" data-style="hormozi"><span>THIS IS <strong style="color:#ffd000">VIRAL</strong></span><b>Hormozi Saffron</b><small>White + Gold pop, thick outline</small></button>
-        <button class="caption-choice mrbeast" data-style="mrbeast"><span style="color:#ffd166">THIS IS <strong style="color:#ff7700">WILD</strong></span><b>MrBeast</b><small>Yellow + Saffron, huge outline</small></button>
-        <button class="caption-choice gta" data-style="gta"><span>THIS IS <strong>EPIC</strong></span><b>Cyber Saffron</b><small>Saffron / Gold / Midnight</small></button>
-        <button class="caption-choice bold" data-style="bold"><span>THIS IS <strong>WILD</strong></span><b>Impact Bold</b><small>Bold active-word highlight</small></button>
+        <button class="caption-choice active saffron" data-style="saffron"><span>This is <strong>Viral</strong></span><b>Saffron Glow</b><small>Radiant Kesari and warm gold</small></button>
+        <button class="caption-choice fusion" data-style="fusion"><span>Saffron <strong>Blue Gold</strong></span><b>Tri-Shade Fusion</b><small>Saffron, Royal Blue and Yellow</small></button>
+        <button class="caption-choice kesari" data-style="kesari"><span>Royal <strong>Kesari</strong></span><b>Royal Kesari</b><small>Imperial gold and saffron</small></button>
+        <button class="caption-choice fire" data-style="fire"><span>Fire <strong>Hype</strong></span><b>Bollywood Fire</b><small>Fiery saffron-red energy</small></button>
+        <button class="caption-choice karaoke" data-style="karaoke"><span>Karaoke <strong>Pop</strong></span><b>Karaoke</b><small>White line, yellow spoken word</small></button>
+        <button class="caption-choice tiktok" data-style="tiktok"><span>TikTok <strong>Clean</strong></span><b>TikTok</b><small>Mixed case, lime word</small></button>
+        <button class="caption-choice pill" data-style="pill"><span>Spoken <strong>Pill</strong></span><b>Pill</b><small>Word sits on lime pill</small></button>
+        <button class="caption-choice oneword" data-style="oneword"><span><strong>One</strong></span><b>One word</b><small>One huge word at a time</small></button>
+        <button class="caption-choice cine" data-style="cine"><span>cinematic <strong>line</strong></span><b>Cinematic</b><small>Quiet lowercase wide spacing</small></button>
+        <button class="caption-choice boxed" data-style="boxed"><span>Dark <strong>Boxed</strong></span><b>Boxed</b><small>Dark box behind line</small></button>
+        <button class="caption-choice outlined" data-style="outlined"><span>Thick <strong>Outline</strong></span><b>Outlined</b><small>White with thick black border</small></button>
+        <button class="caption-choice comic" data-style="comic"><span>Comic <strong>Pop</strong></span><b>Comic</b><small>Yellow comic italic</small></button>
+        <button class="caption-choice hormozi" data-style="hormozi"><span>This is <strong>Viral</strong></span><b>Hormozi Saffron</b><small>White + Gold pop, thick outline</small></button>
+        <button class="caption-choice mrbeast" data-style="mrbeast"><span>This is <strong>Wild</strong></span><b>MrBeast</b><small>Yellow + Saffron, huge outline</small></button>
+        <button class="caption-choice gta" data-style="gta"><span>This is <strong>Epic</strong></span><b>Cyber Saffron</b><small>Saffron, Gold and Midnight</small></button>
+        <button class="caption-choice bold" data-style="bold"><span>This is <strong>Wild</strong></span><b>Impact Bold</b><small>Bold active-word highlight</small></button>
         <button class="caption-choice clean" data-style="clean"><span>This is wild.</span><b>Minimal Clean</b><small>Quiet, elegant subtitles</small></button>
       </div>
 
@@ -605,62 +630,62 @@
             <option value="en">English</option>
             <option value="hi">Hindi (Devanagari)</option>
             <optgroup label="More languages (50+ Whisper Supported)">
-              <option value="ur">Urdu · اردو</option>
-              <option value="bn">Bengali · বাংলা</option>
-              <option value="ta">Tamil · தமிழ்</option>
-              <option value="te">Telugu · తెలుగు</option>
+              <option value="ur">Urdu: اردو</option>
+              <option value="bn">Bengali: বাংলা</option>
+              <option value="ta">Tamil: தமிழ்</option>
+              <option value="te">Telugu: తెలుగు</option>
               <option value="mr">Marathi</option>
-              <option value="gu">Gujarati · ગુજરાતી</option>
-              <option value="kn">Kannada · ಕನ್ನಡ</option>
-              <option value="ml">Malayalam · മലയാളം</option>
-              <option value="pa">Punjabi · ਪੰਜਾਬੀ</option>
+              <option value="gu">Gujarati: ગુજરાતી</option>
+              <option value="kn">Kannada: ಕನ್ನಡ</option>
+              <option value="ml">Malayalam: മലയാളം</option>
+              <option value="pa">Punjabi: ਪੰਜਾਬੀ</option>
               <option value="ne">Nepali</option>
-              <option value="si">Sinhala · සිංහල</option>
-              <option value="ar">Arabic · العربية</option>
-              <option value="fa">Persian · فارسی</option>
-              <option value="he">Hebrew · עברית</option>
-              <option value="tr">Turkish · Türkçe</option>
-              <option value="ru">Russian · Русский</option>
-              <option value="uk">Ukrainian · Українська</option>
-              <option value="pl">Polish · Polski</option>
-              <option value="cs">Czech · Čeština</option>
-              <option value="sk">Slovak · Slovenčina</option>
-              <option value="hu">Hungarian · Magyar</option>
-              <option value="ro">Romanian · Română</option>
-              <option value="bg">Bulgarian · Български</option>
-              <option value="sr">Serbian · Српски</option>
-              <option value="hr">Croatian · Hrvatski</option>
-              <option value="el">Greek · Ελληνικά</option>
-              <option value="de">German · Deutsch</option>
-              <option value="fr">French · Français</option>
-              <option value="es">Spanish · Español</option>
-              <option value="pt">Portuguese · Português</option>
-              <option value="it">Italian · Italiano</option>
-              <option value="nl">Dutch · Nederlands</option>
-              <option value="ca">Catalan · Català</option>
-              <option value="sv">Swedish · Svenska</option>
-              <option value="da">Danish · Dansk</option>
-              <option value="no">Norwegian · Norsk</option>
-              <option value="fi">Finnish · Suomi</option>
-              <option value="is">Icelandic · Íslenska</option>
-              <option value="id">Indonesian · Bahasa Indonesia</option>
-              <option value="ms">Malay · Bahasa Melayu</option>
-              <option value="tl">Filipino · Tagalog</option>
-              <option value="vi">Vietnamese · Tiếng Việt</option>
-              <option value="th">Thai · ไทย</option>
-              <option value="zh">Chinese · 中文</option>
-              <option value="ja">Japanese · 日本語</option>
-              <option value="ko">Korean · 한국어</option>
-              <option value="sw">Swahili · Kiswahili</option>
-              <option value="af">Afrikaans · Afrikaans</option>
-              <option value="am">Amharic · አማርኛ</option>
-              <option value="az">Azerbaijani · Azərbaycan</option>
+              <option value="si">Sinhala: සිංහල</option>
+              <option value="ar">Arabic: العربية</option>
+              <option value="fa">Persian: فارسی</option>
+              <option value="he">Hebrew: עברית</option>
+              <option value="tr">Turkish: Türkçe</option>
+              <option value="ru">Russian: Русский</option>
+              <option value="uk">Ukrainian: Українська</option>
+              <option value="pl">Polish: Polski</option>
+              <option value="cs">Czech: Čeština</option>
+              <option value="sk">Slovak: Slovenčina</option>
+              <option value="hu">Hungarian: Magyar</option>
+              <option value="ro">Romanian: Română</option>
+              <option value="bg">Bulgarian: Български</option>
+              <option value="sr">Serbian: Српски</option>
+              <option value="hr">Croatian: Hrvatski</option>
+              <option value="el">Greek: Ελληνικά</option>
+              <option value="de">German: Deutsch</option>
+              <option value="fr">French: Français</option>
+              <option value="es">Spanish: Español</option>
+              <option value="pt">Portuguese: Português</option>
+              <option value="it">Italian: Italiano</option>
+              <option value="nl">Dutch: Nederlands</option>
+              <option value="ca">Catalan: Català</option>
+              <option value="sv">Swedish: Svenska</option>
+              <option value="da">Danish: Dansk</option>
+              <option value="no">Norwegian: Norsk</option>
+              <option value="fi">Finnish: Suomi</option>
+              <option value="is">Icelandic: Íslenska</option>
+              <option value="id">Indonesian: Bahasa Indonesia</option>
+              <option value="ms">Malay: Bahasa Melayu</option>
+              <option value="tl">Filipino: Tagalog</option>
+              <option value="vi">Vietnamese: Tiếng Việt</option>
+              <option value="th">Thai: ไทย</option>
+              <option value="zh">Chinese: 中文</option>
+              <option value="ja">Japanese: 日本語</option>
+              <option value="ko">Korean: 한국어</option>
+              <option value="sw">Swahili: Kiswahili</option>
+              <option value="af">Afrikaans: Afrikaans</option>
+              <option value="am">Amharic: አማርኛ</option>
+              <option value="az">Azerbaijani: Azərbaycan</option>
             </optgroup>
           </select>
         </label>
         <label>Caption height<input id="caption-y" type="range" min="500" max="1750" value="1450"></label>
         <button id="transcribe" class="secondary">Generate subtitles</button>
-        <button id="analyze-hook-btn" class="secondary" type="button" title="Evaluate first 3.5s hook drop-off score">📊 Viral Hook Score</button>
+        <button id="analyze-hook-btn" class="secondary" type="button" title="Evaluate first 3.5s hook drop-off score">Viral Hook Score</button>
         <span id="hook-analysis-results" class="pill" style="display:none"></span>
       </div>
 
@@ -672,6 +697,12 @@
         <button id="shift-captions">Shift all words</button>
       </div>
       <div id="words" class="word-editor"></div>
+      <div class="controls glossary-row">
+        <label>Wrong spelling<input id="glossary-wrong" type="text" placeholder="e.g. pulis"></label>
+        <label>Always fix to<input id="glossary-right" type="text" placeholder="e.g. police"></label>
+        <button class="secondary" id="glossary-add" type="button">Always fix</button>
+      </div>
+      <div id="glossary-list" class="controls"></div>
 
       <div class="copy-grid">
         <label>Opening hook / optional<input id="hook" placeholder="Add your own opening line" maxlength="65"></label>
@@ -679,8 +710,8 @@
       </div>
       <label>Post caption<textarea id="post-caption" rows="2" placeholder="Generate subtitles to draft a caption, then edit it in your voice."></textarea></label>
       <div class="wizard-flow-actions">
-        <button type="button" class="secondary wizard-prev-btn" data-prev="step-crop">← Back to Framing</button>
-        <button type="button" class="primary wizard-next-btn" data-next="style-panel">Next: Style &amp; Extras →</button>
+        <button type="button" class="secondary wizard-prev-btn" data-prev="step-crop">Back to Framing</button>
+        <button type="button" class="primary wizard-next-btn" data-next="style-panel">Next: Style and Extras</button>
       </div>
     </section>
 
@@ -688,7 +719,7 @@
     <section class="panel" id="style-panel">
       <div class="section-head">
         <h2><span class="step">05</span> Style &amp; extras</h2>
-        <span class="pill">STUDIO</span>
+        <span class="pill">Studio</span>
       </div>
       <p class="muted">Optional. Wrap clip in social card, add padded background, logo, credits, outro ribbon, or rising music bed.</p>
       
@@ -696,8 +727,8 @@
         <label>Template
           <select id="st-template">
             <option value="none">None (use layout above)</option>
-            <option value="x_light">X post · light</option>
-            <option value="x_dark">X post · dark</option>
+            <option value="x_light">X post: light</option>
+            <option value="x_dark">X post: dark</option>
             <option value="tiktok_hook">TikTok hook</option>
             <option value="breaking_news">Breaking news</option>
           </select>
@@ -721,12 +752,12 @@
         <label><span>Padding <output id="st-padding-o">0</output>%</span><input id="st-padding" type="range" min="0" max="25" value="0"></label>
         <label><span>Rounded corners <output id="st-radius-o">0</output></span><input id="st-radius" type="range" min="0" max="80" value="0"></label>
         <label><span>Dim image <output id="st-dim-o">25</output>%</span><input id="st-bg-dim" type="range" min="0" max="90" value="25"></label>
-        <label class="upload">↑ Background image<input id="st-bg-file" type="file" accept="image/*" hidden></label>
+        <label class="upload">Background image<input id="st-bg-file" type="file" accept="image/*" hidden></label>
         <span class="muted" id="st-bg-name"></span>
       </div>
 
       <div class="controls">
-        <label class="upload">↑ Logo / watermark<input id="st-wm-file" type="file" accept="image/*" hidden></label>
+        <label class="upload">Logo / watermark<input id="st-wm-file" type="file" accept="image/*" hidden></label>
         <span class="muted" id="st-wm-name">no logo</span>
         <label>Position
           <select id="st-wm-pos">
@@ -748,24 +779,24 @@
       </div>
 
       <!-- STORYTELLER VOICEOVER & MONETIZATION DECK -->
-      <div class="field-label-lead" style="margin-top:16px;">🎙️ Storyteller Voiceover &amp; Monetization (Fair Use Audio Ducking)</div>
+      <div class="field-label-lead" style="margin-top:16px;">Storyteller Voiceover &amp; Monetization (Fair Use Audio Ducking)</div>
       <p class="muted">Original voiceover turns raw gameplay into 100% monetizable transformative commentary. Gameplay sound is auto-ducked to background level.</p>
 
       <div class="controls" id="vo-controls-box">
         <label>Voice Persona
           <select id="vo-preset">
-            <option value="indian_storyteller">🇮🇳 Indian Storyteller Male (Anuj)</option>
-            <option value="indian_female">🇮🇳 Indian Storyteller Female (Kavya)</option>
-            <option value="american_narrator">🇺🇸 American Cinematic Male (Wade 2.0)</option>
-            <option value="american_female">🇺🇸 American Storyteller Female (Jolene)</option>
-            <option value="sample_indian">⚡ Instant Sample - Hindi Male (Anuj)</option>
-            <option value="sample_indian_female">⚡ Instant Sample - Hindi Female (Kavya)</option>
-            <option value="sample_american">⚡ Instant Sample - US Male (Wade 2.0)</option>
-            <option value="sample_american_female">⚡ Instant Sample - US Female (Jolene)</option>
+            <option value="indian_storyteller">Indian Storyteller Male (Anuj)</option>
+            <option value="indian_female">Indian Storyteller Female (Kavya)</option>
+            <option value="american_narrator">American Cinematic Male (Wade 2.0)</option>
+            <option value="american_female">American Storyteller Female (Jolene)</option>
+            <option value="sample_indian">Instant Sample: Hindi Male (Anuj)</option>
+            <option value="sample_indian_female">Instant Sample: Hindi Female (Kavya)</option>
+            <option value="sample_american">Instant Sample: US Male (Wade 2.0)</option>
+            <option value="sample_american_female">Instant Sample: US Female (Jolene)</option>
           </select>
         </label>
         <label class="check" style="font-weight:600;color:var(--brand);display:flex;align-items:center;gap:6px;cursor:pointer;" title="Auto-generate storytelling voiceover commentary for each clip during Make clips">
-          <input id="vo-auto-sync" type="checkbox"> 🎙️ Auto Voiceover Sync
+          <input id="vo-auto-sync" type="checkbox"> Auto Voiceover Sync
         </label>
         <label><span>Game Audio Ducking <output id="vo-duck-o">15</output>%</span><input id="vo-duck" type="range" min="0" max="100" value="15" title="Game audio volume while voiceover speaks"></label>
         <label><span>Voiceover Volume <output id="vo-vol-o">100</output>%</span><input id="vo-vol" type="range" min="0" max="200" value="100"></label>
@@ -777,14 +808,14 @@
             <textarea id="vo-text" rows="3" placeholder="Write or auto-generate your storytelling script here..."></textarea>
           </label>
           <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
-            <button type="button" class="chip" id="vo-auto-script">✨ Auto-generate script from clip</button>
-            <button type="button" class="chip on" id="vo-gen-btn">🔊 Generate Voiceover</button>
-            <button type="button" class="chip" id="vo-test-indian" style="border:1px solid #FF6F00;color:#fff;">🇮🇳 Hindi Male (Anuj)</button>
-            <button type="button" class="chip" id="vo-test-indian-female" style="border:1px solid #FF6F00;color:#fff;">🇮🇳 Hindi Female (Kavya)</button>
-            <button type="button" class="chip" id="vo-test-american" style="border:1px solid #1E60FF;color:#fff;">🇺🇸 US Male (Wade)</button>
-            <button type="button" class="chip" id="vo-test-american-female" style="border:1px solid #1E60FF;color:#fff;">🇺🇸 US Female (Jolene)</button>
-            <button type="button" class="chip" id="vo-mic-btn">🎙️ Record My Voice</button>
-            <label class="upload chip">📁 Upload Voice Sample / Clone<input id="vo-upload-file" type="file" accept="audio/*" hidden></label>
+            <button type="button" class="chip" id="vo-auto-script">Auto-generate script from clip</button>
+            <button type="button" class="chip on" id="vo-gen-btn">Generate Voiceover</button>
+            <button type="button" class="chip" id="vo-test-indian">Hindi Male (Anuj)</button>
+            <button type="button" class="chip" id="vo-test-indian-female">Hindi Female (Kavya)</button>
+            <button type="button" class="chip" id="vo-test-american">US Male (Wade)</button>
+            <button type="button" class="chip" id="vo-test-american-female">US Female (Jolene)</button>
+            <button type="button" class="chip" id="vo-mic-btn">Record My Voice</button>
+            <label class="upload chip">Upload Voice Sample / Clone<input id="vo-upload-file" type="file" accept="audio/*" hidden></label>
           </div>
         </div>
       </div>
@@ -792,20 +823,20 @@
       <div class="controls" id="vo-status-row" style="margin-top:8px;">
         <span class="muted" id="vo-name">no voiceover active</span>
         <audio id="vo-audio-player" controls style="height:32px;display:none;"></audio>
-        <button type="button" class="chip secondary" id="vo-clear-btn" style="display:none;">✕ Remove Voiceover</button>
+        <button type="button" class="chip secondary" id="vo-clear-btn" style="display:none;">Remove Voiceover</button>
       </div>
 
-      <div class="controls" style="margin-top:10px;padding:12px;background:rgba(30,96,255,0.08);border-radius:8px;border:1px solid rgba(30,96,255,0.2);">
+      <div class="controls yt-pkg-box">
         <div style="flex:1;">
-          <b style="color:var(--brand);">📋 YouTube Ready-to-Post Package</b>
+          <b style="color:var(--brand);">YouTube Ready-to-Post Package</b>
           <p class="muted" style="margin:4px 0 8px 0;font-size:0.85rem;">Copy click-ready Title, Description, and Viral Hashtags optimized for YouTube Shorts algorithm.</p>
-          <button type="button" class="chip on" id="yt-copy-btn">📋 Copy Title, Description &amp; Tags</button>
+          <button type="button" class="chip on" id="yt-copy-btn">Copy Title, Description &amp; Tags</button>
           <span class="muted" id="yt-copy-status" style="margin-left:8px;"></span>
         </div>
       </div>
 
       <div class="controls">
-        <label class="upload">↑ Music track<input id="st-music-file" type="file" accept="audio/*" hidden></label>
+        <label class="upload">Music track<input id="st-music-file" type="file" accept="audio/*" hidden></label>
         <span class="muted" id="st-music-name">no music</span>
         <label><span>Volume <output id="st-mv-o">15</output>%</span><input id="st-music-vol" type="range" min="0" max="100" value="15"></label>
         <label><span>Peak volume <output id="st-mp-o">85</output>%</span><input id="st-music-peak" type="range" min="0" max="100" value="85"></label>
@@ -815,18 +846,58 @@
       <div class="import-note">Music sits low under voice, then rises to peak volume in the last seconds. Local audio processing only.</div>
       <div class="controls"><button class="secondary" id="st-reset">Reset all style options</button></div>
       <div class="wizard-flow-actions">
-        <button type="button" class="secondary wizard-prev-btn" data-prev="step-captions">← Back to Subtitles</button>
-        <button type="button" class="primary wizard-next-btn" data-next="export-bar">Ready: Review &amp; Export Below ↓</button>
+        <button type="button" class="secondary wizard-prev-btn" data-prev="step-captions">Back to Subtitles</button>
+        <button type="button" class="primary wizard-next-btn" data-next="export-bar">Ready: Review and Export Below</button>
+      </div>
+    </section>
+
+    <!-- SETTINGS, CLOUD AI & AUTOMATION PANEL -->
+    <section class="panel" id="settings-panel">
+      <div class="tool-back-bar">
+        <button type="button" class="tool-back-btn" data-back="step-import">Return to Studio Workflow</button>
+      </div>
+      <div class="section-head">
+        <h2><span class="step">AI</span> Settings, Cloud AI &amp; Automation</h2>
+        <span class="pill">System</span>
+      </div>
+      <h3 class="panel-subtitle">System Health Check</h3>
+      <div id="readiness-list" class="readiness-grid"></div>
+
+      <h3 class="panel-subtitle">Optional Cloud AI (Groq, Gemini, OpenAI, NVIDIA)</h3>
+      <p class="muted">Off by default. Enable on slower PCs for faster moment scoring, hooks, and Hinglish titles. Only clip transcript text is sent.</p>
+      <div class="controls">
+        <label class="check"><input id="llm-enabled" type="checkbox"> Enable Cloud AI</label>
+        <label>Base URL<input id="llm-url" type="url" placeholder="https://api.groq.com/openai/v1"></label>
+        <label>Model<input id="llm-model" type="text" placeholder="llama-3.3-70b-versatile"></label>
+        <label>API Key<input id="llm-key" type="password" placeholder="Paste key (stored locally)"></label>
+      </div>
+      <div class="controls">
+        <button class="primary" id="llm-save" type="button">Save AI Settings</button>
+        <button class="secondary" id="llm-test" type="button">Test Connection</button>
+        <button class="secondary" id="llm-forget" type="button">Forget Key</button>
+        <span class="muted" id="llm-status"></span>
+      </div>
+
+      <h3 class="panel-subtitle">Automation (Watch Folder, Webhook &amp; Words to Avoid)</h3>
+      <div class="controls">
+        <label class="check"><input id="auto-watch-on" type="checkbox"> Enable Watch Folder</label>
+        <label>Watch Folder<input id="auto-watch-folder" type="text" placeholder="C:\Users\...\Recordings"></label>
+        <label>Webhook URL<input id="auto-webhook" type="url" placeholder="https://discord.com/api/webhooks/..."></label>
+        <label>Words to Avoid (comma separated)<input id="auto-banned" type="text" placeholder="sponsor, copyright, leak"></label>
+      </div>
+      <div class="controls">
+        <button class="primary" id="auto-save" type="button">Save Automation</button>
+        <span class="muted" id="auto-status"></span>
       </div>
     </section>
 
     <!-- SAVED EDIT PANEL -->
     <section class="panel" id="saved-edit" hidden>
       <div class="tool-back-bar">
-        <button type="button" class="tool-back-btn" data-back="library">← Return to My Clips</button>
+        <button type="button" class="tool-back-btn" data-back="library">Return to My Clips</button>
       </div>
       <h2>Edit saved clips</h2>
-      <h3 style="margin-top:18px">Speaker position &amp; shape · 11 layouts</h3>
+      <h3 style="margin-top:18px">Speaker position &amp; shape: 11 layouts</h3>
       <div id="edit-layouts" class="layout-grid"></div>
       <label>Speaker size<input id="edit-top" type="range" min="20" max="50" value="32"></label>
       <p class="muted">Reuse saved video, selected moments and subtitle timings. Only the final MP4 is re-exported. To trim shorter, adjust Start / End above.</p>
@@ -845,14 +916,41 @@
         <p id="detail">Your exports stay on this computer and appear in My clips.</p>
       </div>
       <div class="export-actions">
-        <button class="secondary timeline-btn" id="export-timeline" type="button" title="Export multi-track timeline to DaVinci Resolve or Adobe Premiere">🎬 Export DaVinci / Premiere XML</button>
+        <button class="secondary timeline-btn" id="export-timeline" type="button" title="Export multi-track timeline to DaVinci Resolve or Adobe Premiere">Export DaVinci / Premiere XML</button>
         <button id="batch">Export highlights</button>
-        <button class="primary" id="export">Export clip ↗</button>
-        <a id="download" class="download" hidden download="saffronclipper-clip.mp4">↓ Download MP4</a>
-        <a id="srt" hidden>↓ Subtitles SRT</a>
-        <a id="vtt" hidden>↓ WebVTT</a>
+        <button class="primary" id="export">Export clip</button>
+        <a id="download" class="download" hidden download="saffronclipper-clip.mp4">Download MP4</a>
+        <a id="srt" hidden>Subtitles SRT</a>
+        <a id="vtt" hidden>WebVTT</a>
       </div>
     </section>
+  </section>
+
+  <!-- YOUTUBE GAMING FEED VIEW -->
+  <section id="youtube-feed-view" hidden>
+    <div class="library-heading">
+      <h2>Gaming Feed</h2>
+      <div class="controls">
+        <label>Filter
+          <select id="youtube-scope">
+            <option value="all">All gaming channels</option>
+            <option value="saved">My saved creators</option>
+          </select>
+        </label>
+        <label>Sort by
+          <select id="youtube-sort">
+            <option value="latest">Newest first</option>
+            <option value="popular">Views per day</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <p class="muted" id="youtube-refresh-note">Live streams and recent replays from top gaming creators and your saved channels.</p>
+    <div class="muted" id="youtube-feed-status"></div>
+    <h3 class="panel-subtitle">Live Right Now</h3>
+    <div id="youtube-live" class="youtube-grid"></div>
+    <h3 class="panel-subtitle">Recent Uploads &amp; Replays</h3>
+    <div id="youtube-videos" class="youtube-grid"></div>
   </section>
 
   <!-- LIBRARY VIEW -->
@@ -866,15 +964,16 @@
   </section>
 
   <footer>
-    SAFFRON CLIPPER STUDIO · Built by Krish 
+    Saffron Clipper Studio, built by Krish 
     <span>High-Performance 9:16 Re-framing &amp; Kinetic Captioning Engine</span>
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261122-v5"></script>
-<script src="/assets/extras.js?v=20261122-v5"></script>
-<script src="/assets/transcripts.js?v=20261122-v5"></script>
-<script src="/assets/vision.js?v=20261122-v5"></script>
-<script src="/assets/report.js?v=20261122-v5"></script>
+<script src="/assets/app.js?v=20261125-h1"></script>
+<script src="/assets/extras.js?v=20261125-h1"></script>
+<script src="/assets/transcripts.js?v=20261125-h1"></script>
+<script src="/assets/vision.js?v=20261125-h1"></script>
+<script src="/assets/youtube-feed.js?v=20261125-h1"></script>
+<script src="/assets/report.js?v=20261125-h1"></script>
 </body>
 </html>

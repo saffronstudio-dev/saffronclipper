@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),v=$('video'),c=$('source'),ctx=c.getContext('2d'),pc=$('preview').getContext('2d');
-let id=null,still=null,sourceW=0,sourceH=0,sourceDuration=0,mode='cam',layout='stack',style='gta',drag=null,highlights=[],words=null,wordRange='',pendingImport=null,importToken=0,selectedTime=0;
+let id=null,still=null,sourceW=0,sourceH=0,sourceDuration=0,mode='cam',layout='stack',style='saffron',drag=null,highlights=[],words=null,wordRange='',pendingImport=null,importToken=0,selectedTime=0;
 let rectEdited=false,layoutClicked=false,layoutSpecs={},editingClip=null,layoutLoadSerial=0,savedRange=null;
 let rect={cam:{x:0,y:0,w:.25,h:.3},game:{x:.25,y:0,w:.75,h:1}};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -81,7 +81,7 @@ function ratingMessage(result){return 'Saved · '+result.ratings+' different mom
 function appendVisualReview(parent,review){if(!review?.frames?.length)return;const details=document.createElement('details'),title=document.createElement('summary');title.textContent='AI frame observations';details.append(title);const grid=document.createElement('div');grid.className='vision-grid';review.frames.forEach((frame,index)=>{const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');image.loading='lazy';if(/^\/vision\/frame\/[a-f0-9]{64}\/[012]$/.test(frame.image||''))image.src=frame.image;image.alt='Scene sample '+(index+1);caption.textContent=frame.description;figure.append(image,caption);grid.append(figure);});details.append(grid);parent.append(details);}
 function lazyVideo(v){if(lazyObserver){v.preload='none';lazyObserver.observe(v);}else v.preload='metadata';}
 async function refreshLibrary(){const clips=await request('/library');$('library-count').textContent=clips.length;const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src='/media/'+clip.id;video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.className='card-btn btn-mp4';download.href='/media/'+clip.id;download.download='saffronclipper-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.className='card-btn btn-srt';sub.href='/text/'+clip.id+'/srt';sub.textContent='↓ SRT';links.append(sub);}const edit=document.createElement('button');edit.className='card-btn btn-edit';edit.type='button';edit.textContent='✏ Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);const del=document.createElement('button');del.className='card-btn btn-del delete-clip-btn';del.type='button';del.textContent='🗑 Delete';del.title='Delete this clip from disk';del.onclick=async()=>{if(!confirm('Are you sure you want to delete this clip?'))return;try{await request('/library/delete',{id:clip.id});await refreshLibrary();status('Clip deleted.');}catch(e){status('Delete failed: '+e.message);}};links.append(del);card.append(video,title,meta,links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{switchSpaView(b.dataset.view === 'library' ? 'library' : (typeof activeSpaWizardStep !== 'undefined' ? activeSpaWizardStep : 'step-import'));});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const v=b.dataset.view;switchSpaView(v==='library'?'library':v==='youtube'?'youtube':v==='creators'?'creators-panel':(typeof activeSpaWizardStep!=='undefined'?activeSpaWizardStep:'step-import'));});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
 request('/highlights').then(showHighlights).catch(e=>status(e.message));refreshLibrary().catch(e=>status(e.message));
 
 $('make').onclick=async()=>{const url=$('url').value.trim();if(!url&&!id){status('Paste a video link or upload a file first.');return;}
@@ -103,7 +103,7 @@ $('make').onclick=async()=>{const url=$('url').value.trim();if(!url&&!id){status
    }
    $('make-status').textContent=(s.stage||s.status)+' · '+pctVal+'%';
    (s.clips||[]).forEach(c=>{if(shown.has(c.file))return;shown.add(c.file);const d=document.createElement('div');d.className='mk';d.dataset.file=c.file;
-    if(c.error){d.textContent='Failed: '+c.error.slice(0,120);}else{const vid=document.createElement('video');vid.src='/media/'+c.file;vid.controls=true;vid.preload='metadata';const t=document.createElement('b');t.textContent=c.title;const m=document.createElement('small');m.textContent=Math.round(c.start)+'–'+Math.round(c.end)+'s · score '+c.score+(c.hook?' · "'+c.hook+'"':'');const a=document.createElement('a');a.href='/media/'+c.file;a.download='saffronclipper-'+c.file+'.mp4';a.textContent='Download MP4';const rs=document.createElement('small');rs.textContent=c.reason||'';const vb=document.createElement('div');vb.className='viral';const ax=c.axes||{};const fmt=v=>v==null?'–':v;vb.title='Viral score is a heuristic: loudness, shouting, what is said, on-screen action and a local AI read. Your star ratings tune it.';vb.innerHTML='<b>🔥 Viral '+(c.viral??'–')+'</b><span>Energy '+fmt(ax.energy)+'</span><span>Action '+fmt(ax.action)+'</span><span>Words '+fmt(ax.words)+'</span><span>AI '+fmt(ax.ai)+'</span>';const stars=document.createElement('div');stars.className='stars';stars.title='Rate this clip: it teaches SaffronClipper what a good clip is';
+    if(c.error){d.textContent='Failed: '+c.error.slice(0,120);}else{const vid=document.createElement('video');vid.src='/media/'+c.file;vid.controls=true;vid.preload='metadata';const t=document.createElement('b');t.textContent=c.title;const m=document.createElement('small');m.textContent=Math.round(c.start)+'–'+Math.round(c.end)+'s · score '+c.score+(c.hook?' · "'+c.hook+'"':'');const a=document.createElement('a');a.href='/media/'+c.file;a.download='saffronclipper-'+c.file+'.mp4';a.textContent='Download MP4';const rs=document.createElement('small');rs.textContent=c.reason||'';const vb=document.createElement('div');vb.className='viral';const ax=c.axes||{};const fmt=v=>v==null?'–':v;const p=c.parts||{};const pSum=(p.hook!=null&&p.engagement!=null&&p.value!=null&&p.shareability!=null)?(p.hook+p.engagement+p.value+p.shareability):null;vb.title='Viral score breakdown: Hook, Engagement, Value, Shareability';vb.innerHTML='<b>Viral '+(pSum??c.viral??'–')+'</b>'+(pSum!=null?`<span>Hook ${p.hook}</span><span>Eng ${p.engagement}</span><span>Val ${p.value}</span><span>Share ${p.shareability}</span>`:`<span>Energy ${fmt(ax.energy)}</span><span>Action ${fmt(ax.action)}</span><span>Words ${fmt(ax.words)}</span><span>AI ${fmt(ax.ai)}</span>`)+(c.flags&&c.flags.length?'<span class="flag-warn">Check before posting</span>':(c.review_reason?'<span class="flag-review">Review first</span>':'<span class="flag-ready">Ready to post</span>'));const stars=document.createElement('div');stars.className='stars';stars.title='Rate this clip: it teaches SaffronClipper what a good clip is';
     for(let n=1;n<=5;n++){const sb=document.createElement('button');sb.textContent='★';sb.setAttribute('aria-label','Rate '+n+' star'+(n===1?'':'s'));sb.onclick=async()=>{try{const r=await request('/feedback',{file:c.file,rating:n});[...stars.children].forEach((x,i)=>x.classList.toggle('on',i<n));fb.textContent=ratingMessage(r);}catch(e){fb.textContent=e.message;}};stars.append(sb);}
     const fb=document.createElement('small');fb.className='fb';fb.textContent='Rate this clip ↑';const edit=document.createElement('button');edit.textContent='Edit clip';edit.onclick=()=>openSavedClip(d.dataset.file).catch(e=>status(e.message));d.append(vid,t,vb,m,rs,a,edit,stars,fb);}
     appendVisualReview(d,c.visual_review);$('make-grid').append(d);});
@@ -472,7 +472,8 @@ document.querySelectorAll('#brand-tagline .badge-step').forEach(step => {
 // ==========================================================================
 
 const SPA_WIZARD_STEPS = ['step-import', 'step-format', 'step-crop', 'step-captions', 'style-panel'];
-const SPA_ALL_PANELS = ['step-import', 'queue-panel', 'ai-panel', 'creators-panel', 'live-panel', 'step-format', 'step-crop', 'step-captions', 'style-panel', 'saved-edit'];
+const SPA_ALL_PANELS = ['step-import', 'queue-panel', 'ai-panel', 'creators-panel', 'live-panel', 'settings-panel', 'step-format', 'step-crop', 'step-captions', 'style-panel', 'saved-edit'];
+window.showLiveControls = () => switchSpaView('live-panel');
 
 // Canvas redraw helpers (aliased to paint() RAF engine)
 const drawSource = () => { if (typeof paint === 'function') paint(); };
@@ -486,8 +487,10 @@ function switchSpaView(targetId) {
 
   const editorView = document.getElementById('editor-view');
   const libraryView = document.getElementById('library-view');
+  const youtubeView = document.getElementById('youtube-feed-view');
   const editorNav = document.querySelector('[data-view="editor"]');
   const libraryNav = document.querySelector('[data-view="library"]');
+  const youtubeNav = document.querySelector('[data-view="youtube"]');
 
   // Handle action triggers
   if (targetId === 'make') {
@@ -503,8 +506,10 @@ function switchSpaView(targetId) {
     if (editorView && editorView.hidden) {
       editorView.hidden = false;
       if (libraryView) libraryView.hidden = true;
+      if (youtubeView) youtubeView.hidden = true;
       if (editorNav) editorNav.classList.add('active');
       if (libraryNav) libraryNav.classList.remove('active');
+      if (youtubeNav) youtubeNav.classList.remove('active');
     }
     const tlBtn = document.getElementById('export-timeline');
     if (tlBtn) {
@@ -517,11 +522,26 @@ function switchSpaView(targetId) {
     if (editorView && editorView.hidden) {
       editorView.hidden = false;
       if (libraryView) libraryView.hidden = true;
+      if (youtubeView) youtubeView.hidden = true;
       if (editorNav) editorNav.classList.add('active');
       if (libraryNav) libraryNav.classList.remove('active');
+      if (youtubeNav) youtubeNav.classList.remove('active');
     }
     const expBar = document.getElementById('export-bar');
     if (expBar && typeof highlightPanel === 'function') highlightPanel(expBar);
+    return;
+  }
+
+  // Handle YouTube Gaming Feed View
+  if (targetId === 'youtube' || targetId === 'youtube-feed-view') {
+    if (editorView) editorView.hidden = true;
+    if (libraryView) libraryView.hidden = true;
+    if (youtubeView) youtubeView.hidden = false;
+    if (editorNav) editorNav.classList.remove('active');
+    if (libraryNav) libraryNav.classList.remove('active');
+    if (youtubeNav) youtubeNav.classList.add('active');
+    document.querySelectorAll('[data-jump]').forEach(b => b.classList.remove('active'));
+    window.scrollTo({ top: 0, behavior: 'instant' });
     return;
   }
 
@@ -529,8 +549,10 @@ function switchSpaView(targetId) {
   if (targetId === 'library' || targetId === 'library-view') {
     if (editorView) editorView.hidden = true;
     if (libraryView) libraryView.hidden = false;
+    if (youtubeView) youtubeView.hidden = true;
     if (editorNav) editorNav.classList.remove('active');
     if (libraryNav) libraryNav.classList.add('active');
+    if (youtubeNav) youtubeNav.classList.remove('active');
     document.querySelectorAll('[data-jump]').forEach(b => b.classList.remove('active'));
     if (typeof refreshLibrary === 'function') refreshLibrary().catch(e => { if (typeof status === 'function') status(e.message); });
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -540,8 +562,10 @@ function switchSpaView(targetId) {
   // Handle Editor View
   if (editorView) editorView.hidden = false;
   if (libraryView) libraryView.hidden = true;
+  if (youtubeView) youtubeView.hidden = true;
   if (editorNav) editorNav.classList.add('active');
   if (libraryNav) libraryNav.classList.remove('active');
+  if (youtubeNav) youtubeNav.classList.remove('active');
 
   const targetEl = document.getElementById(targetId);
   if (!targetEl) return;
@@ -653,3 +677,138 @@ document.addEventListener('click', (e) => {
   }
 });
 
+
+
+// --- Cloud AI, Automation, System Readiness & Your Words Glossary ---
+(function initProSettings() {
+  async function loadReadiness() {
+    const host = $('readiness-list');
+    if (!host) return;
+    try {
+      const r = await request('/readiness');
+      host.replaceChildren();
+      (r.items || []).forEach(it => {
+        const chip = document.createElement('div');
+        chip.className = 'readiness-item ' + (it.ok ? 'ok' : 'warn');
+        chip.innerHTML = `<strong>${it.label}</strong><span>${it.detail || ''}</span>`;
+        if (!it.ok && it.key === 'ffmpeg') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'secondary';
+          btn.textContent = 'Install FFmpeg';
+          btn.onclick = async () => {
+            btn.disabled = true;
+            btn.textContent = 'Installing...';
+            try { await request('/readiness/fix', { key: 'ffmpeg' }); await loadReadiness(); }
+            catch (e) { status(e.message); btn.disabled = false; btn.textContent = 'Install FFmpeg'; }
+          };
+          chip.append(btn);
+        }
+        host.append(chip);
+      });
+    } catch (e) {}
+  }
+
+  async function loadLlmSettings() {
+    if (!$('llm-enabled')) return;
+    try {
+      const s = await request('/llm/settings');
+      $('llm-enabled').checked = !!s.enabled;
+      if ($('llm-url')) $('llm-url').value = s.base_url || '';
+      if ($('llm-model')) $('llm-model').value = s.model || '';
+      if ($('llm-status')) $('llm-status').textContent = s.has_key ? 'API key saved' : 'No API key saved';
+    } catch (e) {}
+  }
+
+  if ($('llm-save')) {
+    $('llm-save').onclick = async () => {
+      try {
+        await request('/llm/settings', {
+          enabled: $('llm-enabled').checked,
+          base_url: $('llm-url').value.trim(),
+          model: $('llm-model').value.trim(),
+          api_key: $('llm-key').value.trim()
+        });
+        $('llm-key').value = '';
+        if ($('llm-status')) $('llm-status').textContent = 'Saved';
+        loadReadiness();
+      } catch (e) { if ($('llm-status')) $('llm-status').textContent = e.message; }
+    };
+  }
+  if ($('llm-test')) {
+    $('llm-test').onclick = async () => {
+      if ($('llm-status')) $('llm-status').textContent = 'Testing...';
+      try {
+        const r = await request('/llm/test', {});
+        if ($('llm-status')) $('llm-status').textContent = r.ok ? ('Connected: ' + (r.model || 'OK')) : (r.error || 'Failed');
+      } catch (e) { if ($('llm-status')) $('llm-status').textContent = e.message; }
+    };
+  }
+  if ($('llm-forget')) {
+    $('llm-forget').onclick = async () => {
+      try { await request('/llm/forget-key', {}); loadLlmSettings(); } catch (e) {}
+    };
+  }
+
+  async function loadAutomation() {
+    if (!$('auto-watch-folder')) return;
+    try {
+      const s = await request('/automation');
+      if ($('auto-watch-on')) $('auto-watch-on').checked = !!s.watch_on;
+      $('auto-watch-folder').value = s.watch_folder || '';
+      if ($('auto-webhook')) $('auto-webhook').value = s.webhook_url || '';
+      if ($('auto-banned')) $('auto-banned').value = (s.banned || []).join(', ');
+    } catch (e) { if ($('auto-status')) $('auto-status').textContent = e.message; }
+  }
+  if ($('auto-save')) {
+    $('auto-save').onclick = async () => {
+      try {
+        await request('/automation', {
+          watch_on: $('auto-watch-on') ? $('auto-watch-on').checked : false,
+          watch_folder: $('auto-watch-folder').value.trim(),
+          webhook_url: $('auto-webhook').value.trim(),
+          banned: $('auto-banned').value.split(',').map(x => x.trim()).filter(Boolean)
+        });
+        if ($('auto-status')) $('auto-status').textContent = 'Automation settings saved';
+      } catch (e) { if ($('auto-status')) $('auto-status').textContent = e.message; }
+    };
+  }
+
+  async function loadGlossary() {
+    const list = $('glossary-list');
+    if (!list) return;
+    try {
+      const d = await request('/glossary');
+      list.replaceChildren();
+      (d.words || []).forEach(entry => {
+        const wrong = entry.from, right = entry.to;
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = wrong + ' -> ' + right + ' ×';
+        chip.title = 'Click to remove';
+        chip.onclick = async () => {
+          await request('/glossary/remove', { from: wrong });
+          loadGlossary();
+        };
+        list.append(chip);
+      });
+    } catch (e) { status(e.message); }
+  }
+  if ($('glossary-add')) {
+    $('glossary-add').onclick = async () => {
+      const w = $('glossary-wrong').value.trim(), r = $('glossary-right').value.trim();
+      if (!w || !r) return;
+      try {
+        await request('/glossary', { from: w, to: r });
+        $('glossary-wrong').value = '';
+        $('glossary-right').value = '';
+        loadGlossary();
+      } catch (e) { status(e.message); }
+    };
+  }
+
+  loadReadiness();
+  loadLlmSettings();
+  loadAutomation();
+  loadGlossary();
+})();

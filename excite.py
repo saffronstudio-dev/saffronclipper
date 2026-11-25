@@ -7,16 +7,31 @@ re-weights the *feature* (how much a clip's exclamations matter), not the words.
 import re
 import numpy as np
 
-# (regex, weight). Roman + Devanagari. Panic / hype / violence / chase / disbelief / pain / clutch.
+# (regex, weight). Roman + Devanagari. Panic / hype / violence / chase / disbelief / pain.
 _LEX = [
     (r"oh my (god|gosh)|omg|oh shit|holy (shit|crap|fuck|hell)?|no way|what the (fuck|f|hell)|wtf|oh no+|nooo+|oh fuck|oh god", 3),
-    (r"let'?s go+|lets go+|insane|crazy|bruh|yooo+|yoo+|ayo|bro+\b|dude|sheesh|goat|clip (it|that)|clutch|headshot|ace|pog|poggers", 2),
+    (r"let'?s go+|lets go+|insane|crazy|bruh|yooo+|yoo+|ayo|bro+\b|dude|sheesh|goat|clip (it|that)", 2),
     (r"run|run run|go go|get out|watch out|behind you|help|police|cops?|chase|chasing|wanted|swat|shoot|shot|shooting|gun|kill|killed|dead|die|dying|dies", 2),
     (r"boom|explo\w*|blast|blow|crash\w*|fire|burn\w*|bomb|grenade|rocket|jump|flip\w*|fall\w*|drop\w*|ahh+|aaa+h*|scream\w*", 2),
-    (r"are+ yaar|arre+|are bhai|oye+|abe+|bhaag\w*|bhago|bachao|pulis|police wale|maar\w*|gaya|goli\w*|dhamaka|uff+|oh teri|kya baat|zabardast|pagal|mast|jhakaas|hat\s*teri|bawaal|tabahi|khatam|op bolte|shandar|toofan|aag laga di|scam", 2),
-    (r"अरे+|भागो|भाग|बचाओ|पुलिस|मार|मर गया|गोली|धमाका|ब्लास्ट|पागल|उफ़|ओए|यार|बवाल|तबाही|खत्म|शानदार|तूफान|आग लगा दी", 2),
+    (r"are+ yaar|arre+|are bhai|oye+|abe+|bhaag\w*|bhago|bachao|pulis|police wale|maar\w*|gaya|goli\w*|dhamaka|uff+|oh teri|kya baat|zabardast|pagal|mast|jhakaas|hat\s*teri", 2),
+    (r"अरे+|भागो|भाग|बचाओ|पुलिस|मार|मर गया|गोली|धमाका|ब्लास्ट|पागल|उफ़|ओए|यार", 2),
 ]
+# 7A: game events said out loud (or read by the streamer): GTA, battle royale, shooters. Strong cues for a clip.
+GAME_EVENTS = [
+    (r"wasted|busted|mission (passed|failed|complete)|wanted level|(five|5|six|6) stars?|cops? (are )?coming|heist|bank robbery|getaway", 3),
+    (r"headshot|head shot|one tap|ace|clutch|(1|one) (v|vs) (\d|one|two|three|four)|squad wipe|wiped|knocked|eliminated|victory royale|chicken dinner|booyah|winner winner", 3),
+    (r"double kill|triple kill|quadra kill|penta kill|multi kill|killstreak|kill streak|last (one|man|zone)|final circle|zone", 2),
+    (r"वांटेड|बस्टेड|वेस्टेड|मिशन|हेडशॉट|बूयाह|क्लच", 3),
+]
+_LEX = _LEX + GAME_EVENTS
 _RX = [(re.compile(p, re.I), w) for p, w in _LEX]
+_EVENT_RX = re.compile('|'.join(p for p, _ in GAME_EVENTS), re.I)
+
+
+def game_events(words):
+    """Game event phrases spoken in a clip (for the reason line and the game-aware hook)."""
+    text = ' '.join(str(w.get('text', '')) for w in words or [])
+    return sorted({m.group(0).lower() for m in _EVENT_RX.finditer(text)})[:5]
 # short interjections: weak on their own (1 point), strong when repeated or combined ("oh oh what the holy")
 _WEAK = {'oh', 'ooh', 'whoa', 'woah', 'wow', 'yo', 'holy', 'damn', 'dang', 'ugh', 'aah', 'ahh', 'ah', 'bro', 'brother', 'nah', 'what', 'no', 'wait', 'stop', 'yes', 'yeah',
          'arre', 'are', 'abe', 'oye', 'uff', 'अरे', 'ओए', 'उफ़', 'वाह', 'नहीं'}
