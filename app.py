@@ -182,14 +182,21 @@ async def voiceover_generate(b:dict):
   except Exception:
    pass
 
- voice=custom_voice if custom_voice else edge_voice_map.get(preset,default_edge)
+ _TTS_ACRONYMS={'GTA','BGMI','PUBG','COD','FPS','AI','OP','PC','TV','YT','VIP','GG','AFK','NPC','DLC','IRL','HUD','MVP'}
+ text=re.sub(r'\b[A-Z]{2,}\b',lambda m:m.group(0) if m.group(0) in _TTS_ACRONYMS else m.group(0).lower(),text)
+ has_devanagari=bool(re.search(r'[\u0900-\u097f]',text))
+ if not is_american and not is_indian_eng and not has_devanagari:
+  default_edge='en-IN-NeerjaNeural' if is_female else 'en-IN-PrabhatNeural'
+  voice=custom_voice if custom_voice else default_edge
+ else:
+  voice=custom_voice if custom_voice else edge_voice_map.get(preset,default_edge)
  rate=str(b.get('rate','+0%'))
  pitch=str(b.get('pitch','+0Hz'))
  voices_to_try=[voice]
  if is_american:
   fallbacks=['en-US-AvaNeural','en-US-JennyNeural','en-US-EmmaNeural'] if is_female else ['en-US-ChristopherNeural','en-US-BrianNeural','en-US-GuyNeural']
- elif is_indian_eng:
-  fallbacks=['en-IN-PrabhatNeural','en-IN-NeerjaNeural']
+ elif is_indian_eng or (not is_american and not has_devanagari):
+  fallbacks=['en-IN-NeerjaNeural','en-IN-PrabhatNeural'] if is_female else ['en-IN-PrabhatNeural','en-IN-NeerjaNeural']
  else:
   fallbacks=['hi-IN-SwaraNeural','hi-IN-MadhurNeural']
  for fb in fallbacks:
