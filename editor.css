@@ -18,7 +18,7 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
 
 #clip-editor-view {
   display: grid;
-  grid-template-columns: minmax(175px, 200px) minmax(0, 1fr) minmax(270px, 315px);
+  grid-template-columns: minmax(175px, 200px) minmax(0, 1fr) minmax(280px, 340px);
   grid-template-areas:
     "title title title"
     "list tools preview"
@@ -150,11 +150,11 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
 .ed-center {
   grid-area: preview;
   position: relative;
-  padding: 12px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .ed-side {
@@ -171,8 +171,8 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
 .ed-stage {
   position: relative;
   aspect-ratio: 9 / 16;
-  max-height: calc(100vh - 335px);
-  min-height: 220px;
+  max-height: calc(100vh - 285px);
+  min-height: 250px;
   margin: 0 auto;
   background: var(--ink-void);
   border-radius: var(--radius-lg);
