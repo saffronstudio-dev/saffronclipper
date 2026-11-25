@@ -77,11 +77,13 @@ def attach(app,DATA,state,probe):
                     cached=DATA/(f.name.split('.')[0]+'.mp4')
                     if cached.exists():probe(cached);return cached.stem,cached
             except (OSError,ValueError,subprocess.SubprocessError):pass
+        meta_info={}
         if not window:
             state.get(job,{}).update(stage='Checking video length…',message='Checking video length…')
             # Never pull a whole very long video: ask for the part instead.
             with ytdl.YDL({'quiet':True,'no_warnings':True,'skip_download':True,'socket_timeout':12,'retries':1,'noplaylist':True}) as y:info=y.extract_info(url,download=False)
-            if float(info.get('duration') or 0)>LONG_SECONDS:raise TooLong(float(info['duration']),info.get('title',''))
+            meta_info=info or {}
+            if float(meta_info.get('duration') or 0)>LONG_SECONDS:raise TooLong(float(meta_info['duration']),meta_info.get('title',''))
         directory=DATA/job;directory.mkdir(exist_ok=True)
         target=DATA/(job+'.mp4')
         def progress(event):
@@ -115,7 +117,9 @@ def attach(app,DATA,state,probe):
                     state[job].update(message=msg,stage=msg)
         threading.Thread(target=watchdog,daemon=True).start()
         try:
-            with ytdl.YDL(options) as downloader:downloader.download([url])
+            with ytdl.YDL(options) as downloader:
+                dl_info=downloader.extract_info(url,download=True)
+                if isinstance(dl_info,dict) and not meta_info:meta_info=dl_info
         finally:beat['on']=False
         src=next((p for p in directory.iterdir() if p.suffix in ('.mp4','.mkv','.webm')),None)
         if src is None:raise RuntimeError('Download produced no playable file. Upload the original MP4 instead.')
@@ -128,7 +132,12 @@ def attach(app,DATA,state,probe):
                 result=subprocess.run(['ffmpeg','-y','-v','error','-i',str(src),'-c:v','libx264','-preset','fast','-crf','22','-c:a','aac','-movflags','+faststart',str(target)],capture_output=True,text=True,timeout=3600)
                 if result.returncode:raise RuntimeError(result.stderr[-500:])
         probe(target)
-        (DATA/(job+'.request.json')).write_text(json.dumps({'url':url,'height':height,'window':list(window) if window else None}),encoding='utf-8')
+        (DATA/(job+'.request.json')).write_text(json.dumps({
+            'url':url,'height':height,'window':list(window) if window else None,
+            'channel':str(meta_info.get('channel') or meta_info.get('uploader') or ''),
+            'title':str(meta_info.get('title') or ''),
+            'created':time.time()
+        }),encoding='utf-8')
         return job,target
 
     def new_source(body):
@@ -187,8 +196,15 @@ def attach(app,DATA,state,probe):
                 state[job].update(source_id=source_id,stage='Scanning movement and audio locally',progress=.3)
                 def report(seconds):state[job].update(progress=min(.95,.3+.65*seconds/max(meta['duration'],1)),stage=f'Scanning movement + audio: {int(seconds)} / {int(meta["duration"])} seconds')
                 clips,engine=smart.find(p,meta['duration'],count,length,lambda f,m:state[job].update(progress=f,stage=m),b_lang,DATA,float(body.get('min_len',length*.5)))
-                save(job,{'id':job,'status':'done','stage':'Candidates ready','progress':1,'source_id':source_id,'source':{'url':url},
-                          'title':'Imported video' if url else 'Uploaded video','clips':clips,'engine':engine,
+                req_meta={}
+                try:
+                    rp=DATA/(source_id+'.request.json')
+                    if rp.exists():req_meta=json.loads(rp.read_text(encoding='utf-8'))
+                except (OSError,ValueError):pass
+                save(job,{'id':job,'status':'done','stage':'Candidates ready','progress':1,'source_id':source_id,'source':{'url':url or req_meta.get('url','')},
+                          'channel':req_meta.get('channel',''),
+                          'title':req_meta.get('title') or ('Imported video' if url else 'Uploaded video'),
+                          'created':time.time(),'clips':clips,'engine':engine,
                           'elapsed_seconds':round(time.monotonic()-began,2),'meta':meta})
             except Exception as error:save(job,{'id':job,'status':'error','error':str(error)[-700:]})
         threading.Thread(target=work,daemon=True).start();return {'job':job}
@@ -199,7 +215,26 @@ def attach(app,DATA,state,probe):
         return state[job]
 
     @app.get('/highlights')
-    def highlights():return [dict(record,job=record['id']) for record in list(state.values()) if record.get('status')=='done' and record.get('clips')]
+    def highlights():
+        out=[]
+        for record in list(state.values()):
+            if record.get('status')!='done' or not record.get('clips'):continue
+            item=dict(record,job=record['id'])
+            sid=item.get('source_id','')
+            if sid and (not item.get('channel') or item.get('title') in (None,'','Imported video','Uploaded video')):
+                try:
+                    rp=DATA/(sid+'.request.json')
+                    if rp.exists():
+                        rm=json.loads(rp.read_text(encoding='utf-8'))
+                        if rm.get('channel') and not item.get('channel'):item['channel']=rm['channel']
+                        if rm.get('title') and item.get('title') in (None,'','Imported video','Uploaded video'):item['title']=rm['title']
+                except (OSError,ValueError):pass
+            if not item.get('created'):
+                try:item['created']=(DATA/(record['id']+'.state.json')).stat().st_mtime
+                except OSError:item['created']=time.time()
+            out.append(item)
+        out.sort(key=lambda r:float(r.get('created') or 0),reverse=True)
+        return out
 
     @app.post('/highlight-source')
     def highlight_source(body:dict):

@@ -1860,6 +1860,8 @@ output {
   max-width: 100%;
   height: auto;
   display: block;
+  touch-action: none;
+  cursor: crosshair;
 }
 
 #empty-source {
@@ -1940,6 +1942,8 @@ output {
   border: 2px solid var(--blue-border-bright);
   box-shadow: 0 12px 32px var(--t-rgba-67);
   margin: 12px 0 8px;
+  touch-action: none;
+  cursor: grab;
 }
 
 /* Early preview frames row */
