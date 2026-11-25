@@ -742,6 +742,28 @@ def start_live(target,opts,creator=None,before=24,after=14):
   if opts.get(k) not in (None,''):sess.opts[k]=opts[k]
  LIVE[sess.id]=sess;sess.start();return sess.id
 
+@app.post('/live/preview')
+def live_preview(b:dict):
+ import live_session, yt_dlp
+ try:target=live_session.parse_target(str(b.get('url','')))
+ except ValueError as e:raise HTTPException(400,str(e))
+ stream_url=target.url if hasattr(target,'url') else str(b.get('url','')).strip()
+ title=''
+ try:
+  with yt_dlp.YoutubeDL({'quiet':True,'no_warnings':True,'format':'best[height<=720]/best','socket_timeout':10}) as y:
+   info=y.extract_info(stream_url,download=False)
+   media_url=info.get('url') or ''
+   title=str(info.get('title') or '')
+ except Exception as e:raise HTTPException(400,'Could not read live stream: '+str(e)[:120])
+ if not media_url:raise HTTPException(400,'Live stream video URL unavailable right now.')
+ aid=uuid.uuid4().hex
+ asset_dir=DATA/'assets';asset_dir.mkdir(parents=True,exist_ok=True)
+ out_jpg=asset_dir/(f'live_{aid}.jpg')
+ res=subprocess.run(['ffmpeg','-y','-v','error','-i',media_url,'-frames:v','1','-q:v','3',str(out_jpg)],capture_output=True,text=True,timeout=18)
+ if res.returncode or not out_jpg.exists():raise HTTPException(400,'Could not capture a live frame yet.')
+ p=probe(out_jpg)
+ return {'url':f'/media/assets/live_{aid}.jpg','w':p['w'],'h':p['h'],'title':title}
+
 @app.post('/live/start')
 def live_start(b:dict):
  import live_session

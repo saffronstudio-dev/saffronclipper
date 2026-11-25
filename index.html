@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Saffron Clipper is a local-first AI video clipper that turns long streams and videos into captioned 9:16 shorts with facecam tracking and voiceovers.">
   <title>Saffron Clipper - AI 9:16 Video Engine by Krish</title>
-  <link rel="stylesheet" href="/assets/style.css?v=20261125-h5">
+  <link rel="stylesheet" href="/assets/style.css?v=20261125-h6">
   <link rel="stylesheet" href="/assets/youtube-feed.css?v=20261125-h3">
   <link rel="stylesheet" href="/assets/editor.css?v=20261125-h8">
 </head>
@@ -284,6 +284,23 @@
         </div>
       </div>
       <div id="frames" class="frames"></div>
+      <div id="quick-crop-box" class="quick-crop-box" hidden>
+        <div class="quick-crop-head">
+          <div class="toolbar">
+            <button type="button" class="active" data-cropmode="cam">Facecam area</button>
+            <button type="button" data-cropmode="game">Gameplay area</button>
+            <button type="button" data-qlayout="stack">Split</button>
+            <button type="button" data-qlayout="circle">Circle</button>
+            <button type="button" data-qlayout="blur">Blurred</button>
+            <button type="button" data-qlayout="fill">Fill</button>
+          </div>
+          <span class="pill" id="quick-format-badge">16:9</span>
+        </div>
+        <div class="quick-crop-grid">
+          <canvas id="quick-source" width="960" height="540" aria-label="Quick native format crop canvas"></canvas>
+          <canvas id="quick-preview" width="270" height="480" aria-label="Quick 9:16 preview"></canvas>
+        </div>
+      </div>
       <label class="toggle" style="margin-top:12px"><input id="auto-analyze" type="checkbox" checked> Find highlights automatically when the source is ready</label>
       <div class="wizard-flow-actions">
         <span class="muted">Workflow Step 1 of 5</span>
@@ -371,7 +388,21 @@
       </div>
       <div class="url-row" style="margin-top:12px">
         <input id="live-url" type="text" placeholder="Twitch channel link or YouTube Live link" aria-label="Twitch or YouTube Live stream link">
+        <button class="secondary" id="live-preview-btn" type="button">Get live preview</button>
         <button class="primary" id="live-start">Start live clipping</button>
+      </div>
+      <div id="live-crop-box" class="quick-crop-box" hidden>
+        <div class="quick-crop-head">
+          <div class="toolbar">
+            <button type="button" class="active" data-cropmode="cam">Facecam area</button>
+            <button type="button" data-cropmode="game">Gameplay area</button>
+            <button type="button" data-qlayout="stack">Split</button>
+            <button type="button" data-qlayout="circle">Circle</button>
+            <button type="button" data-qlayout="blur">Blurred</button>
+          </div>
+          <span class="pill" id="live-format-badge">LIVE 16:9</span>
+        </div>
+        <canvas id="live-source" width="960" height="540" aria-label="Live stream crop canvas"></canvas>
       </div>
       <div class="import-note">Records the stream, tracks chat velocity and cuts a highlight around every chat spike.</div>
       <div id="live-box" hidden>
@@ -977,7 +1008,7 @@
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261125-h9"></script>
+<script src="/assets/app.js?v=20261125-h10"></script>
 <script src="/assets/extras.js?v=20261125-h2"></script>
 <script src="/assets/transcripts.js?v=20261125-h1"></script>
 <script src="/assets/vision.js?v=20261125-h2"></script>
