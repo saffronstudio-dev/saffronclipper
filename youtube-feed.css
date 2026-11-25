@@ -1,3 +1,5 @@
+/* Saffron Clipper - YouTube Gaming Feed Styles */
+
 .youtube-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -6,12 +8,18 @@
 }
 
 .youtube-card {
+  min-width: 0;
   background: var(--blue-surface-solid, #0d152e);
   border: 1px solid var(--border-glass-bright, rgba(255, 255, 255, 0.14));
   border-radius: var(--radius-lg, 14px);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.youtube-card:hover {
+  border-color: var(--saffron, #ff6f00);
 }
 
 .youtube-thumb {
@@ -19,6 +27,7 @@
   display: block;
   aspect-ratio: 16 / 9;
   background: var(--ink-dark, #060a16);
+  overflow: hidden;
 }
 
 .youtube-thumb img {
@@ -30,152 +39,100 @@
 
 .youtube-live-label {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 10px;
+  left: 10px;
+  bottom: auto;
+  right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  height: fit-content;
   background: #dc2626;
   color: #f4f6fb;
   font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 5px 9px;
   border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
 }
 
 .youtube-card-details {
-  padding: 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 8px;
   flex: 1;
 }
 
 .youtube-card-details h3 {
+  margin: 0;
   font-size: 13.5px;
   font-weight: 700;
   color: var(--text-primary, #f8fafc);
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .youtube-card-details p {
+  margin: 0;
   font-size: 12px;
   color: var(--text-muted, #94a3b8);
+}
+
+.youtube-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+  width: 100%;
 }
 
 .youtube-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 16px;
   color: var(--text-muted, #94a3b8);
+  background: var(--blue-surface-solid, #0d152e);
+  border: 1px solid var(--border-glass, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
   font-size: 13px;
-  padding: 16px 0;
+}
+
+.youtube-feed-status:empty {
+  display: none;
 }
 
 .mini-btn {
-  padding: 6px 10px;
+  padding: 7px 12px;
   font-size: 12px;
-  border-radius: 6px;
+  font-weight: 700;
+  border-radius: 8px;
   background: rgba(30, 96, 255, 0.14);
   border: 1px solid rgba(30, 96, 255, 0.35);
   color: var(--text-primary, #f8fafc);
+  cursor: pointer;
+}
+
+.mini-btn:hover {
+  background: rgba(30, 96, 255, 0.25);
 }
 
 .mini-btn.youtube-use {
   background: var(--saffron-gradient, #ff6f00);
   border-color: var(--saffron, #ff6f00);
+  color: #f4f6fb;
 }
-.youtube-feed-head, .youtube-section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 14px;
+
+.mini-btn.youtube-use:hover {
+  background: var(--saffron-gradient-hover, #ff8c00);
 }
-.youtube-feed-head { margin: 0; padding: 4px 0 14px; border-bottom: 1px solid #342849; }
-.youtube-feed-head h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
-.youtube-feed-head h2, .youtube-section-head h3 { margin: 0; }
-.youtube-feed-head p { margin: 4px 0 0; color: #cbbdd8; }
-#youtube-refresh-note { color: #cbbdd8; font-size: .83rem; }
-.youtube-feed-section { margin: 18px 0 24px; }
-.youtube-section-head { margin-bottom: 11px; }
-.youtube-section-head label { display: flex; align-items: center; gap: 8px; color: #cbbdd8; font-size: .85rem; }
-.youtube-section-head select { width: auto; }
-.youtube-section-head label { flex-direction: row; }
-.youtube-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
-.youtube-feed-status:empty { display: none; }
-#creators-view .creator-top label { flex-direction: row; align-items: center; }
-#creators-view .creator-top input[type="checkbox"] {
-  appearance: none;
-  flex: 0 0 auto;
-  width: 34px;
-  height: 20px;
-  margin: 0;
-  padding: 0;
-  position: relative;
-  background: #342944;
-  border: 1px solid #5e4c71;
-  border-radius: 20px;
-  cursor: pointer;
-}
-#creators-view .creator-top input[type="checkbox"]::after {
-  position: absolute;
-  content: "";
-  width: 12px;
-  height: 12px;
-  left: 3px;
-  top: 3px;
-  border-radius: 50%;
-  background: #f8eefb;
-}
-#creators-view .creator-top input[type="checkbox"]:checked { background: #b82d65; border-color: #ff86be; }
-#creators-view .creator-top input[type="checkbox"]:checked::after { left: 17px; }
-.youtube-dot { color: #ff729a; margin-right: 6px; }
-.youtube-card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr));
-  gap: 12px;
-}
-.youtube-card {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: #171122;
-  border: 1px solid #362948;
-  border-radius: 12px;
-}
-.youtube-thumb {
-  display: block;
-  position: relative;
-  aspect-ratio: 16 / 9;
-  background: #251b32;
-}
-.youtube-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.youtube-live-label {
-  position: absolute;
-  left: 9px;
-  bottom: 9px;
-  padding: 4px 7px;
-  color: white;
-  background: #b81949;
-  border-radius: 5px;
-  font-size: .75rem;
-  font-weight: 800;
-}
-.youtube-card-details { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; flex: 1; }
-.youtube-card-details h3 { margin: 0; font-size: .98rem; overflow-wrap: anywhere; }
-.youtube-card-details p { margin: 0; color: #c8bad6; font-size: .82rem; }
-.youtube-use { margin-top: auto; }
-.youtube-empty {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 14px;
-  color: #c8bad6;
-  background: #171122;
-  border: 1px solid #302642;
-  border-radius: 10px;
-}
-#youtube-live-count:not([hidden]) { color: #ff9ab9; white-space: nowrap; }
-@media (max-width: 760px) {
-  html body .sidebar { flex-wrap: wrap; gap: 5px; }
-  .sidebar .brand { flex-basis: 100%; }
-  .sidebar .nav { white-space: nowrap; padding-inline: 7px; }
-  body:has(:is(#youtube-view, #creators-view, #clip-editor-view):not([hidden])) :is(#side-storage, #side-version, #report-side, .side-toggle, #supporters, #rp-btn) {
-    display: none;
-  }
+
+#youtube-live-count:not([hidden]) {
+  color: var(--yellow, #ffd000);
+  white-space: nowrap;
 }
