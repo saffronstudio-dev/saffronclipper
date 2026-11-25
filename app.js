@@ -614,7 +614,14 @@ function switchSpaView(targetId) {
       if (youtubeNav) youtubeNav.classList.remove('active');
     }
     const expBar = document.getElementById('export-bar');
-    if (expBar && typeof highlightPanel === 'function') highlightPanel(expBar);
+    if (expBar) {
+      expBar.hidden = false;
+      expBar.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      if (typeof highlightPanel === 'function') highlightPanel(expBar);
+    }
+    if (typeof status === 'function') status('Ready to export — click "Export clip" or "Export highlights"!');
+    const expBtn = document.getElementById('export');
+    if (expBtn) expBtn.focus({ preventScroll: true });
     return;
   }
 
