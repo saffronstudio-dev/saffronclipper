@@ -18,13 +18,25 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
 
 #clip-editor-view {
   display: grid;
-  grid-template-columns: minmax(175px, 200px) minmax(0, 1fr) minmax(260px, 300px);
+  grid-template-columns: minmax(175px, 200px) minmax(0, 1fr) minmax(270px, 315px);
   grid-template-areas:
     "title title title"
     "list tools preview"
     "timeline timeline timeline";
-  gap: 12px;
+  gap: 10px;
   align-items: stretch;
+}
+
+#clip-editor-view.ed-hide-bin {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 330px);
+  grid-template-areas:
+    "title title"
+    "tools preview"
+    "timeline timeline";
+}
+
+#clip-editor-view.ed-hide-bin .ed-list {
+  display: none;
 }
 
 .ed-grid {
@@ -74,13 +86,13 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
 
 .ed-list {
   grid-area: list;
-  max-height: calc(100vh - 280px);
-  min-height: 360px;
+  max-height: calc(100vh - 285px);
+  min-height: 280px;
   overflow: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px;
+  padding: 10px;
   scrollbar-width: thin;
   scrollbar-color: var(--blue-border-bright) transparent;
 }
@@ -138,20 +150,21 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
 .ed-center {
   grid-area: preview;
   position: relative;
-  padding: 14px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .ed-side {
   grid-area: tools;
-  padding: 14px 16px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: calc(100vh - 280px);
-  min-height: 360px;
+  max-height: calc(100vh - 285px);
+  min-height: 280px;
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--blue-border-bright) transparent;
@@ -160,7 +173,8 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
 .ed-stage {
   position: relative;
   aspect-ratio: 9 / 16;
-  max-height: calc(100vh - 360px);
+  max-height: calc(100vh - 300px);
+  min-height: 240px;
   margin: 0 auto;
   background: var(--ink-void);
   border-radius: var(--radius-lg);
@@ -373,6 +387,7 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
   flex-direction: column;
   gap: 4px;
   align-items: center;
+  overflow: hidden;
   transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
@@ -390,6 +405,10 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
 .ed-style .demo {
   font-size: 13px;
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  transform: scale(0.88);
+  transform-origin: center;
 }
 
 .ed-style small {
@@ -492,10 +511,22 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
 
 .ed-tl {
   grid-area: timeline;
-  padding: 16px 18px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
+}
+
+.ed-dirty {
+  color: var(--yellow);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ed-kbd-hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-subtle);
 }
 
 .ed-tl .ed-tools {
@@ -509,7 +540,7 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
 }
 
 #ed-tl-note {
-  margin-left: auto;
+  margin-left: 10px;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--yellow);
@@ -519,7 +550,7 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
   position: relative;
   display: flex;
   gap: 2px;
-  height: 64px;
+  height: 50px;
   background: var(--ink-void);
   border: 1px solid var(--blue-border);
   border-radius: var(--radius-md);
@@ -605,7 +636,7 @@ body:has(#clip-editor-view:not([hidden])) :is(main > header, main > footer, #rea
 }
 
 .ed-capl {
-  height: 26px;
+  height: 22px;
   background: var(--ink-dark);
 }
 

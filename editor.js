@@ -86,8 +86,8 @@
   function build() {
     const sec = document.createElement('section');
     sec.id = 'clip-editor-view'; sec.hidden = true;
-    sec.innerHTML = '<section class="library-heading"><div class="ed-head-left"><button type="button" class="mini-btn" id="ed-sidebar-toggle" title="Hide or show main sidebar">☰ Hide sidebar</button><h2>Clip editor <button type="button" class="info-tip" aria-label="About Clip editor" data-tip="Polish already-exported clips without re-downloading or re-transcribing: split/trim timeline pieces, cut individual words, censor audio, adjust camera & crop, or apply changes to all clips of a video.">i</button></h2><span class="ed-note" id="ed-note" role="status"></span></div>' +
-      '<div class="ed-export"><label class="ed-chk"><input type="radio" name="ed-scope" value="one" checked> Only this clip</label><label class="ed-chk"><input type="radio" name="ed-scope" value="video"> All clips <small id="ed-count"></small></label>' +
+    sec.innerHTML = '<section class="library-heading"><div class="ed-head-left"><button type="button" class="mini-btn" id="ed-sidebar-toggle" title="Hide or show main sidebar">☰ Hide sidebar</button><button type="button" class="mini-btn" id="ed-bin-toggle" title="Hide or show clips list">◧ Clips</button><h2>Clip editor <button type="button" class="info-tip" aria-label="About Clip editor" data-tip="Polish already-exported clips without re-downloading or re-transcribing: split/trim timeline pieces, cut individual words, censor audio, adjust camera & crop, or apply changes to all clips of a video.">i</button></h2><span class="ed-note" id="ed-note" role="status"></span></div>' +
+      '<div class="ed-export"><span class="ed-dirty" id="ed-dirty" hidden>● Unsaved</span><label class="ed-chk"><input type="radio" name="ed-scope" value="one" checked> Only this clip</label><label class="ed-chk"><input type="radio" name="ed-scope" value="video"> All clips <small id="ed-count"></small></label>' +
       '<button class="mini-btn primary" id="ed-export" disabled>Export changes</button><button class="mini-btn" id="ed-reset" disabled>Reset</button><button class="mini-btn" id="ed-export-tracks" hidden>Editing tracks</button><button class="mini-btn" id="ed-reaction-gif" disabled>Reaction GIF</button></div></section>' +
       '<div class="ed-grid"><aside class="ed-list panel"><button type="button" class="mini-btn" id="ed-sort">Sort: newest</button><div id="ed-list"></div></aside>' +
       '<div class="ed-center panel"><div class="ed-stage" id="ed-stage"><canvas id="ed-canvas" width="540" height="960"></canvas><div class="ed-safe" id="ed-safe" hidden></div><div class="ed-cap" id="ed-cap" title="Drag up or down to move the captions"></div></div>' +
@@ -97,7 +97,7 @@
       '<div class="ed-words" id="ed-words-panel" hidden><div id="ed-fixask" class="ed-fixask" hidden></div><div id="ed-words" class="ed-wordlist"></div>' +
       '<div class="ed-gloss"><div class="ed-gloss-head"><b>Your words</b><small>Fixed once, spelled right in every new clip</small></div><div id="ed-gloss" class="ed-gloss-list"></div>' +
       '<div class="ed-gloss-add"><input id="ed-gl-from" placeholder="Written as (pulis)" maxlength="60"><span>→</span><input id="ed-gl-to" placeholder="Should be (police)" maxlength="60"><button type="button" class="mini-btn" id="ed-gl-add">Add</button></div></div></div></div></div>' +
-      '<div class="panel ed-tl"><div class="ed-tools"><button type="button" class="mini-btn" id="ed-split">✂ Split</button><button type="button" class="mini-btn" data-pa="dup">⧉ Duplicate</button><button type="button" class="mini-btn" data-pa="left">◀</button><button type="button" class="mini-btn" data-pa="right">▶</button><button type="button" class="mini-btn warn" data-pa="drop">🗑 Remove</button><label class="ed-chk"><input type="checkbox" id="ed-snap" checked> Snap to words</label><button type="button" id="ed-in" class="mini-btn">Set in</button><button type="button" id="ed-out" class="mini-btn">Set out</button><span class="muted" id="ed-tl-note"></span></div>' +
+      '<div class="panel ed-tl"><div class="ed-tools"><button type="button" class="mini-btn" id="ed-split">✂ Split</button><button type="button" class="mini-btn" data-pa="dup">⧉ Duplicate</button><button type="button" class="mini-btn" data-pa="left">◀</button><button type="button" class="mini-btn" data-pa="right">▶</button><button type="button" class="mini-btn warn" data-pa="drop">🗑 Remove</button><label class="ed-chk"><input type="checkbox" id="ed-snap" checked> Snap to words</label><button type="button" id="ed-in" class="mini-btn">Set in</button><button type="button" id="ed-out" class="mini-btn">Set out</button><span class="ed-kbd-hint">Space: Play · S: Split · Ctrl+Z: Undo</span><span class="muted" id="ed-tl-note"></span></div>' +
       '<div class="ed-track"><span>Clip</span><div class="ed-lane" id="ed-lane"></div></div><div class="ed-track"><span>Words</span><div class="ed-lane ed-capl" id="ed-capl"></div></div></div>' +
       '<video id="ed-src" preload="auto" playsinline style="display:none"></video>';
     $('library-view').after(sec);
@@ -139,6 +139,11 @@
       const next = !document.body.classList.contains('ed-hide-sidebar');
       applySidebar(next);
       try { localStorage.setItem('sc-ed-hide-sidebar', next ? '1' : '0'); } catch (e) {}
+    };
+    const binBtn = $('ed-bin-toggle');
+    if (binBtn) binBtn.onclick = () => {
+      const hidden = sec.classList.toggle('ed-hide-bin');
+      binBtn.classList.toggle('primary', hidden);
     };
     try { if (localStorage.getItem('sc-ed-hide-sidebar') === '1') applySidebar(true); } catch (e) {}
     sec.addEventListener('click', onClick); sec.addEventListener('change', onChange); drawGloss();
@@ -653,6 +658,7 @@
   }
 
   function updateButtons() {
+    if ($('ed-dirty')) $('ed-dirty').hidden = !dirty();
     $('ed-undo').disabled = !undo.length; $('ed-redo').disabled = !redo.length;
     $('ed-reset').disabled = !dirty(); $('ed-export').disabled = !dirty(); $('ed-export').textContent = dirty() ? 'Export changes' : 'No changes yet';
     const tracks = $('ed-export-tracks');
