@@ -869,3 +869,25 @@ document.addEventListener('click', (e) => {
   loadAutomation();
   loadGlossary();
 })();
+
+(()=>{
+  let pop=null,anchor=null;
+  const hide=()=>{if(pop){pop.remove();pop=null;}if(anchor){anchor.setAttribute('aria-expanded','false');anchor=null;}};
+  const show=btn=>{
+    const text=btn?.dataset?.tip;if(!text)return;
+    if(anchor===btn&&pop){hide();return;}
+    hide();anchor=btn;btn.setAttribute('aria-expanded','true');
+    pop=document.createElement('div');pop.className='info-popover';pop.setAttribute('role','tooltip');pop.textContent=text;
+    document.body.append(pop);
+    const r=btn.getBoundingClientRect(),pr=pop.getBoundingClientRect();
+    const top=Math.min(window.innerHeight-pr.height-12,Math.max(12,r.bottom+8));
+    const left=Math.min(window.innerWidth-pr.width-12,Math.max(12,r.left-pr.width/2+r.width/2));
+    pop.style.top=top+'px';pop.style.left=left+'px';
+  };
+  document.addEventListener('click',e=>{
+    const btn=e.target.closest('.info-tip');
+    if(btn){e.preventDefault();e.stopPropagation();show(btn);return;}
+    if(pop&&!e.target.closest('.info-popover'))hide();
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+})();

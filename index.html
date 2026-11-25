@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Saffron Clipper is a local-first AI video clipper that turns long streams and videos into captioned 9:16 shorts with facecam tracking and voiceovers.">
   <title>Saffron Clipper - AI 9:16 Video Engine by Krish</title>
-  <link rel="stylesheet" href="/assets/style.css?v=20261125-h3">
+  <link rel="stylesheet" href="/assets/style.css?v=20261125-h4">
   <link rel="stylesheet" href="/assets/youtube-feed.css?v=20261125-h3">
   <link rel="stylesheet" href="/assets/editor.css?v=20261125-h2">
 </head>
@@ -518,7 +518,7 @@
       </div>
 
       <div class="preset-row">
-        <b>Facecam position</b>
+        <b>Facecam position <button type="button" class="info-tip" aria-label="About Facecam position" data-tip="Quick-sets your Facecam and Gameplay crop boxes to a corner, or auto-detects your camera with Find my facecam. Pick No facecam for gameplay-only Shorts.">i</button></b>
         <button class="chip" data-preset="tl">Top-left</button>
         <button class="chip" data-preset="tr">Top-right</button>
         <button class="chip" data-preset="bl">Bottom-left</button>
@@ -536,7 +536,7 @@
     <!-- STEP 03: FRAME YOUR MOMENT -->
     <section class="panel" id="step-crop">
       <div class="section-head">
-        <h2><span class="step">03</span> Frame your moment</h2>
+        <h2><span class="step">03</span> Frame your moment <button type="button" class="info-tip" aria-label="About Crop and AI Tracking" data-tip="Pick a detected moment from the dropdown, draw your Facecam (orange) and Gameplay (yellow) boxes on the left frame, or use Smart AI Tracking. In Circle/PiP layouts, drag & resize the camera directly on the 9:16 preview, then click Export clip below.">i</button></h2>
         <span class="pill" id="source-mode">No source yet</span>
       </div>
       <div class="candidate-row">
@@ -782,7 +782,7 @@
       </div>
 
       <!-- STORYTELLER VOICEOVER & MONETIZATION DECK -->
-      <div class="field-label-lead" style="margin-top:16px;">Storyteller Voiceover &amp; Monetization (Fair Use Audio Ducking)</div>
+      <div class="field-label-lead" style="margin-top:16px;">Storyteller Voiceover &amp; Monetization (Fair Use Audio Ducking) <button type="button" class="info-tip" aria-label="About Auto Voiceover Sync" data-tip="No API key needed — uses built-in free Edge-TTS (Hindi/English/US) or your own recorded/uploaded voice. Turn on Auto Voiceover Sync to auto-narrate every Make clips export while lowering game audio.">i</button></div>
       <p class="muted">Original voiceover turns raw gameplay into 100% monetizable transformative commentary. Gameplay sound is auto-ducked to background level.</p>
 
       <div class="controls" id="vo-controls-box">
@@ -866,7 +866,7 @@
       <h3 class="panel-subtitle">System Health Check</h3>
       <div id="readiness-list" class="readiness-grid"></div>
 
-      <h3 class="panel-subtitle">Optional Cloud AI (Groq, Gemini, OpenAI, NVIDIA)</h3>
+      <h3 class="panel-subtitle">Optional Cloud AI (Groq, Gemini, OpenAI, NVIDIA) <button type="button" class="info-tip" aria-label="About Optional Cloud AI" data-tip="Off by default. Add your Base URL, Model, and API Key once and click Save AI Settings — it stays saved in data/llm.json across restarts. Use Test Connection to verify.">i</button></h3>
       <p class="muted">Off by default. Enable on slower PCs for faster moment scoring, hooks, and Hinglish titles. Only clip transcript text is sent.</p>
       <div class="controls">
         <label class="check"><input id="llm-enabled" type="checkbox"> Enable Cloud AI</label>
@@ -881,7 +881,7 @@
         <span class="muted" id="llm-status"></span>
       </div>
 
-      <h3 class="panel-subtitle">Automation (Watch Folder, Webhook &amp; Words to Avoid)</h3>
+      <h3 class="panel-subtitle">Automation (Watch Folder, Webhook &amp; Words to Avoid) <button type="button" class="info-tip" aria-label="About Automation" data-tip="Watch Folder auto-clips new OBS/ShadowPlay recordings dropped into that folder. Webhook URL sends a Discord alert when clips finish. Words to Avoid flags or skips unwanted words.">i</button></h3>
       <div class="controls">
         <label class="check"><input id="auto-watch-on" type="checkbox"> Enable Watch Folder</label>
         <label>Watch Folder<input id="auto-watch-folder" type="text" placeholder="C:\Users\...\Recordings"></label>
@@ -977,13 +977,13 @@
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261125-h7"></script>
+<script src="/assets/app.js?v=20261125-h8"></script>
 <script src="/assets/extras.js?v=20261125-h2"></script>
 <script src="/assets/transcripts.js?v=20261125-h1"></script>
-<script src="/assets/vision.js?v=20261125-h1"></script>
+<script src="/assets/vision.js?v=20261125-h2"></script>
 <script src="/assets/youtube-feed.js?v=20261125-h5"></script>
 <script src="/assets/capdraw.js?v=20261125-h1"></script>
-<script src="/assets/editor.js?v=20261125-h3"></script>
+<script src="/assets/editor.js?v=20261125-h4"></script>
 <script src="/assets/report.js?v=20261125-h2"></script>
 </body>
 </html>
