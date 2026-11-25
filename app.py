@@ -754,7 +754,11 @@ def live_preview(b:dict):
    info=y.extract_info(stream_url,download=False)
    media_url=info.get('url') or ''
    title=str(info.get('title') or '')
- except Exception as e:raise HTTPException(400,'Could not read live stream: '+str(e)[:120])
+ except Exception as e:
+  msg=str(e)
+  if 'members-only' in msg.lower() or 'join this channel' in msg.lower():
+   raise HTTPException(400,'Members-only stream detected — only public live streams can be previewed or clipped.')
+  raise HTTPException(400,'Could not read live stream: '+msg[:120])
  if not media_url:raise HTTPException(400,'Live stream video URL unavailable right now.')
  aid=uuid.uuid4().hex
  asset_dir=DATA/'assets';asset_dir.mkdir(parents=True,exist_ok=True)

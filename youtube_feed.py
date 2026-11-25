@@ -55,12 +55,20 @@ def public_entries(channel, tab):
     return normalize_entries(listing or {}, channel, tab)
 
 
+def _is_members_only(row):
+    avail = str(row.get("availability") or "").lower()
+    if avail in ("subscriber_only", "needs_auth", "premium_only"):
+        return True
+    title = str(row.get("title") or "").lower()
+    return "members only" in title or "members-only" in title
+
+
 def normalize_entries(listing, channel, tab):
     entries = []
     for row in listing.get("entries") or []:
         if not row or not VIDEO_ID.fullmatch(str(row.get("id", ""))) or not row.get("title"):
             continue
-        if "/shorts/" in (row.get("url") or ""):
+        if "/shorts/" in (row.get("url") or "") or _is_members_only(row):
             continue
         status = row.get("live_status")
         if status == "is_upcoming" or (tab == "streams" and status not in ("is_live", "was_live", "post_live")):
@@ -225,7 +233,7 @@ def attach(app, data_dir):
                     vid = str(row.get("id") or "")
                     if not VIDEO_ID.fullmatch(vid) or not row.get("title"):
                         continue
-                    if "/shorts/" in (row.get("url") or ""):
+                    if "/shorts/" in (row.get("url") or "") or _is_members_only(row):
                         continue
                     ch = row.get("uploader_id") or (
                         f"channel/{row['channel_id']}" if row.get("channel_id") else ""
