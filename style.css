@@ -2071,6 +2071,10 @@ output {
   display: none;
 }
 
+#step-format .controls {
+  align-items: flex-end;
+}
+
 .copy-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
