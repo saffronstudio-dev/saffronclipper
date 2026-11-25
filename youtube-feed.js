@@ -209,10 +209,14 @@
       setText(refreshNote, 'Could not update the feed. Retrying automatically.');
     } finally {
       running = false;
-      timer = setTimeout(poll, queued ? 0 : payload?.refreshing ? 2500 : 45000);
+      timer = setTimeout(poll, queued ? 0 : payload?.refreshing ? 2000 : 15000);
       queued = false;
     }
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !running) poll();
+  });
 
   sort.onchange = () => { if (payload) render(); };
   scope.onchange = () => { if (payload) render(); };

@@ -19,7 +19,8 @@ CHANNELS = (
     "JonathanGamingYT", "PayalGaming", "MortaLyt", "IShowSpeed", "TypicalGamer",
 )
 REFRESH_SECONDS = 300
-LIVE_MAX_AGE = 420
+LIVE_REFRESH_SECONDS = 45
+LIVE_MAX_AGE = 120
 DAY = 86400
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 YOUTUBE_CHANNEL = re.compile(r"@[-\w.]{2,60}|channel/UC[\w-]{20,24}|(?:c|user)/[-\w.]{2,60}")
@@ -180,7 +181,7 @@ def attach(app, data_dir):
                     del attempted[key]
                 failed_keys.intersection_update(eligible)
             due = [job for job in jobs
-                   if now - max(attempted.get(job[0], 0), snapshot.get(job[0], {}).get("checked", 0)) >= REFRESH_SECONDS]
+                   if now - max(attempted.get(job[0], 0), snapshot.get(job[0], {}).get("checked", 0)) >= (LIVE_REFRESH_SECONDS if job[0].endswith("/streams") else REFRESH_SECONDS)]
             if not refreshing and due:
                 attempted.update((key, now) for key, _, _ in due)
                 refreshing = True
