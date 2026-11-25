@@ -474,7 +474,7 @@
     } else if (tab === 'framing') {
       pane.innerHTML = '<h4>Layout</h4><div class="ed-lays">' + LAYOUTS.map(([k, n]) => '<button type="button" class="ed-lay' + (st.layout === k ? ' on' : '') + '" data-layout="' + k + '">' + layoutSvg(k) + '<small>' + n + '</small></button>').join('') + '</div>' +
         '<h4>Camera and game boxes: drag inside to move, drag any corner to resize</h4><div class="ed-framewrap"><canvas id="ed-frame" class="ed-frame"></canvas></div>' +
-        '<label>Camera height <span id="ed-top-val">' + Math.round((st.top || 0.32) * 100) + '%</span><input type="range" id="ed-top-range" min="20" max="50" value="' + Math.round((st.top || 0.32) * 100) + '"></label>' +
+        (['stack', 'bottom'].includes(st.layout) ? '<label>Camera height <span id="ed-top-val">' + Math.round((st.top || 0.32) * 100) + '%</span><input type="range" id="ed-top-range" min="20" max="50" value="' + Math.round((st.top || 0.32) * 100) + '"></label>' : '') +
         '<h4>Shape</h4><div class="ed-row">' + ASPECTS.map(([k, n]) => chip('data-aspect="' + k + '"', n, st.aspect === k)).join('') + '</div>' +
         '<h4>Export for</h4><div class="ed-row">' + PRESETS.map(([k, n]) => chip('data-preset="' + k + '"', n, st.preset === k)).join('') + '</div><p class="muted">' + presetNote() + '</p>';
       drawFrame();
@@ -550,7 +550,7 @@
     if (e.target && e.target.id === 'ed-top-range' && st) {
       st.top = Number(e.target.value) / 100;
       const lbl = $('ed-top-val'); if (lbl) lbl.textContent = e.target.value + '%';
-      paint();
+      updateButtons(); draftSave(); paint();
     }
   });
   document.addEventListener('pointerup', () => { const c = $('ed-frame'); if (c && c._d) { c._d = null; dragEnd(); } });
