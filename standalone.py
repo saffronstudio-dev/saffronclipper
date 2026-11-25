@@ -221,7 +221,17 @@ def attach(app,DATA,state,probe):
             if record.get('status')!='done' or not record.get('clips'):continue
             item=dict(record,job=record['id'])
             sid=item.get('source_id','')
-            if sid and (not item.get('channel') or item.get('title') in (None,'','Imported video','Uploaded video')):
+            if not sid:
+                for clip in item.get('clips') or []:
+                    cf=clip.get('file')
+                    if cf and (DATA/(cf+'.json')).exists():
+                        try:
+                            crec=json.loads((DATA/(cf+'.json')).read_text(encoding='utf-8'))
+                            if crec.get('source') and (DATA/(crec['source']+'.mp4')).exists():
+                                sid=crec['source'];item['source_id']=sid;break
+                        except (OSError,ValueError):pass
+            if not sid or not (DATA/(sid+'.mp4')).exists():continue
+            if not item.get('channel') or item.get('title') in (None,'','Imported video','Uploaded video'):
                 try:
                     rp=DATA/(sid+'.request.json')
                     if rp.exists():
@@ -238,5 +248,15 @@ def attach(app,DATA,state,probe):
 
     @app.post('/highlight-source')
     def highlight_source(body:dict):
-        record=state.get(str(body.get('job','')),{});id=record.get('source_id','');p=source_path(id)
+        record=state.get(str(body.get('job','')),{});id=record.get('source_id','')
+        if not id:
+            for clip in record.get('clips') or []:
+                cf=clip.get('file')
+                if cf and (DATA/(cf+'.json')).exists():
+                    try:
+                        crec=json.loads((DATA/(cf+'.json')).read_text(encoding='utf-8'))
+                        if crec.get('source') and (DATA/(crec['source']+'.mp4')).exists():
+                            id=crec['source'];break
+                    except (OSError,ValueError):pass
+        p=source_path(id)
         return {'id':id,**probe(p)}
