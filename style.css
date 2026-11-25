@@ -2910,6 +2910,25 @@ h1, h2, h3 {
   box-shadow: var(--shadow-lg);
 }
 
+.clip-rename-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+
+.clip-rename-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.clip-rename-row button {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

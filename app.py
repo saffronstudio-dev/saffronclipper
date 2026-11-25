@@ -267,6 +267,21 @@ def delete_clip_by_id(id:str):
  if not deleted:raise HTTPException(404,'Clip not found or already deleted.')
  return {'ok':True,'id':cid}
 
+@app.post('/library/rename')
+def rename_clip(b:dict):
+ cid=str(b.get('id','')).strip()
+ new_title=str(b.get('title','')).strip()[:120]
+ if not cid.isalnum():raise HTTPException(400,'Invalid clip ID.')
+ if not new_title:raise HTTPException(400,'Enter a clip name.')
+ p=DATA/(cid+'.json')
+ if not p.exists():raise HTTPException(404,'Clip not found.')
+ j=json.loads(p.read_text(encoding='utf-8'))
+ j.setdefault('settings',{})['title']=new_title
+ tmp=p.with_suffix('.json.tmp')
+ tmp.write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding='utf-8')
+ tmp.replace(p)
+ return {'ok':True,'id':cid,'title':new_title}
+
 def source_range(b):
  id=str(b.get('id',''))
  if not id.isalnum() or not (DATA/(id+'.mp4')).exists():raise HTTPException(400,'Wait for source download, or upload a video.')
