@@ -339,7 +339,7 @@ def export(b:dict):
  import camfx
  try:cam_fx=camfx.filter(b)
  except (ValueError,TypeError,OverflowError) as e:raise HTTPException(400,str(e))
- graph=render_graph(layout,rects,top,width,height,cam_fx,b.get('cam_box'))
+ graph=render_graph(layout,rects,top,width,height,cam_fx,b.get('cam_box'),b.get('cam_frame','none'))
  try:brands.appearance(b)
  except (ValueError,TypeError,OverflowError) as e:raise HTTPException(400,str(e))
  try:hooks.settings(b)

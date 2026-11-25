@@ -595,8 +595,19 @@
             </div>
           </div>
           <details class="cam-look" id="cam-look">
-            <summary><b>Facecam look</b> <small>contrast, brightness, colour, clarity (facecam only)</small></summary>
+            <summary><b>Facecam look &amp; frame</b> <small>animated/static border, contrast, brightness, colour, clarity</small></summary>
             <div class="controls">
+              <label>Facecam frame
+                <select id="cam-frame">
+                  <option value="none">None (default)</option>
+                  <option value="saffron">Saffron Glow (Static)</option>
+                  <option value="royal">Royal Gold (Static)</option>
+                  <option value="cyber">Cyber Blue (Static)</option>
+                  <option value="pulse_saffron">Saffron Pulse (Animated)</option>
+                  <option value="neon_flow">Tri-Color Flow (Animated)</option>
+                  <option value="cyber_scan">Cyber Sweep (Animated)</option>
+                </select>
+              </label>
               <label>Contrast <output id="cam-contrast-o">1.00</output><input id="cam-contrast" type="range" min="0.5" max="2" step="0.05" value="1"></label>
               <label>Brightness <output id="cam-brightness-o">0.00</output><input id="cam-brightness" type="range" min="-0.3" max="0.3" step="0.02" value="0"></label>
               <label>Colour <output id="cam-saturation-o">1.00</output><input id="cam-saturation" type="range" min="0" max="2" step="0.05" value="1"></label>
@@ -1008,13 +1019,13 @@
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261125-h13"></script>
+<script src="/assets/app.js?v=20261125-h14"></script>
 <script src="/assets/extras.js?v=20261125-h2"></script>
 <script src="/assets/transcripts.js?v=20261125-h1"></script>
 <script src="/assets/vision.js?v=20261125-h2"></script>
 <script src="/assets/youtube-feed.js?v=20261125-h5"></script>
 <script src="/assets/capdraw.js?v=20261125-h1"></script>
-<script src="/assets/editor.js?v=20261125-h9"></script>
+<script src="/assets/editor.js?v=20261125-h10"></script>
 <script src="/assets/report.js?v=20261125-h2"></script>
 </body>
 </html>

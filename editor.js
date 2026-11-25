@@ -179,7 +179,7 @@
       resolution: Number(s.resolution || 1080), fps: Number(s.fps || 30), voice_volume: s.voice_volume == null ? 1 : Number(s.voice_volume), caption_font: s.caption_font || '', caption_size: s.caption_size || '',
       caption_color: s.caption_color || '', caption_active: s.caption_active || '', caption_outline: s.caption_outline || '', caption_max_words: s.caption_max_words || '',
       hook: s.hook || '', hook_enabled: s.hook_enabled !== false, hook_style: s.hook_style || 'impact', fade_inout: !!s.fade_inout, top: Number(s.top || 0.32),
-      cam: s.cam || { x: 0, y: 0, w: .3, h: .3 }, game: s.game || { x: 0, y: 0, w: 1, h: 1 }, cam_box: s.cam_box || null,
+      cam: s.cam || { x: 0, y: 0, w: .3, h: .3 }, game: s.game || { x: 0, y: 0, w: 1, h: 1 }, cam_box: s.cam_box || null, cam_frame: s.cam_frame || 'none',
       cam_brightness: s.cam_brightness == null ? 0 : s.cam_brightness, cam_contrast: s.cam_contrast == null ? 1 : s.cam_contrast, cam_saturation: s.cam_saturation == null ? 1 : s.cam_saturation, cam_clarity: s.cam_clarity == null ? 0 : s.cam_clarity,
       censor_mode: s.censor_mode || 'off', censor_words: s.censor_words || '', clip_progress: s.clip_progress === true, loop_end: s.loop_end === true,
       effect_cues: (s.effect_cues || []).map(cue => ({ ...cue })),
@@ -248,12 +248,12 @@
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     if (v.readyState >= 2 && v.videoWidth) {
       const top = clamp(st.top, .2, .5) * H, L = st.layout, cam = st.cam, game = st.game, ar = (cam.h * v.videoHeight) / Math.max(1, cam.w * v.videoWidth);
-      if (L === 'stack') { cover(ctx, v, cam, 0, 0, W, top); cover(ctx, v, game, 0, top, W, H - top); }
-      else if (L === 'bottom') { cover(ctx, v, game, 0, 0, W, H - top); cover(ctx, v, cam, 0, H - top, W, top); }
+      if (L === 'stack') { cover(ctx, v, cam, 0, 0, W, top); if (window.drawCamFrameBorder && st.cam_frame !== 'none') window.drawCamFrameBorder(ctx, st.cam_frame, 0, 0, W, top, false); cover(ctx, v, game, 0, top, W, H - top); }
+      else if (L === 'bottom') { cover(ctx, v, game, 0, 0, W, H - top); cover(ctx, v, cam, 0, H - top, W, top); if (window.drawCamFrameBorder && st.cam_frame !== 'none') window.drawCamFrameBorder(ctx, st.cam_frame, 0, H - top, W, top, false); }
       else if (L === 'blur') { ctx.save(); ctx.filter = 'blur(14px) brightness(.7)'; cover(ctx, v, full, -20, -20, W + 40, H + 40); ctx.restore(); const h = W * v.videoHeight / v.videoWidth; ctx.drawImage(v, 0, (H - h) / 2, W, h); }
       else if (L === 'fill') cover(ctx, v, full, 0, 0, W, H);
       else if (L === 'game') cover(ctx, v, game, 0, 0, W, H);
-      else if (L === 'side') { cover(ctx, v, cam, 0, 0, W / 2, H); cover(ctx, v, game, W / 2, 0, W / 2, H); }
+      else if (L === 'side') { cover(ctx, v, cam, 0, 0, W / 2, H); if (window.drawCamFrameBorder && st.cam_frame !== 'none') window.drawCamFrameBorder(ctx, st.cam_frame, 0, 0, W / 2, H, false); cover(ctx, v, game, W / 2, 0, W / 2, H); }
       else {
         cover(ctx, v, game, 0, 0, W, H);
         const ob = overlayBox(W, H, ar);
@@ -261,10 +261,12 @@
           if (L === 'circle') {
             ctx.save(); ctx.beginPath(); ctx.arc(ob.x + ob.w / 2, ob.y + ob.h / 2, Math.min(ob.w, ob.h) / 2, 0, 7); ctx.clip();
             cover(ctx, v, cam, ob.x, ob.y, ob.w, ob.h); ctx.restore();
-            ctx.lineWidth = 4; ctx.strokeStyle = '#ff6f00'; ctx.beginPath(); ctx.arc(ob.x + ob.w / 2, ob.y + ob.h / 2, Math.min(ob.w, ob.h) / 2, 0, 7); ctx.stroke();
+            if (window.drawCamFrameBorder && st.cam_frame !== 'none') window.drawCamFrameBorder(ctx, st.cam_frame, ob.x, ob.y, ob.w, ob.h, true);
+            else { ctx.lineWidth = 4; ctx.strokeStyle = '#ff6f00'; ctx.beginPath(); ctx.arc(ob.x + ob.w / 2, ob.y + ob.h / 2, Math.min(ob.w, ob.h) / 2, 0, 7); ctx.stroke(); }
           } else {
             cover(ctx, v, cam, ob.x, ob.y, ob.w, ob.h);
-            ctx.lineWidth = 3; ctx.strokeStyle = '#ff6f00'; ctx.strokeRect(ob.x, ob.y, ob.w, ob.h);
+            if (window.drawCamFrameBorder && st.cam_frame !== 'none') window.drawCamFrameBorder(ctx, st.cam_frame, ob.x, ob.y, ob.w, ob.h, false);
+            else { ctx.lineWidth = 3; ctx.strokeStyle = '#ff6f00'; ctx.strokeRect(ob.x, ob.y, ob.w, ob.h); }
           }
           [[ob.x, ob.y], [ob.x + ob.w, ob.y], [ob.x, ob.y + ob.h], [ob.x + ob.w, ob.y + ob.h]].forEach(([hx, hy]) => {
             ctx.fillStyle = '#060a16'; ctx.fillRect(hx - 6, hy - 6, 12, 12);
@@ -475,6 +477,7 @@
       pane.innerHTML = '<h4>Layout</h4><div class="ed-lays">' + LAYOUTS.map(([k, n]) => '<button type="button" class="ed-lay' + (st.layout === k ? ' on' : '') + '" data-layout="' + k + '">' + layoutSvg(k) + '<small>' + n + '</small></button>').join('') + '</div>' +
         '<h4>Camera and game boxes: drag inside to move, drag any corner to resize</h4><div class="ed-framewrap"><canvas id="ed-frame" class="ed-frame"></canvas></div>' +
         (['stack', 'bottom'].includes(st.layout) ? '<label>Camera height <span id="ed-top-val">' + Math.round((st.top || 0.32) * 100) + '%</span><input type="range" id="ed-top-range" min="20" max="50" value="' + Math.round((st.top || 0.32) * 100) + '"></label>' : '') +
+        '<h4>Facecam Frame</h4><div class="ed-row">' + [['none', 'None'], ['saffron', 'Saffron'], ['royal', 'Gold'], ['cyber', 'Cyber'], ['pulse_saffron', 'Pulse ✨'], ['neon_flow', 'Tri-Flow ✨'], ['cyber_scan', 'Sweep ✨']].map(([k, n]) => chip('data-camframe="' + k + '"', n, (st.cam_frame || 'none') === k)).join('') + '</div>' +
         '<h4>Shape</h4><div class="ed-row">' + ASPECTS.map(([k, n]) => chip('data-aspect="' + k + '"', n, st.aspect === k)).join('') + '</div>' +
         '<h4>Export for</h4><div class="ed-row">' + PRESETS.map(([k, n]) => chip('data-preset="' + k + '"', n, st.preset === k)).join('') + '</div><p class="muted">' + presetNote() + '</p>';
       drawFrame();
@@ -564,6 +567,7 @@
     else if ((b = q('[data-words]'))) commit(() => { st.caption_max_words = Number(b.dataset.words); });
     else if ((b = q('[data-font]'))) commit(() => { st.caption_font = b.dataset.font; });
     else if ((b = q('[data-color]'))) commit(() => { const [k, c] = b.dataset.color.split(':'); st[k] = (st[k] || '').toUpperCase() === c ? '' : c; });
+    else if ((b = q('[data-camframe]'))) commit(() => { st.cam_frame = b.dataset.camframe; });
     else if ((b = q('[data-aspect]'))) commit(() => { st.aspect = b.dataset.aspect; });
     else if ((b = q('[data-preset]'))) commit(() => { st.aspect = 'vertical'; st.resolution = 1080; st.fps = 30; st.preset = b.dataset.preset; });
     else if ((b = q('[data-vol]'))) commit(() => { st.voice_volume = Number(b.dataset.vol); });
@@ -687,7 +691,7 @@
   async function exportNow() {
     if (!st || !dirty()) return;
     const scope = (document.querySelector('input[name=ed-scope]:checked') || {}).value || 'one', changes = {};
-    ['caption_style', 'captions', 'caption_y', 'voice_volume', 'caption_font', 'caption_size', 'caption_color', 'caption_active', 'caption_outline', 'caption_max_words', 'resolution', 'fps', 'layout', 'aspect', 'hook', 'hook_enabled', 'hook_style', 'fade_inout', 'top', 'cam', 'game', 'cam_box', 'cam_brightness', 'cam_contrast', 'cam_saturation', 'cam_clarity', 'censor_mode', 'censor_words', 'clip_progress', 'loop_end'].forEach(k => { changes[k] = st[k]; });
+    ['caption_style', 'captions', 'caption_y', 'voice_volume', 'caption_font', 'caption_size', 'caption_color', 'caption_active', 'caption_outline', 'caption_max_words', 'resolution', 'fps', 'layout', 'aspect', 'hook', 'hook_enabled', 'hook_style', 'fade_inout', 'top', 'cam', 'game', 'cam_box', 'cam_frame', 'cam_brightness', 'cam_contrast', 'cam_saturation', 'cam_clarity', 'censor_mode', 'censor_words', 'clip_progress', 'loop_end'].forEach(k => { changes[k] = st[k]; });
     const body = { file, scope, changes }, o = JSON.parse(original);
     const cut = JSON.stringify(o.pieces) !== JSON.stringify(st.pieces);
     const cues = (st.effect_cues || []).filter(cue => cue.at < length());
@@ -750,6 +754,7 @@
     const views = ['editor-view', 'library-view', 'youtube-feed-view', 'clip-editor-view'];
     btn.onclick = () => { document.querySelectorAll('.nav, [data-jump]').forEach(x => x.classList.toggle('active', x === btn)); views.forEach(v => { const el = $(v); if (el) el.hidden = v !== 'clip-editor-view'; }); try { if (localStorage.getItem('sc-ed-hide-sidebar') === '1') { document.body.classList.add('ed-hide-sidebar'); const b = $('ed-sidebar-toggle'); if (b) b.textContent = '☰ Show sidebar'; } } catch (e) {} show(); };
     document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { $('clip-editor-view').hidden = true; btn.classList.remove('active'); document.body.classList.remove('ed-hide-sidebar'); if (playing) togglePlay(); }));
+    setInterval(() => { if (!sec.hidden && !playing && st && ['pulse_saffron', 'neon_flow', 'cyber_scan'].includes(st.cam_frame)) paint(); }, 50);
     window.openInEditor = id => { btn.click(); setTimeout(() => openClip(id), 50); };
   }
   if (document.readyState === 'complete') setTimeout(init, 500); else window.addEventListener('load', () => setTimeout(init, 500));

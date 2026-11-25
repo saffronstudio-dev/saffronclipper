@@ -81,12 +81,39 @@ def geometry(name, top=.32, width=1080, height=1920, cam_box=None):
                 'w':w,'h':size,'circle':name=='circle'}]
     return {'mode':'layers','layers':layers,'width':width,'height':height}
 
-def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx='', cam_box=None):
+CAM_FRAMES = ('none', 'saffron', 'royal', 'cyber', 'pulse_saffron', 'neon_flow', 'cyber_scan')
+
+def _frame_rgb(cam_frame, angle_expr='0'):
+    if cam_frame == 'saffron':
+        return '255', '111', '0'
+    if cam_frame == 'royal':
+        return '255', '208', '0'
+    if cam_frame == 'cyber':
+        return '30', '144', '255'
+    if cam_frame == 'pulse_saffron':
+        return '255', 'round(111+97*(0.5+0.5*sin(T*4)))', 'round(20*(0.5+0.5*sin(T*4)))'
+    if cam_frame == 'neon_flow':
+        return (
+            'round(142+113*sin(T*3))',
+            'round(150+70*sin(T*3+2.1))',
+            'round(128+127*sin(T*3+4.2))',
+        )
+    if cam_frame == 'cyber_scan':
+        return (
+            f'round(30+225*pow(0.5+0.5*cos({angle_expr}-T*3.5),4))',
+            f'round(120+125*pow(0.5+0.5*cos({angle_expr}-T*3.5),4))',
+            '255',
+        )
+    return None
+
+def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx='', cam_box=None, cam_frame='none'):
     spec = geometry(name, top, width, height, cam_box)
     if spec['mode'] == 'blur':
         bw,bh=max(2,width//8*2),max(2,height//8*2)
         return f'[0:v]split=2[b][f];[b]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},boxblur=8:2,scale={width}:{height}[bg];[f]scale={width}:{height}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]'
     layers = spec['layers']; parts=[]
+    cam_frame = cam_frame if cam_frame in CAM_FRAMES else 'none'
+    border_px = max(6, round(8 * width / 1080))
     if len(layers)>1: parts.append('[0:v]split='+str(len(layers))+''.join(f'[s{i}]' for i in range(len(layers))))
     for i, layer in enumerate(layers):
         source = f'[s{i}]' if len(layers)>1 else '[0:v]'
@@ -96,8 +123,23 @@ def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx='', cam_b
             crop = f'crop={w}:{h}:{x}:{y},'
         w,h = layer['w'],layer['h']
         mask = ''
+        rgb = _frame_rgb(cam_frame, 'atan2(Y-H/2,X-W/2)') if layer['source'] == 'cam' else None
         if layer.get('circle'):
-            mask = ",format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(pow(X-W/2,2)+pow(Y-H/2,2),pow(min(W,H)/2,2)),255,0)'"
+            d2 = 'pow(X-W/2,2)+pow(Y-H/2,2)'
+            r_out = 'pow(min(W,H)/2,2)'
+            if rgb:
+                r_in = f'pow(max(1,min(W,H)/2-{border_px}),2)'
+                ring = f'between({d2},{r_in},{r_out})'
+                mask = f",format=rgba,geq=r='if({ring},{rgb[0]},r(X,Y))':g='if({ring},{rgb[1]},g(X,Y))':b='if({ring},{rgb[2]},b(X,Y))':a='if(lte({d2},{r_out}),255,0)'"
+            else:
+                mask = f",format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte({d2},{r_out}),255,0)'"
+        elif rgb:
+            if cam_frame in ('saffron', 'royal', 'cyber'):
+                hex_c = {'saffron': '0xff6f00', 'royal': '0xffd000', 'cyber': '0x1e90ff'}[cam_frame]
+                mask = f',drawbox=x=0:y=0:w=iw:h=ih:color={hex_c}@0.95:t={border_px}'
+            else:
+                edge = f'(lt(X,{border_px})+gte(X,W-{border_px})+lt(Y,{border_px})+gte(Y,H-{border_px}))'
+                mask = f",format=rgba,geq=r='if({edge},{rgb[0]},r(X,Y))':g='if({edge},{rgb[1]},g(X,Y))':b='if({edge},{rgb[2]},b(X,Y))':a='255'"
         look = cam_fx if layer['source'] == 'cam' else ''
         parts.append(source+crop+f'scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},setsar=1'+look+mask+f'[p{i}]')
     first = layers[0]
