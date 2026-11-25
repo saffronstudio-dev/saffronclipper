@@ -145,7 +145,6 @@
       const hidden = sec.classList.toggle('ed-hide-bin');
       binBtn.classList.toggle('primary', hidden);
     };
-    try { if (localStorage.getItem('sc-ed-hide-sidebar') === '1') applySidebar(true); } catch (e) {}
     sec.addEventListener('click', onClick); sec.addEventListener('change', onChange); drawGloss();
     document.addEventListener('keydown', e => {
       if (sec.hidden || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName || '') || e.target.isContentEditable) return;

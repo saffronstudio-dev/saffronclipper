@@ -8,7 +8,7 @@ body:has(#clip-editor-view:not([hidden])) main {
   padding: 14px 20px 20px;
 }
 
-body.ed-hide-sidebar .sidebar {
+body.ed-hide-sidebar:has(#clip-editor-view:not([hidden])) .sidebar {
   display: none;
 }
 
