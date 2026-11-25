@@ -10,3 +10,4 @@ streamlink
 pytchat
 av>=11,<19
 static-ffmpeg
+edge-tts>=6.1.0
