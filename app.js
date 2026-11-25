@@ -308,7 +308,7 @@ if($('live-preview-btn'))$('live-preview-btn').onclick=async()=>{
  try{
   const r=await request('/live/preview',{url});
   const img=new Image();
-  img.onload=()=>{liveStill=img;liveW=r.w||img.naturalWidth;liveH=r.h||img.naturalHeight;const ls=$('live-source');if(ls){ls.width=liveW;ls.height=liveH;}if($('live-format-badge'))$('live-format-badge').textContent='LIVE · '+formatRatioLabel(liveW,liveH);if($('live-crop-box'))$('live-crop-box').hidden=false;};
+  img.onload=()=>{liveStill=img;liveW=r.w||img.naturalWidth;liveH=r.h||img.naturalHeight;const ls=$('live-source');if(ls){const lw=Math.max(960,liveW);ls.width=lw;ls.height=Math.round(lw*liveH/Math.max(1,liveW));}if($('live-format-badge'))$('live-format-badge').textContent='LIVE · '+formatRatioLabel(liveW,liveH);if($('live-crop-box'))$('live-crop-box').hidden=false;};
   img.src=r.url;
  }catch(e){$('live-stats').textContent='⚠ '+e.message;$('live-box').hidden=false;}
  finally{btn.disabled=false;btn.textContent='Get live preview';}

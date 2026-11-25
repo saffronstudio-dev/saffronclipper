@@ -2936,12 +2936,12 @@ h1, h2, h3 {
 
 #quick-source,
 #live-source {
-  width: 100%;
+  max-width: 100%;
   max-height: 380px;
+  width: auto;
   height: auto;
   display: block;
   margin: 0 auto;
-  object-fit: contain;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-glass-bright);
   touch-action: none;
