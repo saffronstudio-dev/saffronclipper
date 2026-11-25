@@ -757,10 +757,24 @@ def live_preview(b:dict):
  stream_url=target.url if hasattr(target,'url') else str(b.get('url','')).strip()
  title=''
  try:
-  with yt_dlp.YoutubeDL({'quiet':True,'no_warnings':True,'format':'best[height<=720]/best','socket_timeout':10}) as y:
-   info=y.extract_info(stream_url,download=False)
-   media_url=info.get('url') or ''
-   title=str(info.get('title') or '')
+  media_url=''
+  for fmt in ('bestvideo[height<=720]/best[height<=720]/bestvideo/best', None):
+   opts={'quiet':True,'no_warnings':True,'socket_timeout':10}
+   if fmt:opts['format']=fmt
+   try:
+    with yt_dlp.YoutubeDL(opts) as y:
+     info=y.extract_info(stream_url,download=False)
+     title=str(info.get('title') or title)
+     media_url=info.get('url') or ''
+     if not media_url and info.get('formats'):
+      vfmts=[f for f in info['formats'] if f.get('url') and f.get('vcodec') not in (None,'none')]
+      if vfmts:
+       vfmts.sort(key=lambda f:abs((f.get('height') or 720)-720))
+       media_url=vfmts[0]['url']
+     if media_url:break
+   except Exception as inner_e:
+    if 'requested format is not available' in str(inner_e).lower() and fmt is not None:continue
+    raise
  except Exception as e:
   msg=str(e)
   if 'members-only' in msg.lower() or 'join this channel' in msg.lower():
