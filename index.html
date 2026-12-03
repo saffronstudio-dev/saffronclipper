@@ -155,7 +155,8 @@
           <b>Help Krish Keep Building Saffron Clipper</b>
           <p>Saffron Clipper is free and open-source, engineered with passion by Krish. Every contribution directly accelerates faster GPU pipelines, smarter face-tracking models, and next-gen kinetic subtitle features for creators worldwide.</p>
           <div class="don-links">
-            <a id="don-rzp" target="_blank" rel="noopener" hidden>Donate with UPI / cards (Razorpay)</a>
+            <a id="don-rzp" target="_blank" rel="noopener" hidden>Donate with UPI or Cards (Razorpay India)</a>
+            <a id="don-bmc" target="_blank" rel="noopener" hidden>Buy Me a Coffee (International Cards / PayPal)</a>
             <a id="don-pp" target="_blank" rel="noopener" hidden>Donate with PayPal</a>
           </div>
           <p class="muted">Cannot donate? A star on GitHub helps just as much. Thank you!</p>
@@ -163,7 +164,7 @@
         </dialog>
       </div>
       <div class="social">
-        <a class="gh" href="https://github.com/krish/saffronclipper" target="_blank" rel="noopener">Saffron Clipper on GitHub</a>
+        <a class="gh" href="https://github.com/saffronstudio-dev/saffronclipper" target="_blank" rel="noopener">Saffron Clipper on GitHub</a>
         <span class="author-badge">Built by Krish</span>
         <button class="don" id="donate" type="button" hidden>Support Krish</button>
       </div>
@@ -647,30 +648,10 @@
         <h2><span class="step">04</span> Give it a voice</h2>
         <label class="toggle"><input id="captions" type="checkbox" checked> Burn in subtitles</label>
       </div>
-      <div class="caption-styles">
-        <button class="caption-choice active saffron" data-style="saffron"><span>This is <strong>Viral</strong></span><b>Saffron Glow</b><small>Radiant Kesari and warm gold</small></button>
-        <button class="caption-choice fusion" data-style="fusion"><span>Saffron <strong>Blue Gold</strong></span><b>Tri-Shade Fusion</b><small>Saffron, Royal Blue and Yellow</small></button>
-        <button class="caption-choice kesari" data-style="kesari"><span>Royal <strong>Kesari</strong></span><b>Royal Kesari</b><small>Imperial gold and saffron</small></button>
-        <button class="caption-choice fire" data-style="fire"><span>Fire <strong>Hype</strong></span><b>Bollywood Fire</b><small>Fiery saffron-red energy</small></button>
-        <button class="caption-choice karaoke" data-style="karaoke"><span>Karaoke <strong>Pop</strong></span><b>Karaoke</b><small>White line, yellow spoken word</small></button>
-        <button class="caption-choice tiktok" data-style="tiktok"><span>TikTok <strong>Clean</strong></span><b>TikTok</b><small>Mixed case, lime word</small></button>
-        <button class="caption-choice pill" data-style="pill"><span>Spoken <strong>Pill</strong></span><b>Pill</b><small>Word sits on lime pill</small></button>
-        <button class="caption-choice oneword" data-style="oneword"><span><strong>One</strong></span><b>One word</b><small>One huge word at a time</small></button>
-        <button class="caption-choice cine" data-style="cine"><span>cinematic <strong>line</strong></span><b>Cinematic</b><small>Quiet lowercase wide spacing</small></button>
-        <button class="caption-choice boxed" data-style="boxed"><span>Dark <strong>Boxed</strong></span><b>Boxed</b><small>Dark box behind line</small></button>
-        <button class="caption-choice outlined" data-style="outlined"><span>Thick <strong>Outline</strong></span><b>Outlined</b><small>White with thick black border</small></button>
-        <button class="caption-choice comic" data-style="comic"><span>Comic <strong>Pop</strong></span><b>Comic</b><small>Yellow comic italic</small></button>
-        <button class="caption-choice hormozi" data-style="hormozi"><span>This is <strong>Viral</strong></span><b>Hormozi Saffron</b><small>White + Gold pop, thick outline</small></button>
-        <button class="caption-choice mrbeast" data-style="mrbeast"><span>This is <strong>Wild</strong></span><b>MrBeast</b><small>Yellow + Saffron, huge outline</small></button>
-        <button class="caption-choice gta" data-style="gta"><span>This is <strong>Epic</strong></span><b>Cyber Saffron</b><small>Saffron, Gold and Midnight</small></button>
-        <button class="caption-choice bold" data-style="bold"><span>This is <strong>Wild</strong></span><b>Impact Bold</b><small>Bold active-word highlight</small></button>
-        <button class="caption-choice clean" data-style="clean"><span>This is wild.</span><b>Minimal Clean</b><small>Quiet, elegant subtitles</small></button>
-      </div>
-
-      <div class="controls">
-        <label>Spoken language
+      <div class="controls" style="margin-bottom:12px">
+        <label>Subtitle language (1-click switch)
           <select id="language-manual">
-            <option value="">Auto (Whisper Auto-Detect / Hinglish)</option>
+            <option value="">Auto (Hindi → Hinglish)</option>
             <option value="hinglish">Hinglish (Hindi in English letters)</option>
             <option value="en">English</option>
             <option value="hi">Hindi (Devanagari)</option>
@@ -732,6 +713,31 @@
         <button id="transcribe" class="secondary">Generate subtitles</button>
         <button id="analyze-hook-btn" class="secondary" type="button" title="Evaluate first 3.5s hook drop-off score">Viral Hook Score</button>
         <span id="hook-analysis-results" class="pill" style="display:none"></span>
+      </div>
+      <div class="caption-styles">
+        <button class="caption-choice active saffron" data-style="saffron"><span>This is <strong>Viral</strong></span><b>Saffron Glow</b><small>Radiant Kesari and warm gold</small></button>
+        <button class="caption-choice fire" data-style="fire"><span>Fire <strong>Hype</strong></span><b>Bollywood Fire</b><small>Fiery saffron-red energy</small></button>
+        <button class="caption-choice karaoke" data-style="karaoke"><span>Karaoke <strong>Pop</strong></span><b>Karaoke</b><small>White line, yellow spoken word</small></button>
+        <button class="caption-choice tiktok" data-style="tiktok"><span>TikTok <strong>Clean</strong></span><b>TikTok</b><small>Mixed case, lime word</small></button>
+        <button class="caption-choice pill" data-style="pill"><span>Spoken <strong>Pill</strong></span><b>Pill</b><small>Word sits on lime pill</small></button>
+        <button class="caption-choice oneword" data-style="oneword"><span><strong>One</strong></span><b>One word</b><small>One huge word at a time</small></button>
+        <button class="caption-choice cine" data-style="cine"><span>cinematic <strong>line</strong></span><b>Cinematic</b><small>Quiet lowercase wide spacing</small></button>
+        <button class="caption-choice boxed" data-style="boxed"><span>Dark <strong>Boxed</strong></span><b>Boxed</b><small>Dark box behind line</small></button>
+        <button class="caption-choice comic" data-style="comic"><span>Comic <strong>Pop</strong></span><b>Comic</b><small>Yellow comic italic</small></button>
+        <button class="caption-choice hormozi" data-style="hormozi"><span>This is <strong>Viral</strong></span><b>Hormozi</b><small>White + Cyan pop, thick outline</small></button>
+        <button class="caption-choice mrbeast" data-style="mrbeast"><span>This is <strong>Wild</strong></span><b>MrBeast</b><small>Yellow + Orange, huge outline</small></button>
+        <button class="caption-choice gta" data-style="gta"><span>This is <strong>Epic</strong></span><b>Cyber Saffron</b><small>Neon Cyan + Pink pop</small></button>
+        <button class="caption-choice clean" data-style="clean"><span>This is wild.</span><b>Minimal Clean</b><small>Quiet, elegant subtitles</small></button>
+        <button class="caption-choice podcast" data-style="podcast"><span>Real <strong>Talk</strong></span><b>Podcast Pill</b><small>Frosted slate pill, amber pop</small></button>
+        <button class="caption-choice neon_ice" data-style="neon_ice"><span>ICE <strong>COLD</strong></span><b>Neon Ice</b><small>Electric blue glow, ice cyan</small></button>
+        <button class="caption-choice bloodline" data-style="bloodline"><span>CLUTCH <strong>MODE</strong></span><b>Bloodline</b><small>White + crimson rage highlight</small></button>
+        <button class="caption-choice mint_pop" data-style="mint_pop"><span>Fresh <strong>Vibe</strong></span><b>Mint Pop</b><small>Mint white on emerald pill</small></button>
+        <button class="caption-choice violet_cyber" data-style="violet_cyber"><span>CYBER <strong>FLUX</strong></span><b>Violet Cyber</b><small>Lavender + electric magenta</small></button>
+        <button class="caption-choice gold_luxury" data-style="gold_luxury"><span>Pure <strong>Gold</strong></span><b>Velvet Gold</b><small>Editorial white + champagne gold</small></button>
+        <button class="caption-choice retro_arcade" data-style="retro_arcade"><span>GAME <strong>OVER</strong></span><b>Retro Arcade</b><small>Sky cyan + arcade yellow</small></button>
+        <button class="caption-choice sunset_grad" data-style="sunset_grad"><span>GOLDEN <strong>HOUR</strong></span><b>Sunset Coral</b><small>Warm peach + coral pink</small></button>
+        <button class="caption-choice lime_punch" data-style="lime_punch"><span>ACID <strong>PUNCH</strong></span><b>Lime Punch</b><small>Charcoal on lime, black pop</small></button>
+        <button class="caption-choice story_serif" data-style="story_serif"><span>Once <strong>Upon</strong></span><b>Editorial Story</b><small>Serif ivory + warm rose</small></button>
       </div>
 
       <p class="muted">Transcribes your selected time range locally. First use downloads speech model. Check names and Hindi/English words before posting.</p>
@@ -1019,13 +1025,13 @@
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261125-h15"></script>
+<script src="/assets/app.js?v=20261126-2"></script>
 <script src="/assets/extras.js?v=20261125-h2"></script>
 <script src="/assets/transcripts.js?v=20261125-h1"></script>
 <script src="/assets/vision.js?v=20261125-h2"></script>
 <script src="/assets/youtube-feed.js?v=20261125-h5"></script>
-<script src="/assets/capdraw.js?v=20261125-h1"></script>
-<script src="/assets/editor.js?v=20261125-h10"></script>
+<script src="/assets/capdraw.js?v=20261126-2"></script>
+<script src="/assets/editor.js?v=20261126-8"></script>
 <script src="/assets/report.js?v=20261125-h2"></script>
 </body>
 </html>

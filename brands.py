@@ -5,7 +5,7 @@ import re
 import threading
 
 KEYS=('caption_font','caption_size','caption_color','caption_active','caption_outline','caption_max_words')
-FONTS=('Arial','Arial Black','Impact','Verdana','Georgia','Nirmala UI','DejaVu Sans','Liberation Sans')
+FONTS=('Impact','Segoe UI Black','Bahnschrift','Franklin Gothic Medium','Trebuchet MS','Georgia','Palatino Linotype','Consolas','Comic Sans MS','Ink Free')
 
 def appearance(body):
     result={}

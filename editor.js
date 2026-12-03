@@ -14,13 +14,29 @@
 
   // ---------- catalogues (all shown as pictures, not lists)
   const STYLES = {
-    karaoke: ['Karaoke', 'color:#fff;font-weight:800', 'color:#ffe14a'], tiktok: ['TikTok', 'color:#fff;font-weight:900;-webkit-text-stroke:2px #000;paint-order:stroke fill', 'color:#25f4ee'],
-    pill: ['Pill', 'color:#fff;font-weight:700;background:#000a;border-radius:99px;padding:2px 10px', 'background:#ff3d6e;border-radius:99px;padding:2px 8px'],
-    oneword: ['One word', 'color:#fff;font-weight:900;font-size:22px', ''], cine: ['Cinematic', 'color:#eee;font-weight:300;letter-spacing:.25em;font-size:11px', 'color:#fff;font-weight:700'],
-    boxed: ['Boxed', 'color:#fff;font-weight:800', 'background:#ffe14a;color:#000;padding:0 5px'], outlined: ['Outlined', 'color:transparent;-webkit-text-stroke:1.5px #fff;font-weight:900', 'color:#ffe14a;-webkit-text-stroke:0'],
-    comic: ['Comic', 'color:#ffe14a;font-weight:900;font-style:italic;-webkit-text-stroke:2px #c00;paint-order:stroke fill', 'color:#fff'], gta: ['GTA Neon', 'color:#ff4fa3;font-weight:900;text-shadow:0 0 8px #ff4fa3', 'color:#4ff0ff;text-shadow:0 0 8px #4ff0ff'],
-    bold: ['Impact', 'color:#fff;font-weight:900;text-transform:uppercase;font-family:Impact,sans-serif', 'color:#ffe14a'], hormozi: ['Hormozi', 'color:#fff;font-weight:900;text-transform:uppercase', 'color:#3ddc84'],
-    mrbeast: ['MrBeast', 'color:#fff;font-weight:900;-webkit-text-stroke:3px #000;paint-order:stroke fill;text-transform:uppercase', 'color:#ff3d3d'], clean: ['Clean', 'color:#fff;font-weight:500', 'font-weight:800'],
+    saffron: ['Saffron Glow', 'color:#faf8f5;font-weight:900;text-transform:uppercase;-webkit-text-stroke:2px #0b0e17;paint-order:stroke fill;text-shadow:0 2px 6px #ff4500', 'color:#ff7700'],
+    fire: ['Bollywood Fire', 'color:#ffd700;font-weight:900;text-transform:uppercase;-webkit-text-stroke:2.5px #140b0b;paint-order:stroke fill;text-shadow:0 2px 6px #ff7700', 'color:#ff3300'],
+    karaoke: ['Karaoke', 'color:#fff;font-weight:800;text-transform:uppercase;-webkit-text-stroke:2.5px #000;paint-order:stroke fill', 'color:#ffe500'],
+    tiktok: ['TikTok', 'color:#fff;font-weight:800;-webkit-text-stroke:2px #000;paint-order:stroke fill', 'color:#d4fb58'],
+    pill: ['Pill', 'color:#fff;font-weight:800;-webkit-text-stroke:2px #000;paint-order:stroke fill', 'background:#d4fb58;color:#000;-webkit-text-stroke:0;border-radius:99px;padding:1px 8px'],
+    oneword: ['One word', 'color:#ffe500;font-weight:900;text-transform:uppercase;font-size:22px;-webkit-text-stroke:2.5px #000;paint-order:stroke fill', 'color:#ffe500'],
+    cine: ['Cinematic', 'color:#f2f2f2;font-weight:400;letter-spacing:.18em;font-size:12px;text-transform:lowercase', 'color:#fff;font-weight:700'],
+    boxed: ['Boxed', 'color:#fff;font-weight:800;background:rgba(24,16,24,.82);padding:2px 6px;border-radius:4px', 'color:#ffe500'],
+    comic: ['Comic', 'color:#ffe500;font-weight:900;text-transform:uppercase;font-style:italic;-webkit-text-stroke:2.5px #000;paint-order:stroke fill;text-shadow:2px 2px 0 #ff4ba5', 'color:#fff'],
+    hormozi: ['Hormozi', 'color:#fff;font-weight:900;text-transform:uppercase;-webkit-text-stroke:2.5px #000;paint-order:stroke fill', 'color:#00ffff'],
+    mrbeast: ['MrBeast', 'color:#ffff00;font-weight:900;text-transform:uppercase;-webkit-text-stroke:3px #000;paint-order:stroke fill', 'color:#ff6600'],
+    gta: ['Cyber Saffron', 'color:#43ffef;font-weight:900;text-transform:uppercase;-webkit-text-stroke:2px #310c56;paint-order:stroke fill;text-shadow:0 2px 6px #00ccff', 'color:#ff45a8'],
+    clean: ['Clean', 'color:#fff;font-weight:500;text-transform:lowercase', 'font-weight:800'],
+    podcast: ['Podcast Pill', 'color:#fff7ed;font-weight:700;background:rgba(15,23,42,.85);padding:2px 8px;border-radius:8px', 'color:#fbbf24'],
+    neon_ice: ['Neon Ice', 'color:#fff;font-weight:900;text-transform:uppercase;-webkit-text-stroke:2px #00d4ff;paint-order:stroke fill;text-shadow:0 0 8px #00d4ff', 'color:#7df9ff'],
+    bloodline: ['Bloodline', 'color:#fff;font-weight:900;text-transform:uppercase;-webkit-text-stroke:2.5px #000;paint-order:stroke fill;text-shadow:0 2px 8px #99001a', 'color:#ff2a4b'],
+    mint_pop: ['Mint Pop', 'color:#e8fff5;font-weight:800;-webkit-text-stroke:2px #064e3b;paint-order:stroke fill', 'background:#34d399;color:#000;-webkit-text-stroke:0;border-radius:99px;padding:1px 8px'],
+    violet_cyber: ['Violet Cyber', 'color:#e9d5ff;font-weight:900;text-transform:uppercase;-webkit-text-stroke:2.5px #3b0764;paint-order:stroke fill;text-shadow:0 0 8px #ff2ee6', 'color:#ff2ee6'],
+    gold_luxury: ['Velvet Gold', 'color:#fff;font-weight:700;-webkit-text-stroke:1.5px #101010;paint-order:stroke fill;text-shadow:0 2px 6px rgba(0,0,0,.7)', 'color:#ffd700'],
+    retro_arcade: ['Retro Arcade', 'color:#38bdf8;font-weight:900;text-transform:uppercase;-webkit-text-stroke:2.5px #000;paint-order:stroke fill;text-shadow:2px 2px 0 #0f172a', 'color:#facc15'],
+    sunset_grad: ['Sunset Coral', 'color:#ffedd5;font-weight:900;text-transform:uppercase;-webkit-text-stroke:2.5px #4c0519;paint-order:stroke fill', 'color:#fb7185'],
+    lime_punch: ['Lime Punch', 'color:#09090b;font-weight:900;text-transform:uppercase;background:#a3e635;padding:1px 7px;border-radius:4px', 'background:#000;color:#fff;padding:1px 7px;border-radius:4px'],
+    story_serif: ['Editorial Story', 'font-family:Georgia,serif;color:#fefce8;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.75)', 'color:#fda4af'],
   };
   const LAYOUTS = [['stack', 'Face + game'], ['bottom', 'Game + face'], ['blur', 'Blurred'], ['fill', 'Fill'], ['game', 'Game only'], ['pip_tl', 'Cam ↖'], ['pip_tr', 'Cam ↗'], ['pip_bl', 'Cam ↙'], ['pip_br', 'Cam ↘'], ['circle', 'Circle'], ['side', 'Side by side']];
   function layoutSvg(id) {
@@ -36,7 +52,7 @@
   const ASPECTS = [['vertical', '9:16'], ['square', '1:1'], ['portrait', '4:5'], ['threefour', '3:4'], ['landscape', '16:9']];
   const HOOKS = [['impact', 'Impact'], ['neon', 'Neon'], ['banner', 'Banner'], ['box', 'Box']];
   const PRESETS = [['shorts', 'YouTube Shorts', 180], ['tiktok', 'TikTok', 600], ['reels', 'Instagram Reels', 90]];
-  const FONTS = ['Arial', 'Arial Black', 'Impact', 'Verdana', 'Georgia', 'Nirmala UI', 'DejaVu Sans', 'Liberation Sans'];
+  const FONTS = ['Impact', 'Segoe UI Black', 'Bahnschrift', 'Franklin Gothic Medium', 'Trebuchet MS', 'Georgia', 'Palatino Linotype', 'Consolas', 'Comic Sans MS', 'Ink Free'];
   const COLORS = ['#FFFFFF', '#FFE14A', '#FF3D6E', '#4FF0FF', '#3DDC84', '#FF8A00', '#A66BFF', '#000000'];
   const SIZES = [['S', 44], ['M', 58], ['L', 74], ['XL', 92]];
   const LOOKS = [['Normal', 0, 1, 1, 0], ['Vivid', .02, 1.15, 1.35, .3], ['Bright', .1, 1.05, 1.1, .1], ['Moody', -.08, 1.2, .85, .2], ['Sharp', 0, 1.1, 1, .9]];
@@ -49,7 +65,7 @@
   };
 
   // ---------- state: everything editable lives in `st`, so undo/redo is a snapshot
-  let sortBest = false, clips = [], file = '', info = null, st = null, original = null, undo = [], redo = [], tab = 'captions';
+  let sortBest = false, clips = [], file = '', info = null, st = null, original = null, undo = [], redo = [], tab = 'captions', retranscribeToken = 0, busyExport = false, busyLang = false, langStatusMsg = '';
   let vt = 0, playing = false, curPiece = 0, token = 0, sel = 0;
   let captionProfiles = {}, profilesReady = false;
   const thumbs = new Map();
@@ -181,7 +197,7 @@
       hook: s.hook || '', hook_enabled: s.hook_enabled !== false, hook_style: s.hook_style || 'impact', fade_inout: !!s.fade_inout, top: Number(s.top || 0.32),
       cam: s.cam || { x: 0, y: 0, w: .3, h: .3 }, game: s.game || { x: 0, y: 0, w: 1, h: 1 }, cam_box: s.cam_box || null, cam_frame: s.cam_frame || 'none',
       cam_brightness: s.cam_brightness == null ? 0 : s.cam_brightness, cam_contrast: s.cam_contrast == null ? 1 : s.cam_contrast, cam_saturation: s.cam_saturation == null ? 1 : s.cam_saturation, cam_clarity: s.cam_clarity == null ? 0 : s.cam_clarity,
-      censor_mode: s.censor_mode || 'off', censor_words: s.censor_words || '', clip_progress: s.clip_progress === true, loop_end: s.loop_end === true,
+      censor_mode: s.censor_mode || 'off', censor_words: s.censor_words || '', clip_progress: s.clip_progress === true, loop_end: s.loop_end === true, language: s.language || '',
       effect_cues: (s.effect_cues || []).map(cue => ({ ...cue })),
       pieces: (s.segments && s.segments.length ? s.segments : [{ start: Number(s.start || 0), end: Number(s.end || 0) }]).map(p => ({ start: Number(p.start), end: Number(p.end) })), words: [], base: base.duration || 0,
     };
@@ -192,7 +208,8 @@
       st.words.push({ a: word.start, b: word.end, text: word.text });
     }
     original = snap(); undo = []; redo = []; sel = 0;
-    try { const d = localStorage.getItem(draftKey()); if (d) { const dd = JSON.parse(d); if (dd && Array.isArray(dd.pieces) && dd.cam && confirm('Restore your unsaved changes for this clip?')) { st = dd; } else if (!dd || !Array.isArray(dd.pieces) || !dd.cam) localStorage.removeItem(draftKey()); } } catch (e) { /* ignore */ }
+    let hasDraft = false;
+    try { const d = localStorage.getItem(draftKey()); if (d) { const dd = JSON.parse(d); if (dd && Array.isArray(dd.pieces) && dd.cam && confirm('Restore your unsaved changes for this clip?')) { st = dd; hasDraft = true; } else if (!dd || !Array.isArray(dd.pieces) || !dd.cam) localStorage.removeItem(draftKey()); } } catch (e) { /* ignore */ }
     const v = $('ed-src'); v.src = '/media/' + base.id; v.muted = false;
     vt = 0; playing = false; curPiece = 0; $('ed-play').textContent = '▶';
     $('ed-count').textContent = info.video_clips > 1 ? '(' + info.video_clips + ')' : '';
@@ -200,6 +217,7 @@
     v.onloadeddata = () => { seekTo(0); afterChange(); };
     v.onseeked = () => { if (!playing) { paint(); if (tab === 'framing') drawFrame(); } };
     afterChange();
+    if (!hasDraft && st.captions && !st.words.length) retranscribeClip(st.language || '');
   }
 
   // ---------- playback: the source video plays piece after piece, so cuts are live
@@ -284,8 +302,14 @@
     cap.style.display = ''; cap.style.top = clamp(100 * st.caption_y / 1920, 15, 92) + '%';
     cap.style.fontFamily = st.caption_font ? '"' + st.caption_font + '",sans-serif' : '';
     cap.style.fontSize = ((st.caption_size || 58) / 58) * 0.95 + 'em';
-    if (idx < 0) { cap.innerHTML = '<span class="ghost">⇕ drag captions</span>'; return; }
-    const per = Number(st.caption_max_words) || (st.caption_style === 'oneword' ? 1 : 4), from = idx - (idx % per);
+    if (idx < 0) {
+      if (!rw.length) { cap.innerHTML = '<span class="ghost">⇕ drag captions</span>'; return; }
+      const near = rw.findIndex(w => w.start >= vt), showIdx = near >= 0 ? near : Math.max(0, rw.length - 1);
+      const per = st.caption_style === 'oneword' ? 1 : (Number(st.caption_max_words) || 4), from = showIdx - (showIdx % per);
+      cap.innerHTML = rw.slice(from, from + per).map(w => '<span style="' + base + ';' + (st.caption_color ? 'color:' + st.caption_color + ';' : '') + 'opacity:0.82">' + esc(w.text) + '</span>').join(' ');
+      return;
+    }
+    const per = st.caption_style === 'oneword' ? 1 : (Number(st.caption_max_words) || 4), from = idx - (idx % per);
     cap.innerHTML = rw.slice(from, from + per).map((w, i) => '<span style="' + base + ';' + (st.caption_color ? 'color:' + st.caption_color + ';' : '') + (from + i === idx ? hi + ';' + (st.caption_active ? 'color:' + st.caption_active : '') : '') + '">' + esc(w.text) + '</span>').join(' ');
   }
   function wireStage() {
@@ -463,11 +487,16 @@
     if (isTr) return;
     if (!st) { pane.innerHTML = '<p class="muted">Pick a clip on the left.</p>'; return; }
     if (tab === 'captions') {
+      const domLangs = [...document.querySelectorAll('#language option')].map(o => [o.value, o.value === '' ? 'Auto (Hindi → Hinglish)' : o.textContent]);
+      const ED_LANGS = domLangs.length ? domLangs : [['', 'Auto (Hindi → Hinglish)'], ['hinglish', 'Hinglish (Hindi in English)'], ['hi', 'Hindi (Devanagari)'], ['en', 'English'], ['ur', 'Urdu: اردو']];
       pane.innerHTML = '<label class="ed-chk"><input type="checkbox" data-key="captions"' + (st.captions ? ' checked' : '') + '> Captions on</label>' +
+        '<h4>Subtitle language</h4><div class="ed-row"><select id="ed-lang" aria-label="Subtitle language"' + (busyLang ? ' disabled' : '') + '>' +
+        ED_LANGS.map(([v, l]) => '<option value="' + v + '"' + ((st.language || '') === v ? ' selected' : '') + '>' + esc(l) + '</option>').join('') +
+        '</select><small id="ed-lang-status" class="muted">' + esc(langStatusMsg) + '</small></div>' +
         '<div class="ed-styles">' + Object.entries(STYLES).map(([k, [n, base, hi]]) => '<button type="button" class="ed-style' + (st.caption_style === k ? ' on' : '') + '" data-style="' + k + '"><span class="demo"><span style="' + base + '">YOUR </span><span style="' + base + ';' + hi + '">STORY</span></span><small>' + n + '</small></button>').join('') + '</div>' +
         '<h4>Size</h4><div class="ed-row">' + SIZES.map(([n, v]) => chip('data-size="' + v + '"', n, Number(st.caption_size) === v)).join('') + chip('data-size=""', 'Auto', !st.caption_size) + '</div>' +
         '<h4>Words per line</h4><div class="ed-row">' + [1, 2, 3, 4, 5, 6].map(n => chip('data-words="' + n + '"', n, Number(st.caption_max_words) === n)).join('') + '</div>' +
-        '<h4>Font</h4><div class="ed-row">' + chip('data-font=""', 'Auto', !st.caption_font) + FONTS.map(f => '<button type="button" class="ed-chip' + (st.caption_font === f ? ' on' : '') + '" data-font="' + f + '" style="font-family:\'' + f + '\'">Aa</button>').join('') + '</div>' +
+        '<h4>Font</h4><div class="ed-row">' + chip('data-font=""', 'Auto', !st.caption_font) + FONTS.map(f => '<button type="button" class="ed-chip' + (st.caption_font === f ? ' on' : '') + '" data-font="' + f + '" title="' + esc(f) + '" style="font-family:\'' + f + '\'">' + esc(f.split(' ')[0]) + '</button>').join('') + '</div>' +
         '<h4>Text colour</h4>' + swatches('caption_color') + '<h4>Active word</h4>' + swatches('caption_active') + '<h4>Outline</h4>' + swatches('caption_outline') +
         '<h4>Caption profiles</h4><div class="ed-row"><select id="ed-brand-profile" aria-label="Saved caption profile"><option value="">Choose saved profile</option>' +
         Object.keys(captionProfiles).map(name => '<option value="' + esc(name) + '">' + esc(name) + '</option>').join('') + '</select></div>' +
@@ -561,7 +590,7 @@
   function onClick(e) {
     if (!st) return;
     const q = sel2 => e.target.closest(sel2); let b;
-    if ((b = q('[data-style]'))) commit(() => { st.caption_style = b.dataset.style; });
+    if ((b = q('[data-style]'))) commit(() => { st.caption_style = b.dataset.style; st.caption_color = ''; st.caption_active = ''; st.caption_outline = ''; });
     else if ((b = q('[data-layout]'))) commit(() => { st.layout = b.dataset.layout; st.cam_box = null; });
     else if ((b = q('[data-size]'))) commit(() => { st.caption_size = b.dataset.size ? Number(b.dataset.size) : ''; });
     else if ((b = q('[data-words]'))) commit(() => { st.caption_max_words = Number(b.dataset.words); });
@@ -590,8 +619,70 @@
     else if ((b = q('[data-del]'))) commit(() => { st.words.splice(Number(b.dataset.del), 1); });
     else if ((b = q('[data-cut-word]'))) cutWord(Number(b.dataset.piece), Number(b.dataset.cutWord));
   }
+  async function retranscribeClip(lang) {
+    const base = info && (info.origin || info.source);
+    if (!base || !base.id || !st || !st.pieces.length) return;
+    const expectedFile = file, reqToken = ++retranscribeToken;
+    const seenPieces = new Set();
+    const pieces = st.pieces.filter(p => {
+      const k = p.start.toFixed(2) + ':' + p.end.toFixed(2);
+      if (seenPieces.has(k)) return false;
+      seenPieces.add(k); return true;
+    }).map(p => ({ start: p.start, end: p.end }));
+    const selEl = $('ed-lang'), expBtn = $('ed-export'), stEl = $('ed-lang-status');
+    busyLang = true; langStatusMsg = 'Updating…';
+    if (selEl) selEl.disabled = true;
+    if (stEl) stEl.textContent = langStatusMsg;
+    if (expBtn) { expBtn.disabled = true; expBtn.textContent = 'Updating subtitles…'; }
+    try {
+      const nextWords = [], seenWords = new Set();
+      for (let i = 0; i < pieces.length; i++) {
+        const p = pieces[i];
+        note('Generating subtitles in selected language… please wait');
+        const { job } = await req('/transcribe', { id: base.id, start: p.start, end: p.end, language: lang || null });
+        for (;;) {
+          await new Promise(r => setTimeout(r, 900));
+          if (file !== expectedFile || reqToken !== retranscribeToken) return;
+          const s = await req('/status/' + job);
+          if (file !== expectedFile || reqToken !== retranscribeToken) return;
+          if (s.message) { langStatusMsg = s.message; note(s.message); if ($('ed-lang-status')) $('ed-lang-status').textContent = s.message; }
+          if (s.status === 'error') throw new Error(s.error || 'Subtitle generation failed');
+          if (s.status === 'done') {
+            for (const w of s.words || []) {
+              const a = p.start + Number(w.start), b = p.start + Number(w.end), wk = a.toFixed(2) + w.text;
+              if (!seenWords.has(wk)) { seenWords.add(wk); nextWords.push({ a, b, text: w.text }); }
+            }
+            break;
+          }
+        }
+      }
+      if (file !== expectedFile || reqToken !== retranscribeToken || !st) return;
+      if (nextWords.length || st.words.length) {
+        commit(() => { st.words = nextWords; st.language = lang; st.captions = true; });
+        langStatusMsg = nextWords.length ? '✓ Updated' : 'No speech detected';
+        note(nextWords.length ? 'Subtitles updated! Click "Export changes" to save.' : 'No speech detected in this clip.');
+      } else {
+        st.language = lang; langStatusMsg = 'No speech detected';
+        note('No speech detected in this clip.');
+      }
+      if ($('ed-lang-status')) $('ed-lang-status').textContent = langStatusMsg;
+    } catch (err) {
+      if (file !== expectedFile || reqToken !== retranscribeToken) return;
+      note(err.message || 'Could not change language');
+      langStatusMsg = '';
+      if ($('ed-lang-status')) $('ed-lang-status').textContent = '';
+      if ($('ed-lang')) $('ed-lang').value = st.language || '';
+    } finally {
+      if (file === expectedFile && reqToken === retranscribeToken) {
+        busyLang = false;
+        if ($('ed-lang')) $('ed-lang').disabled = false;
+        if (expBtn) { expBtn.textContent = 'Export changes'; updateButtons(); }
+      }
+    }
+  }
   function onChange(e) {
     if (!st) return; const t = e.target;
+    if (t.id === 'ed-lang') { retranscribeClip(t.value); return; }
     if (t.id === 'ed-brand-profile') {
       const profile = Object.hasOwn(captionProfiles, t.value) ? captionProfiles[t.value] : null;
       if (profile) {
@@ -603,6 +694,7 @@
     if (t.matches('#ed-words [data-word]')) { const i = Number(t.dataset.word), text = t.value.trim(); if (!text) commit(() => { st.words.splice(i, 1); }); else if (text !== st.words[i].text) { const old = st.words[i].text; commit(() => { st.words[i].text = text; }); askAlways(old, text); } return; }
     const key = t.dataset && t.dataset.key; if (!key) return;
     const value = t.type === 'checkbox' ? t.checked : (t.type === 'color' ? t.value.toUpperCase() : t.value); if (st[key] === value) return; commit(() => { st[key] = value; });
+    if (key === 'captions' && value && !st.words.length) retranscribeClip(st.language || '');
   }
 
   // ---------- your words (glossary): fix a word once, every future caption, hook and title spells it right
@@ -663,7 +755,9 @@
   function updateButtons() {
     if ($('ed-dirty')) $('ed-dirty').hidden = !dirty();
     $('ed-undo').disabled = !undo.length; $('ed-redo').disabled = !redo.length;
-    $('ed-reset').disabled = !dirty(); $('ed-export').disabled = !dirty(); $('ed-export').textContent = dirty() ? 'Export changes' : 'No changes yet';
+    $('ed-reset').disabled = !dirty() || busyExport || busyLang;
+    if (busyExport || busyLang) { $('ed-export').disabled = true; }
+    else { $('ed-export').disabled = !dirty(); $('ed-export').textContent = dirty() ? 'Export changes' : 'No changes yet'; }
     const tracks = $('ed-export-tracks');
     tracks.hidden = !info || ['blur', 'fill', 'game'].includes(info.settings?.layout || 'blur');
     $('ed-reaction-gif').disabled = !file;
@@ -691,7 +785,7 @@
   async function exportNow() {
     if (!st || !dirty()) return;
     const scope = (document.querySelector('input[name=ed-scope]:checked') || {}).value || 'one', changes = {};
-    ['caption_style', 'captions', 'caption_y', 'voice_volume', 'caption_font', 'caption_size', 'caption_color', 'caption_active', 'caption_outline', 'caption_max_words', 'resolution', 'fps', 'layout', 'aspect', 'hook', 'hook_enabled', 'hook_style', 'fade_inout', 'top', 'cam', 'game', 'cam_box', 'cam_frame', 'cam_brightness', 'cam_contrast', 'cam_saturation', 'cam_clarity', 'censor_mode', 'censor_words', 'clip_progress', 'loop_end'].forEach(k => { changes[k] = st[k]; });
+    ['caption_style', 'captions', 'caption_y', 'voice_volume', 'caption_font', 'caption_size', 'caption_color', 'caption_active', 'caption_outline', 'caption_max_words', 'resolution', 'fps', 'layout', 'aspect', 'hook', 'hook_enabled', 'hook_style', 'fade_inout', 'top', 'cam', 'game', 'cam_box', 'cam_frame', 'cam_brightness', 'cam_contrast', 'cam_saturation', 'cam_clarity', 'censor_mode', 'censor_words', 'clip_progress', 'loop_end', 'language'].forEach(k => { changes[k] = st[k]; });
     const body = { file, scope, changes }, o = JSON.parse(original);
     const cut = JSON.stringify(o.pieces) !== JSON.stringify(st.pieces);
     const cues = (st.effect_cues || []).filter(cue => cue.at < length());
@@ -704,22 +798,31 @@
       body.words = rel(st.pieces).map(w => ({ start: Number(w.start.toFixed(3)), end: Number(w.end.toFixed(3)), text: w.text }));
       if (cut) body.segments = st.pieces;
     }
-    $('ed-export').disabled = true;
+    const expBtn = $('ed-export');
+    busyExport = true;
+    expBtn.disabled = true;
+    expBtn.textContent = 'Exporting 0%…';
     try {
       const { job, clips: n } = await req('/clips/reedit', body);
       for (;;) {
-        note('Exporting ' + n + ' clip(s)…'); await new Promise(r => setTimeout(r, 1500));
+        await new Promise(r => setTimeout(r, 400));
         const r = await req('/status/' + job);
         if (r.status === 'error') throw new Error(r.error || 'Export failed');
         if (r.status === 'done') {
           try { localStorage.removeItem(draftKey()); } catch (e) { /* ignore */ }
           const first = (r.clips || []).find(c => c.previous === file) || (r.clips || [])[0];
-          note('Done. The new version replaced the old one.');
+          busyExport = false;
+          expBtn.textContent = 'Export changes';
           if (typeof refreshLibrary === 'function') refreshLibrary().catch(() => {});
-          original = null; await openClip(first ? first.file || first.id || file : file); return;
+          original = null; await openClip(first ? first.file || first.id || file : file);
+          note('Done (100%). The new version replaced the old one.');
+          return;
         }
+        const pct = Math.max(0, Math.min(99, Math.round(Number(r.progress || 0))));
+        expBtn.textContent = 'Exporting ' + pct + '%…';
+        note('Exporting ' + n + ' clip(s)… ' + pct + '%');
       }
-    } catch (e) { note(e.message); updateButtons(); }
+    } catch (e) { busyExport = false; expBtn.textContent = 'Export changes'; note(e.message); updateButtons(); }
   }
 
   async function loadCaptionProfiles() {
@@ -754,7 +857,7 @@
     const views = ['editor-view', 'library-view', 'youtube-feed-view', 'clip-editor-view'];
     btn.onclick = () => { document.querySelectorAll('.nav, [data-jump]').forEach(x => x.classList.toggle('active', x === btn)); views.forEach(v => { const el = $(v); if (el) el.hidden = v !== 'clip-editor-view'; }); try { if (localStorage.getItem('sc-ed-hide-sidebar') === '1') { document.body.classList.add('ed-hide-sidebar'); const b = $('ed-sidebar-toggle'); if (b) b.textContent = '☰ Show sidebar'; } } catch (e) {} show(); };
     document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { $('clip-editor-view').hidden = true; btn.classList.remove('active'); document.body.classList.remove('ed-hide-sidebar'); if (playing) togglePlay(); }));
-    setInterval(() => { if (!sec.hidden && !playing && st && ['pulse_saffron', 'neon_flow', 'cyber_scan'].includes(st.cam_frame)) paint(); }, 50);
+    setInterval(() => { const v = $('clip-editor-view'); if (v && !v.hidden && !playing && st && ['pulse_saffron', 'neon_flow', 'cyber_scan'].includes(st.cam_frame)) paint(); }, 50);
     window.openInEditor = id => { btn.click(); setTimeout(() => openClip(id), 50); };
   }
   if (document.readyState === 'complete') setTimeout(init, 500); else window.addEventListener('load', () => setTimeout(init, 500));

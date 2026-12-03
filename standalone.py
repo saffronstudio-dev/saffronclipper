@@ -53,7 +53,19 @@ def attach(app,DATA,state,probe):
         with lock:
             record={**state.get(job,{}),**record}
             state[job]=record
-            temp=DATA/(job+'.state.tmp');temp.write_text(json.dumps(record),encoding='utf-8');temp.replace(DATA/(job+'.state.json'))
+            payload=json.dumps(record)
+            temp=DATA/(job+'.state.tmp');dest=DATA/(job+'.state.json')
+            for attempt in range(6):
+                try:
+                    temp.write_text(payload,encoding='utf-8');temp.replace(dest);break
+                except PermissionError:
+                    if attempt<5:time.sleep(0.02*(attempt+1))
+                    else:
+                        try:dest.write_text(payload,encoding='utf-8')
+                        except OSError:pass
+                        finally:
+                            try:temp.unlink(missing_ok=True)
+                            except OSError:pass
     # Completed work survives a restart; active work reports interruption.
     for f in DATA.glob('*.state.json'):
         try:

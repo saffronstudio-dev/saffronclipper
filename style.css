@@ -2868,6 +2868,26 @@ h1, h2, h3 {
 .caption-choice.hormozi span strong { color: var(--yellow); }
 .caption-choice.mrbeast span { color: var(--gold-soft); }
 .caption-choice.mrbeast span strong { color: var(--saffron-bright); }
+.caption-choice.podcast span { background: #0f172a; color: #fff7ed; padding: 2px 6px; border-radius: 4px; }
+.caption-choice.podcast span strong { color: #fbbf24; }
+.caption-choice.neon_ice span { color: #fff; text-shadow: 0 0 8px #00d4ff; }
+.caption-choice.neon_ice span strong { color: #7df9ff; }
+.caption-choice.bloodline span { color: #fff; text-shadow: 0 2px 6px #99001a; }
+.caption-choice.bloodline span strong { color: #ff2a4b; }
+.caption-choice.mint_pop span { color: #e8fff5; }
+.caption-choice.mint_pop span strong { background: #34d399; color: #000; padding: 1px 5px; border-radius: 4px; }
+.caption-choice.violet_cyber span { color: #e9d5ff; }
+.caption-choice.violet_cyber span strong { color: #ff2ee6; }
+.caption-choice.gold_luxury span { color: #fff; }
+.caption-choice.gold_luxury span strong { color: #ffd700; }
+.caption-choice.retro_arcade span { color: #38bdf8; }
+.caption-choice.retro_arcade span strong { color: #facc15; }
+.caption-choice.sunset_grad span { color: #ffedd5; }
+.caption-choice.sunset_grad span strong { color: #fb7185; }
+.caption-choice.lime_punch span { background: #a3e635; color: #09090b; padding: 1px 5px; border-radius: 4px; }
+.caption-choice.lime_punch span strong { background: #000; color: #fff; padding: 1px 5px; border-radius: 4px; }
+.caption-choice.story_serif span { font-family: Georgia, serif; color: #fefce8; }
+.caption-choice.story_serif span strong { color: #fda4af; }
 
 .info-tip {
   display: inline-flex;

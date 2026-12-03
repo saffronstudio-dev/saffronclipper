@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 from fastapi import HTTPException
 
-CHANGE_KEYS = {'aspect','resolution','fps','layout','top','cam','game','cam_box','cam_frame','caption_style','caption_y','captions','hook','title','post_caption'}
+CHANGE_KEYS = {'aspect','resolution','fps','layout','top','cam','game','cam_box','cam_frame','caption_style','caption_y','captions','language','hook','title','post_caption'}
 from styling import KEYS as STYLE_KEYS
 from brands import KEYS as BRAND_KEYS,appearance
 from hooks import KEYS as HOOK_KEYS,settings as hook_settings
@@ -207,15 +207,22 @@ def attach(app,data,state,probe,export,save):
             try:
                 for i,(file,old,settings) in enumerate(prepared):
                     child=export(settings)['job']
-                    while state.get(child,{}).get('status')=='running':time.sleep(.2)
+                    last_pct=-1
+                    while state.get(child,{}).get('status')=='running':
+                        cp=float(state.get(child,{}).get('progress') or 0)
+                        pct=min(99,max(0,int(round((i+max(0.0,min(100.0,cp))/100.0)/max(1,len(prepared))*100))))
+                        if pct!=last_pct:
+                            last_pct=pct
+                            save(job,{'progress':pct,'stage':f'Exporting {i+1}/{len(prepared)} ({pct}%)'})
+                        time.sleep(.2)
                     result=state[child]
-                    if result['status']!='done':raise RuntimeError(result.get('error','Export failed'))
+                    if result['status']!='done':raise RuntimeError(result.get('error') or 'Export failed')
                     old['superseded_by']=child
                     path=data/(file+'.json');temp=path.with_suffix('.json.tmp')
                     temp.write_text(json.dumps(old,ensure_ascii=False,indent=2),encoding='utf-8');temp.replace(path)
                     clips.append({'file':child,'previous':file,'was':ancestors(data,file),'title':settings.get('title','Edited clip'),'srt':result.get('srt')})
-                    save(job,{'clips':clips,'progress':(i+1)/len(prepared),'stage':f'Updated {i+1}/{len(prepared)}'})
-                save(job,{'status':'done','stage':'Edits applied','elapsed_seconds':round(time.monotonic()-began,2)})
+                    save(job,{'clips':clips,'progress':int(round((i+1)/len(prepared)*100)),'stage':f'Updated {i+1}/{len(prepared)}'})
+                save(job,{'status':'done','progress':100,'stage':'Edits applied','elapsed_seconds':round(time.monotonic()-began,2)})
             except Exception as error:save(job,{'status':'error','error':str(error)[-600:]})
         threading.Thread(target=work,daemon=True).start()
         return {'job':job,'clips':len(prepared)}

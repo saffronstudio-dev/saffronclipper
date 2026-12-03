@@ -374,15 +374,34 @@ def export(b:dict):
     fc+=f';[v]fade=t=in:st=0:d=0.25,fade=t=out:st={max(0,dur-0.3):.2f}:d=0.3[vfade]';vmap='[vfade]'
     if not af:fade_af=f'asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.25,afade=t=out:st={max(0,dur-0.3):.2f}:d=0.3'
    state[job].update(message='Rendering vertical clip with '+style+' captions' if words else 'Rendering vertical clip')
-   base=['ffmpeg','-y','-v','error','-ss',str(start),'-i',str(src),'-t',str(dur),*(plan.inputs if plan else []),'-filter_complex',fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',fade_af] if fade_af else []),'-t',str(dur),'-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart']
+   base=['ffmpeg','-y','-v','error','-progress','pipe:1','-nostats','-ss',str(start),'-i',str(src),'-t',str(dur),*(plan.inputs if plan else []),'-filter_complex',fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',fade_af] if fade_af else []),'-t',str(dur),'-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart']
    if fps:base+=['-r',str(fps),'-fps_mode','cfr']
-   for encoder in encoders.h264(cq=22,x264_preset='fast',nv_preset='p5',vt_bitrate='7M',max_bitrate='7M',bufsize='14M'):
+   r_err=''
+   r_code=1
+   for encoder in encoders.h264(cq=20,x264_preset='veryfast',nv_preset='p4',vt_bitrate='8M',max_bitrate='10M',bufsize='20M',threads=0):
     # NVIDIA: also decode the source on the GPU (4K VP9/AV1 on the CPU is what pinned it at 100%); retry on the CPU if that fails.
     for hw in ((['-hwaccel','auto'],[]) if encoder[1]!='libx264' and encoder[1]!='h264_videotoolbox' else ([],)):
-     r=subprocess.run(base[:4]+hw+base[4:]+encoder+['-pix_fmt','yuv420p',str(out)],capture_output=True,text=True,cwd=str(DATA))
-     if r.returncode==0:break
-    if r.returncode==0:break
-   if r.returncode:raise RuntimeError(r.stderr[-900:])
+     cmd=base[:4]+hw+base[4:]+encoder+['-pix_fmt','yuv420p',str(out)]
+     p=subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding='utf-8',errors='replace',cwd=str(DATA))
+     err_chunks=[]
+     def _drain_err():
+      if p.stderr:err_chunks.append(p.stderr.read())
+     t_err=threading.Thread(target=_drain_err,daemon=True);t_err.start()
+     try:
+      if p.stdout:
+       for line in p.stdout:
+        if line.startswith('out_time_us='):
+         try:
+          us=int(line.split('=',1)[1].strip())
+          if us>=0 and dur>0:state[job]['progress']=min(99,max(1,int(us/(dur*10000))))
+         except ValueError:pass
+     finally:
+      t_err.join(timeout=5)
+      r_err=''.join(err_chunks)
+      r_code=p.wait()
+     if r_code==0:break
+    if r_code==0:break
+   if r_code:raise RuntimeError(r_err[-900:] or f'FFmpeg exited with code {r_code}')
    finished={'status':'done','file':job,'meta':probe(out),'encoder':encoder[1],'caption_words':len(words),'srt':f'/text/{job}/srt' if words else None}
    (DATA/(job+'.json')).write_text(json.dumps({'source':id,'settings':{**b,'words':words},'result':finished},indent=2),encoding='utf-8')
    state[job]=finished
@@ -393,7 +412,7 @@ except ValueError:LIVE_AUTO_HOURS=3.0
 PAD=4.0         # seconds fetched before a section: yt-dlp cuts on a keyframe, export trims exactly
 FAST_OVER=600   # seconds: longer videos go audio-first, short ones are downloaded whole
 def _yt(opts):
- return ytdl.YDL({'noplaylist':True,'quiet':True,'no_warnings':True,'socket_timeout':20,'retries':3,'fragment_retries':3,'concurrent_fragment_downloads':6,**opts})
+ return ytdl.YDL({'noplaylist':True,'quiet':True,'no_warnings':True,'socket_timeout':25,'retries':10,'fragment_retries':10,'continuedl':True,'concurrent_fragment_downloads':8,**opts})
 def _dur(p):
  r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(p)],capture_output=True,text=True,check=True);return float(r.stdout.strip())
 
@@ -659,7 +678,8 @@ def make(b:dict):
      body['words']=transcribe(DATA/(sid2+'.mp4'),start,end,DATA,lambda m:None,lang,(large_v3() if acc=='best' else None))['words']
     else:
      ws=c['words']       # YouTube's own captions: better than a local model on game audio, and no waiting
-     if lang=='hinglish':
+     has_deva=any('\u0900'<=ch<='\u097f' for w in ws for ch in str(w.get('text','')))
+     if lang=='hinglish' or (lang is None and has_deva):
       ws=collapse_repeats([dict(w,text=ascii_fold(to_hinglish(w['text'])).strip()) for w in ws if str(w.get('text','')).strip()])
       ws=[w for w in ws if w['text']]
      body['words']=ws
@@ -696,7 +716,7 @@ def live_render(sess,start,dur,why,chat_feature):
  real=_dur(out);lap('cut')
  lang=o.get('language') or None;want_caps=o.get('captions',True) is not False
  if want_caps:
-  res=transcribe(out,0,real,DATA,lambda m:None,('hinglish' if lang=='hinglish' else lang),'base')
+  res=transcribe(out,0,real,DATA,lambda m:None,('hinglish' if lang=='hinglish' else lang),None if lang in (None,'hi','hinglish') else 'base')
   words=res['words']
   if res.get('language')=='hi' and lang in (None,'hinglish'):
    words=[dict(w,text=to_hinglish(w['text'])) for w in words]
@@ -841,12 +861,12 @@ def supporters():
 
 @app.get('/donate')
 def donate():
- """Optional donate links (donate.json or SAFFRONCLIPPER_DONATE_RAZORPAY / SAFFRONCLIPPER_DONATE_PAYPAL). Only https links are served; nothing is unlocked by donating."""
+ """Optional donate links (donate.json or SAFFRONCLIPPER_DONATE_RAZORPAY / SAFFRONCLIPPER_DONATE_BUYMEACOFFEE / SAFFRONCLIPPER_DONATE_PAYPAL). Only https links are served; nothing is unlocked by donating."""
  cfg={}
  try:cfg=json.loads((ROOT/'donate.json').read_text(encoding='utf-8'))
  except (OSError,ValueError):pass
  out={}
- for k in ('razorpay','paypal'):
+ for k in ('razorpay','buymeacoffee','paypal'):
   v=str(os.environ.get('SAFFRONCLIPPER_DONATE_'+k.upper()) or cfg.get(k) or '').strip()
   if v.startswith('https://') and len(v)<300 and ' ' not in v:out[k]=v
  return out

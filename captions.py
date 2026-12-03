@@ -105,11 +105,11 @@ def _load_audio(path):
 def transcribe(source,start,end,data,report=lambda message:None,language=None,model=None):
     report('Loading local speech model (first use may download it)')
     from faster_whisper import WhisperModel
-    spec=model or os.environ.get('FACECAM_ASR_MODEL','') or (_best_hindi() if language in ('hi','hinglish') else '')
+    spec=model or os.environ.get('FACECAM_ASR_MODEL','')
     if not spec:
         spec=_turbo_spec()
     model_tag=Path(spec).name[:14]
-    key=f'{source.stem}-{start:.2f}-{end:.2f}-{language or "auto"}-{model_tag}-v3'
+    key=f'{source.stem}-{start:.2f}-{end:.2f}-{language or "auto"}-{model_tag}-v4'
     cached=data/(key+'.words.json')
     if cached.exists():return json.loads(cached.read_text(encoding='utf-8'))
     with LOCK:
@@ -120,23 +120,32 @@ def transcribe(source,start,end,data,report=lambda message:None,language=None,mo
         subprocess.run(['ffmpeg','-y','-v','error','-ss',str(start),'-t',str(end-start),'-i',str(source),'-vn','-ac','1','-ar','16000',str(audio)],capture_output=True,check=True,timeout=300)
         try:
             report('Transcribing selected clip locally')
-            # 'hinglish' = Hindi speech written in Roman letters (a Roman-script prompt steers Whisper to it)
+            samples=_load_audio(audio)
             prompt=DEVA_PROMPT if language in ('hi','hinglish') else None
-            segments,info=MODEL.transcribe(_load_audio(audio),beam_size=5,language=('hi' if language=='hinglish' else language) or None,initial_prompt=prompt,word_timestamps=True,vad_filter=True,condition_on_previous_text=False)
+            segments,info=MODEL.transcribe(samples,beam_size=3,language=('hi' if language=='hinglish' else language) or None,initial_prompt=prompt,word_timestamps=True,vad_filter=True,condition_on_previous_text=False)
+            segments=list(segments)
+            det_lang=info.language
+            # On Auto, Whisper often misclassifies spoken Hindi as Urdu ('ur'); re-decode as Hindi so Auto yields Hinglish (explicit 'ur' stays Urdu).
+            if not language and det_lang=='ur':
+                segments,info=MODEL.transcribe(samples,beam_size=3,language='hi',initial_prompt=DEVA_PROMPT,word_timestamps=True,vad_filter=True,condition_on_previous_text=False)
+                segments=list(segments)
+                det_lang='hi'
+            want_hinglish=(language=='hinglish') or (not language and det_lang=='hi')
             words=[]
             last_t=0.0
             for segment in segments:
                 report(f'speech {int(segment.end)}/{int(end-start)} s')
                 for w in segment.words or []:
                     text=w.word.strip()
-                    if language=='hinglish':text=ascii_fold(to_hinglish(text)).strip()
+                    if want_hinglish:text=ascii_fold(to_hinglish(text)).strip()
                     if text and w.end>w.start:
-                        s_t=max(last_t,round(max(0.0,w.start),3))
-                        e_t=max(s_t+0.08,round(min(end-start,w.end),3))
+                        clip_end=max(0.08,round(end-start,3))
+                        s_t=min(round(max(0.0,clip_end-0.08),3),max(last_t,round(max(0.0,w.start),3)))
+                        e_t=min(clip_end,max(s_t+0.08,round(min(end-start,w.end),3)))
                         words.append({'start':s_t,'end':e_t,'text':text})
                         last_t=s_t
             words=collapse_repeats(words)
-            result={'words':words,'language':info.language,'duration':end-start,'model':model_tag}
+            result={'words':words,'language':det_lang,'duration':end-start,'model':model_tag}
             cached.write_text(json.dumps(result,ensure_ascii=False),encoding='utf-8');return result
         finally:audio.unlink(missing_ok=True)
 
@@ -164,6 +173,16 @@ STYLES.update({
  'boxed':('&H00FFFFFF&','&H0000E5FF&',r'\3c&H00181018&\3a&H30&\shad0',64,0),                        # dark box behind the line
  'outlined':('&H00FFFFFF&','&H00FFFFFF&',r'\bord8\3c&H00000000&\shad0',76,108),                     # white with a thick black outline
  'comic':('&H0000E5FF&','&H00FFFFFF&',r'\bord10\3c&H00000000&\shad6\4c&H00A54BFF&\i1',88,112),      # yellow comic with a pink shadow
+ 'podcast':('&H00EDF7FF&','&H0024BFFB&',r'\3c&H002A170F&\3a&H28&\shad0',66,108),                     # frosted slate pill, amber gold active
+ 'neon_ice':('&H00FFFFFF&','&H00FFF97D&',r'\bord6\3c&H00FFD400&\shad4\4c&H00FFD400&\blur0.9',80,114),# electric ice blue glow
+ 'bloodline':('&H00FFFFFF&','&H004B2AFF&',r'\bord8\3c&H00000000&\shad5\4c&H001A0099&\blur0.6',86,116),# crisp white + crimson rage active
+ 'mint_pop':('&H00F5FFE8&','&H00000000&',r'\bord4\3c&H003B4E06&\shad0',74,0),                        # mint white, emerald pill active
+ 'violet_cyber':('&H00FFD5E9&','&H00E62EFF&',r'\bord7\3c&H0064073B&\shad5\4c&H00E62EFF&\blur0.7',82,114),# lavender + electric magenta
+ 'gold_luxury':('&H00FFFFFF&','&H0000D7FF&',r'\bord4\3c&H00101010&\shad3\4c&H80000000&',72,106),     # clean editorial white + champagne gold
+ 'retro_arcade':('&H00F8BD38&','&H0015CCFA&',r'\bord9\3c&H00000000&\shad6\4c&H002A170F&',84,112),    # sky cyan + arcade yellow
+ 'sunset_grad':('&H00D5EDFF&','&H008571FB&',r'\bord7\3c&H0019054C&\shad4\4c&H0019054C&',82,114),     # warm peach + coral pink
+ 'lime_punch':('&H000B0909&','&H00FFFFFF&',r'\bord14\3c&H0035E6A3&\shad0',74,108),                  # black on acid lime, white on black active
+ 'story_serif':('&H00E8FCFE&','&H00AFA4FD&',r'\fnGeorgia\bord3\3c&H00141414&\shad4\4c&H90000000&',70,105),# warm ivory serif + rose active
 })
 STYLE_FLAGS={
  'tiktok':{'mixed':True},
@@ -172,6 +191,11 @@ STYLE_FLAGS={
  'cine':{'lower':True},
  'boxed':{'mixed':True,'style':'Boxed'},
  'outlined':{'mixed':True},
+ 'podcast':{'mixed':True,'style':'Boxed'},
+ 'mint_pop':{'mixed':True,'active_tags':r'\1c&H00000000&\3c&H0099D334&\bord16\shad0','rest_tags':r'\1c&H00F5FFE8&\3c&H003B4E06&\bord4\shad0'},
+ 'gold_luxury':{'mixed':True},
+ 'lime_punch':{'active_tags':r'\1c&H00FFFFFF&\3c&H00000000&\bord14\shad0','rest_tags':r'\1c&H000B0909&\3c&H0035E6A3&\bord14\shad0'},
+ 'story_serif':{'mixed':True},
 }
 DEFAULT_STYLE='karaoke'
 STYLE_NAMES=tuple(STYLES)+('clean',)
