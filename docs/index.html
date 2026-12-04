@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saffron Clipper: Local AI Video Clipper for Streamers</title>
+<meta name="description" content="Paste a YouTube, Twitch, or Kick link and get captioned 9:16 clips locally on your PC. Free, open-source, 53+ languages, 23 caption styles, 10 fonts.">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:title" content="Saffron Clipper: Local AI Video Clipper for Streamers">
+<meta property="og:description" content="Paste a YouTube, Twitch, or Kick link and get captioned 9:16 clips locally on your PC. Free, open-source, 53+ languages, 23 caption styles, 10 fonts.">
+<meta property="og:image" content="https://saffronstudio-dev.github.io/saffronclipper/banner.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://saffronstudio-dev.github.io/saffronclipper/banner.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Hallmark: saffronclipper v2 | direction: navy-saffron */
+:root {
+  --bg: #060a16;
+  --surface: #0d152e;
+  --surface-2: #131d3b;
+  --surface-phone: #0a1024;
+  --border: #1e2c54;
+  --border-strong: #2c3f73;
+  --saffron: #ff6f00;
+  --saffron-hover: #e66400;
+  --saffron-dim: rgba(255, 111, 0, 0.14);
+  --blue-dim: rgba(30, 96, 255, 0.14);
+  --sky: #58a6ff;
+  --gold: #ffd000;
+  --white: #f4f6fb;
+  --ink: #e8ecf5;
+  --muted: #9aa7c7;
+  --dim: #7382a8;
+  --neon-ice: #38bdf8;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, a {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+button:active, .btn:active {
+  transform: translateY(1px);
+}
+
+button:disabled, .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Header */
+header {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--white);
+  white-space: nowrap;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.nav-links a:hover {
+  color: var(--white);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--saffron);
+  color: var(--bg);
+}
+
+.btn-primary:hover {
+  background: var(--saffron-hover);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--white);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover {
+  background: var(--surface);
+  border-color: var(--muted);
+}
+
+.btn-white {
+  background: var(--white);
+  color: var(--bg);
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.btn-white:hover {
+  background: var(--ink);
+}
+
+/* Hero */
+.hero {
+  background: var(--bg);
+  color: var(--ink);
+  border-bottom: 1px solid var(--border);
+  padding: 64px 0 72px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.hero h1 {
+  font-size: clamp(36px, 5vw, 54px);
+  line-height: 1.08;
+  font-weight: 800;
+  color: var(--white);
+  margin-bottom: 20px;
+}
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--muted);
+  max-width: 520px;
+  margin-bottom: 28px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 14px;
+  color: var(--dim);
+}
+
+/* Phone preview */
+.phone-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.phone {
+  width: 268px;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: 28px;
+  padding: 12px;
+}
+
+.phone-screen {
+  position: relative;
+  background: var(--surface-phone);
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  aspect-ratio: 9 / 16;
+}
+
+.phone-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.phone-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 16px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--ink);
+}
+
+/* Sections */
+section {
+  padding: 64px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.sec-head {
+  max-width: 620px;
+  margin-bottom: 36px;
+}
+
+.sec-head h2 {
+  font-size: clamp(28px, 3.6vw, 38px);
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--white);
+  margin-bottom: 12px;
+}
+
+.sec-head p {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.brand-badge:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.badge-step {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+.badge-step:hover {
+  transform: translateY(-1px);
+}
+
+.step-find {
+  color: var(--sky);
+  background: var(--blue-dim);
+}
+
+.step-clip {
+  color: var(--saffron);
+  background: var(--saffron-dim);
+}
+
+.step-viral {
+  color: var(--gold);
+  background: var(--surface-2);
+}
+
+.badge-sep {
+  color: var(--dim);
+  font-size: 11px;
+  padding: 0 4px;
+}
+
+/* Steps */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.step {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.step h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.step p {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* Features Grid */
+.features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.card {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.card-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--saffron-dim);
+  color: var(--saffron);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.card-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.card p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Setup Tabs */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tab {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--white);
+  border-color: var(--border-strong);
+}
+
+.tab.on {
+  background: var(--saffron);
+  color: var(--bg);
+  border-color: var(--saffron);
+}
+
+.pane {
+  display: none;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.pane.on {
+  display: block;
+}
+
+.pane h3 {
+  font-size: 18px;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.pane p {
+  color: var(--muted);
+  font-size: 15px;
+  margin-bottom: 16px;
+}
+
+.code-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink);
+  overflow-x: auto;
+}
+
+.copy-btn {
+  background: var(--surface-2);
+  color: var(--white);
+  border: 1px solid var(--border-strong);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.copy-btn:hover {
+  border-color: var(--saffron);
+}
+
+.mobile-note {
+  display: none;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--blue-dim);
+  border: 1px solid var(--border-strong);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.mobile-note.on {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* FAQ */
+.faq-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.faq-item {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.faq-item h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.faq-item p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Support CTA */
+.support-box {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.support-box h2 {
+  font-size: 26px;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.support-box p {
+  color: var(--muted);
+  max-width: 520px;
+}
+
+.support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Footer */
+footer {
+  padding: 32px 0;
+  font-size: 14px;
+  color: var(--dim);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.foot-links a:hover {
+  color: var(--white);
+}
+
+@media (max-width: 900px) {
+  .hero-grid, .steps, .features, .faq-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nav-links {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand-group">
+      <a href="#" aria-label="Saffron Clipper home">
+        <img src="icon.png" alt="" class="brand-mark" width="36" height="36">
+      </a>
+      <div class="brand-text">
+        <a href="#" class="brand">Saffron Clipper</a>
+        <div class="brand-badge" aria-label="Workflow: Find, Clip, Go Viral">
+          <a href="#how" class="badge-step step-find">Find</a>
+          <span class="badge-sep" aria-hidden="true">/</span>
+          <a href="#features" class="badge-step step-clip">Clip</a>
+          <span class="badge-sep" aria-hidden="true">/</span>
+          <a href="#setup" class="badge-step step-viral">Go Viral</a>
+        </div>
+      </div>
+    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#setup">Setup</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="https://github.com/saffronstudio-dev/saffronclipper" class="btn btn-white" target="_blank" rel="noopener">GitHub Repo</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Turn Any Video into Viral Shorts.</h1>
+        <p class="hero-sub">
+          Paste a YouTube, Twitch, or Kick link and export captioned clips locally.
+        </p>
+        <div class="hero-actions">
+          <a id="dl" href="https://github.com/saffronstudio-dev/saffronclipper/releases/latest/download/SaffronClipper-Setup.bat" class="btn btn-primary">Download for Windows</a>
+          <a href="#setup" class="btn btn-secondary">Mac, Linux, and AI Setup</a>
+        </div>
+        <div class="hero-meta">
+          <span>MIT Open Source</span>
+          <span>100% local processing</span>
+          <span>No account required</span>
+        </div>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="phone-screen">
+            <img src="gameplay-preview.jpg" alt="Full-screen 9:16 gameplay clip with Hinglish captions" class="phone-img">
+            <div class="phone-footer">
+              <span>9:16 1080p</span>
+              <span>Score 92/99</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>From full video to Shorts</h2>
+        <p>Runs locally on your PC with a web UI.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>1. Paste a link or file</h3>
+          <p>Enter a YouTube, Twitch, or Kick URL, or pick an MP4 or MKV file from disk.</p>
+        </div>
+        <div class="step">
+          <h3>2. Score and frame clips</h3>
+          <p>Audio peaks and local AI rank highlights while facecam tracking sets the 9:16 crop.</p>
+        </div>
+        <div class="step">
+          <h3>3. Export with captions</h3>
+          <p>Choose from 23 caption styles and 10 fonts, preview edits, and render 1080p MP4s.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Built for streamers and gaming channels</h2>
+        <p>Focused creator tools running directly on your hardware.</p>
+      </div>
+      <div class="features">
+        <article class="card">
+          <div class="card-head">
+            <div class="card-icon">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <h3>Viral moment scoring</h3>
+          </div>
+          <p>Combines audio peaks, speech cues, motion, and optional local LLM scoring into a 0 to 99 rank.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div class="card-icon">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Hinglish and 53+ languages</h3>
+          </div>
+          <p>Auto Hindi-to-Hinglish captions plus 53+ languages, 23 caption styles, and 10 bundled fonts.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div class="card-icon">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            </div>
+            <h3>Facecam and gameplay layouts</h3>
+          </div>
+          <p>Split-screen webcam on top and gameplay below, blurred background fill, or manual crop boxes.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div class="card-icon">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            </div>
+            <h3>Live stream clipping</h3>
+          </div>
+          <p>Monitor live Twitch, YouTube, or Kick streams and auto-save clips during hype spikes.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div class="card-icon">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </div>
+            <h3>Timeline and caption editor</h3>
+          </div>
+          <p>Trim boundaries frame by frame, edit any transcribed word, and re-render single clips.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div class="card-icon">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>Private and zero-cost</h3>
+          </div>
+          <p>No watermarks, no subscriptions, and no external servers. Runs on your CPU or NVIDIA GPU.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="setup">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Install in minutes</h2>
+        <p>Existing Python, FFmpeg, and pip packages are detected automatically.</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-p="win" role="tab" aria-selected="true">Windows</button>
+        <button class="tab" data-p="mac" role="tab" aria-selected="false">macOS / Linux</button>
+        <button class="tab" data-p="ai" role="tab" aria-selected="false">AI Agent Setup</button>
+      </div>
+
+      <div id="p-win" class="pane on">
+        <h3>Windows 10 / 11 Installer</h3>
+        <p>Run <code>SaffronClipper-Setup.bat</code> to install into <code>%LOCALAPPDATA%\SaffronClipper</code> with live progress.</p>
+        <a href="https://github.com/saffronstudio-dev/saffronclipper/releases/latest/download/SaffronClipper-Setup.bat" class="btn btn-primary">Download Setup (.bat)</a>
+        <div id="mobile-note" class="mobile-note">
+          <span>On mobile? Copy the Windows installer link for your PC.</span>
+          <button id="copy-link" class="copy-btn" type="button">Copy link</button>
+        </div>
+      </div>
+
+      <div id="p-mac" class="pane">
+        <h3>macOS and Linux Terminal</h3>
+        <p>Run this command to clone the repository and set up the virtual environment.</p>
+        <div class="code-box">
+          <code id="mac-cmd">curl -fsSL https://raw.githubusercontent.com/saffronstudio-dev/saffronclipper/main/install.sh | bash</code>
+          <button class="copy-btn" type="button" data-copy="mac-cmd">Copy</button>
+        </div>
+      </div>
+
+      <div id="p-ai" class="pane">
+        <h3>AI coding agent setup</h3>
+        <p>Copy our setup prompt and paste it into Claude Code, Cursor, or Antigravity.</p>
+        <div class="hero-actions">
+          <button id="copy-prompt" class="btn btn-primary" type="button">Copy Agent Prompt</button>
+          <a href="SAFFRONCLIPPER-AGENT-SETUP-PROMPT.txt" class="btn btn-secondary" target="_blank" rel="noopener">View prompt</a>
+        </div>
+        <p id="copy-prompt-msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Common questions</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>Do I need an NVIDIA GPU?</h3>
+          <p>No. NVIDIA GPUs speed up Whisper and NVENC, and everything falls back to CPU.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How does Hindi-to-Hinglish work?</h3>
+          <p>Speech is transcribed via Whisper and transliterated into Latin-script Hinglish with word timing.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Are there watermarks or limits?</h3>
+          <p>None. Saffron Clipper is MIT open-source software on your PC.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What if Python or FFmpeg is already installed?</h3>
+          <p>The installer detects existing Python, FFmpeg, and pip packages and skips redundant downloads.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="support-box">
+        <div>
+          <h2>Keep Saffron Clipper free</h2>
+          <p>If this saves you editing time, support development.</p>
+        </div>
+        <div class="support-actions">
+          <a href="https://razorpay.me/@saffronclipper" class="btn btn-primary" target="_blank" rel="noopener">Razorpay (UPI)</a>
+          <a href="https://buymeacoffee.com/saffronstudio" class="btn btn-secondary" target="_blank" rel="noopener">Buy Me a Coffee</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>Made by Saffron Studio</span>
+    <div class="foot-links">
+      <a href="https://github.com/saffronstudio-dev/saffronclipper" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/saffronstudio-dev/saffronclipper/releases/latest" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/saffronstudio-dev/saffronclipper/issues" target="_blank" rel="noopener">Report an issue</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => {
+      b.classList.remove('on');
+      b.setAttribute('aria-selected', 'false');
+    });
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+    btn.classList.add('on');
+    btn.setAttribute('aria-selected', 'true');
+    const pane = document.getElementById('p-' + btn.dataset.p);
+    if (pane) pane.classList.add('on');
+  });
+});
+
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const el = document.getElementById(btn.dataset.copy);
+    if (!el) return;
+    await navigator.clipboard.writeText(el.textContent.trim());
+    const orig = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = orig; }, 1600);
+  });
+});
+
+const copyPromptBtn = document.getElementById('copy-prompt');
+const copyPromptMsg = document.getElementById('copy-prompt-msg');
+if (copyPromptBtn) {
+  copyPromptBtn.addEventListener('click', async () => {
+    try {
+      const res = await fetch('SAFFRONCLIPPER-AGENT-SETUP-PROMPT.txt');
+      const txt = await res.text();
+      await navigator.clipboard.writeText(txt);
+      copyPromptMsg.textContent = 'Prompt copied to clipboard.';
+    } catch {
+      copyPromptMsg.textContent = 'Could not copy automatically. Open the prompt file link to copy.';
+    }
+  });
+}
+
+if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+  const note = document.getElementById('mobile-note');
+  if (note) note.classList.add('on');
+}
+
+const copyLinkBtn = document.getElementById('copy-link');
+const dlLink = document.getElementById('dl');
+if (copyLinkBtn && dlLink) {
+  copyLinkBtn.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(dlLink.href);
+    copyLinkBtn.textContent = 'Link copied';
+    setTimeout(() => { copyLinkBtn.textContent = 'Copy link'; }, 1600);
+  });
+}
+</script>
+
+</body>
+</html>
