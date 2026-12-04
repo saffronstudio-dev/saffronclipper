@@ -60,13 +60,16 @@ Copy the prompt in [docs/SAFFRONCLIPPER-AGENT-SETUP-PROMPT.txt](docs/SAFFRONCLIP
 ---
 
 ## Features
-- **Fast Moment Detection:** Audio-first highlight scoring (loudness spikes, raised voice, keywords, and optional local Ollama LLM scoring) plus **Deep mode** with optical-flow motion analysis.
-- **Long Stream Friendly:** Streams over 2 hours let you pick the exact `h:mm:ss` range instead of downloading huge multi-hour files.
-- **Pro Clip Editor:** Live 9:16 preview, timeline split/trim/duplicate, undo/redo, 11 framing layouts, drag-and-resize facecam with static & animated **Facecam Frames**, and real-time export progress.
-- **23 Caption Styles & 10 Fonts:** 1:1 preview-to-export color/style sync (`Saffron Glow`, `Podcast Pill`, `Neon Ice`, `Bloodline`, `Hormozi`, `MrBeast`, `TikTok`, `Comic`, `Retro Arcade`, and more).
-- **Smart Subtitles (53+ Languages):** Automatic **Hindi → Hinglish** conversion in Auto mode, 1-click language switching directly inside Clip Editor, word-level timing edits, and `.srt` / `.vtt` export.
-- **Live Stream Clipping & Phone Remote:** Real-time Twitch/YouTube Live chat-spike clipping with optional local Wi-Fi phone remote (`Start-SaffronClipper-Phone.bat`).
-- **Hardware Accelerated:** Automatically uses NVIDIA CUDA + NVENC, Apple VideoToolbox, AMD AMF, Intel QSV, or multi-core CPU (`libx264`).
+
+| Area | Capability | Details |
+| :--- | :--- | :--- |
+| **AI Detection** | **Fast & Deep Scoring** | Audio spikes, speech cues, optical-flow motion, and optional Ollama or Cloud AI (`0–99` score) |
+| **AI Detection** | **Long Stream Range** | Pick exact `h:mm:ss` ranges on 2+ hour VODs instead of downloading full multi-hour files |
+| **Pro Editor** | **9:16 Studio & Framing** | Live preview, timeline trim/split/duplicate, undo/redo, 11 layouts, and drag-and-resize Facecam Frames |
+| **Captions** | **23 Styles & 10 Fonts** | 1:1 preview-to-export sync (`Saffron Glow`, `Podcast Pill`, `Neon Ice`, `Bloodline`, `Hormozi`, `MrBeast`, etc.) |
+| **Captions** | **53+ Languages & Hinglish** | Auto Hindi-to-Hinglish transliteration, word-level timing edits, and `.srt` / `.vtt` export |
+| **Live & Remote** | **Live Chat-Spike Clipper** | Real-time Twitch/YouTube Live hype clipping + optional Wi-Fi phone remote (`Start-SaffronClipper-Phone.bat`) |
+| **Performance** | **Hardware Acceleration** | Auto-uses NVIDIA CUDA/NVENC, Apple VideoToolbox, AMD AMF, Intel QSV, or multi-core CPU (`libx264`) |
 
 ---
 
