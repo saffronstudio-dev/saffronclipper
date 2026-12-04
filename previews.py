@@ -23,7 +23,7 @@ def prepare(url,job,data,probe,publish):
         meta=probe(cached)
         for i,fraction in enumerate((.08,.3,.6,.85)):
             t=meta['duration']*fraction;out=folder/f'{i}.jpg'
-            subprocess.run(['ffmpeg','-y','-v','error','-ss',str(t),'-i',str(cached),'-frames:v','1','-vf','scale=960:-2',str(out)],capture_output=True,check=True,timeout=25)
+            subprocess.run(['ffmpeg','-y','-v','error','-ss',str(t),'-i',str(cached),'-frames:v','1','-vf','scale=min(1280\\,iw):-2','-q:v','2',str(out)],capture_output=True,check=True,timeout=25)
             ready(out,t,meta,'cached source frame')
         return
     with ytdl.YDL({'quiet':True,'no_warnings':True,'skip_download':True,'socket_timeout':12,'retries':1}) as y:
@@ -38,19 +38,19 @@ def prepare(url,job,data,probe,publish):
             frames.append((slot,{'url':f'/preview/{job}/{slot}','time':round(t,1),'kind':kind}))
             ordered=[x[1] for x in sorted(frames,key=lambda x:x[0])]
             publish({'preview_status':'ready' if len(ordered)>=4 else 'loading','preview_frames':ordered,'preview_meta':meta})
-    # Try crisp remote stream frames first (up to 720p, scaled to 960px wide) in parallel; fall back to storyboard if unavailable.
-    formats=[f for f in info.get('formats',[]) if f.get('vcodec') not in (None,'none') and f.get('url') and 360<=(f.get('height') or 0)<=720]
+    # Try crisp remote stream frames first (up to 1080p, no upscaling) in parallel; fall back to storyboard if unavailable.
+    formats=[f for f in info.get('formats',[]) if f.get('vcodec') not in (None,'none') and f.get('url') and f.get('protocol')!='http_dash_segments' and 360<=min(f.get('width') or f.get('height') or 0,f.get('height') or 0)<=1080]
     direct=[f for f in formats if f.get('protocol') in ('https','http')]
     pool=direct or formats
     if pool:
-        stream=max(pool,key=lambda f:f.get('height',0))
-        headers=''.join(f'{k}: {v}\r\n' for k,v in info.get('http_headers',{}).items())
+        stream=max(pool,key=lambda f:(min(f.get('width') or f.get('height') or 0,f.get('height') or 0),1 if 'avc1' in (f.get('vcodec') or '') else 0))
+        headers=''.join(f'{k}: {v}\r\n' for k,v in (stream.get('http_headers') or info.get('http_headers') or {}).items())
         def grab(args):
             i,fraction=args
             t=duration*fraction;out=folder/f'{i}.jpg'
-            cmd=['ffmpeg','-y','-v','error','-rw_timeout','12000000','-analyzeduration','2000000','-probesize','1000000']
+            cmd=['ffmpeg','-y','-v','error','-rw_timeout','12000000','-analyzeduration','4000000','-probesize','4000000']
             if headers:cmd+=['-headers',headers]
-            subprocess.run(cmd+['-ss',str(t),'-i',stream['url'],'-frames:v','1','-vf','scale=960:-2','-q:v','2',str(out)],capture_output=True,check=True,timeout=25)
+            subprocess.run(cmd+['-ss',str(t),'-i',stream['url'],'-frames:v','1','-vf','scale=min(1280\\,iw):-2','-q:v','2',str(out)],capture_output=True,check=True,timeout=25)
             ready_slot(i,t,meta,'HD remote source frame')
         try:
             with ThreadPoolExecutor(max_workers=4) as ex:
