@@ -1,0 +1,35 @@
+name: Problem
+description: Something did not work. Easiest: use "Report a problem" inside the app and it fills this in for you.
+title: "Problem: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Tip:** Open SaffronClipper, click **Report a problem** (bottom-left), and choose option 1. It pre-fills the boxes below and redacts links, usernames, emails, and IP addresses.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: One or two lines describing the issue.
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: What were you clipping?
+      options: [YouTube link, Twitch / Kick link, My own MP4, Live stream, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Your internet connection
+      description: Helps diagnose YouTube "not a bot" errors.
+      options: [Home Wi-Fi, Mobile data, VPN on, Office / hostel / shared Wi-Fi, Not sure]
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (paste from the app)
+      description: Do not include video links or personal details.
+      render: text

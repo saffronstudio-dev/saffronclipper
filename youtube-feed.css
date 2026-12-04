@@ -1,0 +1,199 @@
+/* Saffron Clipper - YouTube Gaming Feed Styles */
+
+.youtube-feed-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-glass, rgba(255, 255, 255, 0.08));
+  margin-bottom: 12px;
+}
+
+.youtube-feed-title-wrap h2 {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary, #f8fafc);
+}
+
+.youtube-feed-title-wrap p {
+  margin: 0;
+}
+
+.youtube-feed-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.youtube-feed-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted, #94a3b8);
+}
+
+.youtube-feed-controls .youtube-search-field {
+  flex: 1;
+  min-width: 240px;
+  max-width: 380px;
+}
+
+.youtube-feed-controls input[type="search"],
+.youtube-feed-controls select {
+  height: 38px;
+  padding: 0 12px;
+  background: var(--ink-slate, #040814);
+  border: 1px solid var(--border-glass-bright, rgba(255, 255, 255, 0.16));
+  border-radius: var(--radius-md, 10px);
+  color: var(--text-primary, #f8fafc);
+  font-size: 13px;
+}
+
+.youtube-feed-controls select {
+  padding-right: 34px;
+}
+
+.youtube-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.youtube-card {
+  min-width: 0;
+  background: var(--blue-surface-solid, #0d152e);
+  border: 1px solid var(--border-glass-bright, rgba(255, 255, 255, 0.14));
+  border-radius: var(--radius-lg, 14px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.youtube-card:hover {
+  border-color: var(--saffron, #ff6f00);
+}
+
+.youtube-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--ink-dark, #060a16);
+  overflow: hidden;
+}
+
+.youtube-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.youtube-live-label {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  bottom: auto;
+  right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  height: fit-content;
+  background: #dc2626;
+  color: #f4f6fb;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.youtube-card-details {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+}
+
+.youtube-card-details h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary, #f8fafc);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.youtube-card-details p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.youtube-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+  width: 100%;
+}
+
+.youtube-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 16px;
+  color: var(--text-muted, #94a3b8);
+  background: var(--blue-surface-solid, #0d152e);
+  border: 1px solid var(--border-glass, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.youtube-feed-status:empty {
+  display: none;
+}
+
+.mini-btn {
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 8px;
+  background: rgba(30, 96, 255, 0.14);
+  border: 1px solid rgba(30, 96, 255, 0.35);
+  color: var(--text-primary, #f8fafc);
+  cursor: pointer;
+}
+
+.mini-btn:hover {
+  background: rgba(30, 96, 255, 0.25);
+}
+
+.mini-btn.youtube-use {
+  background: var(--saffron-gradient, #ff6f00);
+  border-color: var(--saffron, #ff6f00);
+  color: #f4f6fb;
+}
+
+.mini-btn.youtube-use:hover {
+  background: var(--saffron-gradient-hover, #ff8c00);
+}
+
+#youtube-live-count:not([hidden]) {
+  color: var(--yellow, #ffd000);
+  white-space: nowrap;
+}
